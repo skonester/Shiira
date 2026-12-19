@@ -65,6 +65,19 @@ Profiles per Space follow Orbe's persistent Chromium session model. Notes text b
 
 ---
 
+## Silas Attribution (MIT License)
+
+The downloads panel, the confirmation step for downloaded programs, and the one-day lifetime of the ad-block lists are adapted from [Silas](https://github.com/redtied/Silas), copyright (c) 2026 **Silas**, under the MIT License. Find in page, the link preview, load error pages, and restoring the scroll position of sleeping tabs follow Silas's behavior and were written for Shiira's `<webview>` renderer. Silas's AI agent, wallet, chat and licensing were **not** used. The complete license is included in [`THIRD_PARTY_NOTICES/silas-MIT.txt`](THIRD_PARTY_NOTICES/silas-MIT.txt).
+
+---
+
+## Bundled fonts (SIL Open Font License 1.1)
+
+- [Onest](https://github.com/googlefonts/onest), copyright 2021 The Onest Project Authors, is the interface font. License: [`THIRD_PARTY_NOTICES/onest-OFL.txt`](THIRD_PARTY_NOTICES/onest-OFL.txt).
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), copyright 2020 The JetBrains Mono Project Authors, is used for code and shortcut keys. License: [`THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt`](THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt).
+
+---
+
 ## Solamar Attribution (GPL-3.0-or-later)
 
 Shiira's Arc-style sidebar follows [Solamar](https://github.com/Bambeek/solamar) by **Bambeek**: spaces, favorites shared by every space, pinned tabs with folders, today tabs that archive themselves, tab sleep, the command bar, split view, Peek, the Arc importer, and Chrome extension support. The Arc sidebar parser (`src/main/arc-importer.js`) and its tests are adapted from Solamar's `arc-parse.ts`, and the extension service (`src/main/extensions-service.js`) from Solamar's `extensions.ts`; the rest was written for Shiira's plain JavaScript `<webview>` renderer. Solamar is licensed GPL-3.0-or-later and is used here under GPL-3.0, Shiira's own license. Solamar's AI agent and Claude Code server are **not** included.

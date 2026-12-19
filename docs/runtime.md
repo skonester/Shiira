@@ -1,6 +1,6 @@
 # Browser runtime maintenance
 
-Shiira uses **Castlabs Electron 45.2.1+wvcus**, embedding **Chromium 156.0.8078.75** and **Node.js 24.22.1**. This is the latest stable Castlabs release verified on November 13, 2026. The exact Git tag and commit are pinned in `package.json` and `package-lock.json`; electron-builder uses the installed Castlabs distribution.
+Shiira uses **Castlabs Electron 45.5.0+wvcus**, embedding **Chromium 156.0.8078.109** and **Node.js 24.22.3**. This is the latest stable Castlabs release verified on December 18, 2026. The exact Git tag and commit are pinned in `package.json` and `package-lock.json`; electron-builder uses the installed Castlabs distribution.
 
 Electron 39 / Chromium 142 is out of support. Updating a user-agent string cannot update the browser engine or install security fixes. The engine changes when a new Shiira binary is built and distributed.
 
@@ -25,8 +25,8 @@ renderer has selected its initial tab. The splash closes during that handoff.
 Closing it cancels startup. A renderer failure exposes the browser window for
 recovery. The 15-second readiness timeout permits handoff after the first paint;
 it cannot expose an unpainted document. The UI preload sets a dark document
-canvas before renderer initialization, and the optional Google Fonts stylesheet
-is activated after initial readiness so font networking cannot block that paint.
+canvas before renderer initialization. Interface fonts are bundled in
+`src/renderer/fonts`, so startup makes no font requests over the network.
 
 Graphics startup uses Chromium's normal backend and driver restrictions.
 Shiira no longer forces ANGLE/Vulkan, zero-copy/native GPU buffers, experimental
@@ -38,7 +38,7 @@ hazard; visual confirmation of the reported white home surface is still needed.
 
 [Electron supports its latest three stable major versions](https://www.electronjs.org/docs/latest/tutorial/electron-timelines). [Castlabs supports those branches on a best-effort basis and normally produces one build per branch per month](https://github.com/castlabs/electron-releases/wiki). Check [Castlabs releases](https://github.com/castlabs/electron-releases/releases) and [upstream Electron releases](https://releases.electronjs.org/) at least weekly, and immediately after a Chromium security advisory. Adopt stable patch releases promptly, and move to each new supported stable major after compatibility checks.
 
-As of the verification date, upstream Electron is already at **45.3.2 / Chromium 156.0.8078.100**, ahead of the Castlabs build. The current upgrade restores a supported engine, but Castlabs' slower publication cadence still creates a security-update gap. For an urgent fix without a Castlabs build, request an updated build from Castlabs; alternatively, evaluate stock Electron while explicitly accounting for the loss of Castlabs Widevine/VMP support. Widevine component updates do not update Chromium itself.
+As of the verification date, upstream Electron is already at **45.8.2**, ahead of the Castlabs build. The current upgrade restores a supported engine, but Castlabs' slower publication cadence still creates a security-update gap. For an urgent fix without a Castlabs build, request an updated build from Castlabs; alternatively, evaluate stock Electron while explicitly accounting for the loss of Castlabs Widevine/VMP support. Widevine component updates do not update Chromium itself.
 
 ## Upgrade procedure
 
@@ -70,3 +70,5 @@ Text menus must release their full-window overlay on actions, outside clicks, an
 Both event loops are monitored during native clipboard tests. A click-blocking overlay or lost guest focus can look like a hung main thread even while its event loop keeps running. These tests distinguish those failures from an actual event-loop stall; they do not establish responsiveness for every site or graphics configuration.
 
 Verified on Windows with Castlabs Electron 45.2.1 on November 14, 2026: all 168 unit tests and all seven Electron smoke suites passed. The native clipboard test restored the original clipboard contents. These were source launches; a newly packaged release was not tested in this audit.
+
+Verified on Windows with Castlabs Electron 45.5.0 on December 18, 2026: all 264 unit tests and every Electron smoke suite passed from source. The live YouTube test failed once on a dropped first load, then passed three repeat runs. The packaged 0.6.0 build passed the runtime, auth, orbe, orbe-next, orbe-shared and youtube suites, and `Shiira.exe` started on a temporary profile. Paid DRM streaming was not tested.

@@ -20,8 +20,8 @@
 .page-capture-overlay p { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 13px; max-width: 90%; pointer-events: none; }
 .page-capture-selection { position: absolute; border: 1px solid #fff; background: #fff2; box-shadow: 0 0 0 9999px #0005; pointer-events: none; }
 .developer-mode #navbar { border-bottom: 1px solid var(--accent-color, #8b5cf6); }
-.developer-mode #url-input { font-family: ui-monospace, Consolas, monospace; }
-.boost-body textarea { resize: vertical; min-height: 140px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.developer-mode #url-input { font-family: var(--font-mono); }
+.boost-body textarea { resize: vertical; min-height: 140px; font-family: var(--font-mono); font-size: 13px; }
 .boost-body input[type="checkbox"] { width: auto; }
 .boost-zap-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .boost-zap-row code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }

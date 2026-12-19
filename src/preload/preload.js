@@ -91,6 +91,12 @@ contextBridge.exposeInMainWorld('shiiraAPI', {
     readText: () => ipcRenderer.invoke('clipboard-read-text'),
     writeText: (text) => ipcRenderer.invoke('clipboard-write-text', text)
   },
+  downloads: {
+    list: () => ipcRenderer.invoke('downloads-list'),
+    act: (id, action) => ipcRenderer.invoke('downloads-action', id, action),
+    clear: () => ipcRenderer.invoke('downloads-clear'),
+    onChanged: callback => ipcRenderer.on('downloads-changed', (_event, items, front) => callback(items, front))
+  },
   showItemInFolder: (pathToShow) => ipcRenderer.invoke('show-item-in-folder', pathToShow),
   
   // Session management (tab persistence)
@@ -157,6 +163,7 @@ contextBridge.exposeInMainWorld('shiiraAPI', {
     mediaControl: (id, action, value) => ipcRenderer.invoke('page-media-control', id, action, value),
     canSleep: id => ipcRenderer.invoke('page-can-sleep', id),
     capture: (id, options) => ipcRenderer.invoke('page-capture', id, options),
+    save: id => ipcRenderer.invoke('page-save', id),
     exportBookmarks: (title, html) => ipcRenderer.invoke('spaces-export-html', title, html)
   },
   browserImport: {

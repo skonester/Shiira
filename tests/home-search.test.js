@@ -115,6 +115,21 @@ test('Scira service failures stay on Scira instead of substituting another provi
   } finally { global.window = previous; }
 });
 
+test('the Scira fallback notice separates provider outages from key problems', async () => {
+  const { HomeSearchMixin, sciraFallbackReason } = await load('home-search');
+  const previous = global.window;
+  try {
+    global.window = { shiiraAPI: { search: { query: async () => ({ success: false, code: 'provider_error', status: 500, error: 'Fixture failure' }), cancel: async () => {} } } };
+    const browser = browserState(HomeSearchMixin);
+    await browser.performHomeSearch('web browser', 'scira');
+    assert.match(sciraFallbackReason(browser.tabs[0].searchFallback), /server error/);
+  } finally { global.window = previous; }
+  assert.match(sciraFallbackReason({ code: 'authentication', status: 401 }), /rejected your API key/);
+  assert.match(sciraFallbackReason({ code: 'rate_limit', status: 429 }), /request limit/);
+  assert.equal(sciraFallbackReason({ code: 'provider_error', status: 400 }), 'The API request did not complete.');
+  assert.equal(sciraFallbackReason(), 'The API request did not complete.');
+});
+
 test('scope is retained in address-bar searches, Scira shortcuts, website URLs and fallback queries', async () => {
   const { HomeSearchMixin } = await load('home-search');
   const { ShiiraHomageMixin } = await load('shiira-homage');

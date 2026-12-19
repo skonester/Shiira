@@ -50,6 +50,18 @@ export const UIPanelsMixin = {
         this.hideMainMenu(true); // Instant hide
         this.showHistoryPanel();
         break;
+      case 'downloads':
+        this.hideMainMenu(true);
+        this.showDownloads();
+        break;
+      case 'find':
+        this.hideMainMenu(true);
+        void this.openFind();
+        break;
+      case 'print':
+        this.hideMainMenu(true);
+        void this.printPage();
+        break;
       case 'private-tab':
         this.hideMainMenu(true); // Instant hide
         this.createTab(null, { privateMode: true, title: 'Private Tab' });
@@ -227,6 +239,7 @@ export const UIPanelsMixin = {
   // Close all popups
   closeAllPopups() {
     void this.hideWorkspace?.();
+    this.hideDownloads?.();
     this.hideAllContextMenus();
     this.hideMainMenu();
     this.hideTabContextMenu();

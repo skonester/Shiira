@@ -3,6 +3,19 @@ import { SEARCH_ENGINES, SCIRA_SCOPES, normalizeSearchEngine, normalizeSearchMod
 const WEBSITE_FALLBACK_ERRORS = new Set(['missing_key', 'authentication', 'rate_limit', 'provider_error', 'timeout', 'network', 'invalid_response', 'unavailable', 'busy']);
 const SCIRA_FALLBACK_ERRORS = new Set([...WEBSITE_FALLBACK_ERRORS, 'credential_unavailable']);
 
+// Say whose problem it is: a Scira outage must not read like a bad API key.
+export function sciraFallbackReason({ code, status } = {}) {
+  if (status >= 500) return 'Scira’s API had a server error. Replacing your API key is unlikely to help.';
+  return {
+    authentication: 'Scira rejected your API key. Check it in Search settings.',
+    rate_limit: 'Your Scira API key reached its request limit.',
+    timeout: 'Scira’s API took too long to respond.',
+    network: 'Scira’s API could not be reached.',
+    invalid_response: 'Scira’s API returned an unreadable response.',
+    credential_unavailable: 'Shiira could not read your saved Scira API key.'
+  }[code] || 'The API request did not complete.';
+}
+
 export const HomeSearchMixin = {
   initHomeSearch() {
     this.searchPanel = document.getElementById('ai-search-results');
@@ -126,7 +139,7 @@ export const HomeSearchMixin = {
       // was running. Clearing searchState prevents stale replies or retry loops.
       this.createWebviewForHomeTab(tab, fallbackUrl);
       if (response.code !== 'missing_key') {
-        tab.searchFallback = { provider, mode, query: state.query, error: response.error, code: response.code, retryBlocked: response.retryBlocked === true };
+        tab.searchFallback = { provider, mode, query: state.query, error: response.error, code: response.code, status: response.status, retryBlocked: response.retryBlocked === true };
       }
       if (this.activeTabId === tab.id) this.renderSearchFallbackNotice?.(tab);
     } else if (this.activeTabId === tab.id) this.renderHomeSearch(tab);
@@ -267,9 +280,9 @@ export const HomeSearchMixin = {
     if (!notice) return;
     notice.classList.toggle('hidden', !tab?.searchFallback);
     if (tab?.searchFallback) {
-      const { provider, mode, error } = tab.searchFallback;
+      const { provider, mode, error, code, status } = tab.searchFallback;
       document.getElementById('search-fallback-message').textContent = provider === 'scira'
-        ? `Opened Scira ${SCIRA_SCOPES[normalizeSearchMode('scira', mode)].label} search. The API request did not complete.`
+        ? `Opened Scira ${SCIRA_SCOPES[normalizeSearchMode('scira', mode)].label} search. ${sciraFallbackReason({ code, status })}`
         : `${error} Opened ${SEARCH_ENGINES[provider].label} on the web instead.`;
     }
     document.getElementById('search-fallback-retry')?.classList.toggle('hidden', tab?.searchFallback?.provider !== 'scira');

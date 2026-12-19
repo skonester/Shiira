@@ -202,6 +202,9 @@ export const SettingsMixin = {
     document.getElementById('settings-force-dark').checked = localStorage.getItem('shiira-force-dark-pages') !== 'false';
     document.getElementById('settings-adblock').checked = Boolean(this.adblockEnabled);
     document.getElementById('settings-shield').checked = Boolean(this.shieldEnabled);
+    window.shiiraAPI.adBlocker.getStatus().then(({ listsUpdatedAt }) => setStatus('settings-adblock-lists', listsUpdatedAt
+      ? `Filter lists update daily. Last updated ${new Date(listsUpdatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.`
+      : 'Filter lists have not been downloaded yet. Shiira tries every hour.')).catch(() => {});
     document.getElementById('settings-clear-on-exit').checked = localStorage.getItem('shiira-clear-on-exit') === 'true';
     this.settingsModal.classList.remove('hidden');
     this.settingsModal.querySelector('.settings-nav button.active')?.focus();

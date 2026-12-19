@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' shiira-asset:; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src * data: blob: 'self' shiira-asset: crx:; frame-src *; child-src *; connect-src 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' shiira-asset:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src * data: blob: 'self' shiira-asset: crx:; frame-src *; child-src *; connect-src 'self';">
   <title>Shiira</title>
   <style>
     html, body {
@@ -13,14 +13,13 @@
       color: var(--text-primary, #f2fbff);
     }
   </style>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="shiira-fonts" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="preload" as="style">
+  <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="sidebar.css">
   <link rel="stylesheet" href="home-search.css">
   <link rel="stylesheet" href="arc-tools.css">
   <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="page-overlays.css">
 </head>
 <body>
   <div id="app">
@@ -147,7 +146,7 @@
           <img class="nav-icon" src="shiira-asset://ui-icons/heart.svg" alt="Favorites">
         </button>
         <button id="btn-shiira-drawer" class="nav-btn" title="Shiira Palettes">
-          <img class="nav-icon" src="shiira-asset://ui-icons/bookmark.svg" alt="Shiira Palettes">
+          <img class="nav-icon" src="shiira-asset://ui-icons/palettes.svg" alt="Shiira Palettes">
         </button>
         <button id="btn-tab-expose" class="nav-btn" title="Tab Expose">
           <img class="nav-icon" src="shiira-asset://ui-icons/tabs.svg" alt="Tab Expose">
@@ -229,7 +228,7 @@
             <img src="shiira-asset://shiira.png" alt="Shiira Logo">
           </div>
           <div class="welcome-title">
-            <div class="welcome-title-small">quiet by default</div>
+            <div class="welcome-title-small">Quiet by default</div>
             <div class="welcome-title-large">Shiira</div>
           </div>
           <p class="welcome-copy">A Dark, personal browser. Smart enough for AI, restrained enough to stay clean. The balance you need.</p>
@@ -451,6 +450,9 @@
       <div class="context-menu-item" data-action="save-page">
         Save Page As...
       </div>
+      <div class="context-menu-item" data-action="print-page">
+        Print...
+      </div>
       <div class="context-menu-item" data-action="view-source">
         View Page Source
       </div>
@@ -631,6 +633,18 @@
         <img class="menu-icon" src="../../assets/ui-icons/history.svg" width="16" height="16" alt="">
         History
       </div>
+      <div class="context-menu-item" data-action="downloads">
+        <img class="menu-icon" src="../../assets/ui-icons/download.svg" width="16" height="16" alt="">
+        Downloads
+      </div>
+      <div class="context-menu-item" data-action="find">
+        <img class="menu-icon" src="../../assets/ui-icons/search.svg" width="16" height="16" alt="">
+        Find in Page
+      </div>
+      <div class="context-menu-item" data-action="print">
+        <img class="menu-icon" src="../../assets/ui-icons/print.svg" width="16" height="16" alt="">
+        Print
+      </div>
       <div class="context-menu-item" data-action="password-anvil">
         <img class="menu-icon" src="../../assets/ui-icons/shield.svg" width="16" height="16" alt="">
         Password Anvil
@@ -674,7 +688,7 @@
         Import Bookmarks
       </div>
       <div class="context-menu-item" data-action="shiira-palettes">
-        <img class="menu-icon" src="../../assets/ui-icons/bookmark.svg" width="16" height="16" alt="">
+        <img class="menu-icon" src="../../assets/ui-icons/palettes.svg" width="16" height="16" alt="">
         Shiira Palettes
       </div>
       <div class="context-menu-item" data-action="tab-expose">
@@ -1219,6 +1233,7 @@
                 <div class="settings-inline"><button id="settings-change-download-folder" type="button" class="settings-action">Change folder</button><button id="settings-reset-download-folder" type="button" class="settings-action">Use default</button><button id="settings-open-download-folder" type="button" class="settings-action">Open folder</button></div>
                 <label class="settings-check"><input id="settings-ask-download" type="checkbox"> Ask where to save each file</label>
                 <p>When this is off, downloads use the folder above. “Save As” actions still ask for a name.</p>
+                <p>Programs wait in the Downloads list until you choose Keep or Discard. Unanswered ones are deleted when Shiira next starts.</p>
                 <p id="settings-download-status" role="status"></p>
               </div>
             </section>
@@ -1227,6 +1242,7 @@
               <div class="settings-group">
                 <h5>Protection</h5>
                 <label class="settings-check"><input id="settings-adblock" type="checkbox"> Ad Blocker</label>
+                <p id="settings-adblock-lists"></p>
                 <label class="settings-check"><input id="settings-shield" type="checkbox"> Shield (encrypted DNS)</label>
               </div>
               <div class="settings-group">

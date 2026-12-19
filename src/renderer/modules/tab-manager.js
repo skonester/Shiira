@@ -386,6 +386,7 @@ export const TabManagerMixin = {
       if (tab.webview) {
         tab.webview.remove();
       }
+      this.clearPageStatus?.(tab);
 
       const index = this.tabs.indexOf(tab);
       if (index !== -1) this.tabs.splice(index, 1);

@@ -1,4 +1,5 @@
 require('./scira-search');
+require('./page-shortcuts');
 const mediaController = require('./page-activity');
 const { isYouTubeUrl } = require('../shared/youtube');
 if (window.top === window && isYouTubeUrl(window.location.href)) {

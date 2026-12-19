@@ -39,6 +39,17 @@ export const WebviewEventsMixin = {
       }
     });
     
+    webview.addEventListener('did-start-navigation', (e) => {
+      if (!e.isMainFrame || e.isInPlace) return;
+      const tab = self.tabs.find(t => t.id === tabId);
+      if (tab?.webview !== webview) return;
+      self.closeFind?.(tab);
+      self.clearPageStatus?.(tab);
+    });
+
+    webview.addEventListener('found-in-page', (e) => self.onFoundInPage?.(tabId, e.result));
+    webview.addEventListener('update-target-url', (e) => self.showLinkPreview?.(e.url, webview));
+
     webview.addEventListener('did-navigate', (e) => {
       const tab = self.tabs.find(t => t.id === tabId);
       
@@ -96,6 +107,7 @@ export const WebviewEventsMixin = {
         const url = webview.getURL();
         if (url) {
           console.log('[Webview] dom-ready event for:', url);
+          self.restoreTabScroll?.(self.tabs.find(t => t.id === tabId), webview, url);
           self.injectAdBlockScript(webview, url);
           self.injectCosmeticCSS(webview, url);
           self.injectPasswordAutofill(webview, url);
@@ -164,8 +176,10 @@ export const WebviewEventsMixin = {
           url: e.validatedURL, 
           errorCode: e.errorCode, 
           errorDescription: e.errorDescription,
-          tabId 
+          tabId
         });
+        const tab = self.tabs.find(t => t.id === tabId);
+        if (e.isMainFrame && tab?.webview === webview) self.setLoadError?.(tab, e);
       }
     });
     

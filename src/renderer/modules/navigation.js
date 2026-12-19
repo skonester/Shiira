@@ -152,6 +152,8 @@ export const NavigationMixin = {
       tab.audioCheckInterval = null;
       tab.webview?.remove();
       tab.webview = null;
+      tab.sleepScroll = null;
+      this.clearPageStatus?.(tab);
       tab.pendingUrl = null;
       tab.searchState = null;
       tab.searchFallback = null;
@@ -407,7 +409,7 @@ export const NavigationMixin = {
         break;
       case 'save-link':
         if (params.linkURL) {
-          await window.shiiraAPI.downloadFile(params.linkURL, { title: 'Save Link As', prompt: true });
+          await this.downloadFromPage(webview, params.linkURL, { title: 'Save Link As', prompt: true });
         }
         break;
       case 'open-image-new-tab':
@@ -418,7 +420,7 @@ export const NavigationMixin = {
       case 'save-image':
         if (params.srcURL) {
           const imageSource = await this.getContextImageSource(webview, params.srcURL);
-          await window.shiiraAPI.downloadFile(imageSource, { title: 'Save Image As', prompt: true });
+          await this.downloadFromPage(webview, imageSource, { title: 'Save Image As', prompt: true });
         }
         break;
       case 'copy-image':
@@ -433,10 +435,10 @@ export const NavigationMixin = {
         }
         break;
       case 'save-page':
-        try {
-          const url = webview.getURL?.();
-          if (url) await window.shiiraAPI.downloadFile(url, { title: 'Save Page As', prompt: true });
-        } catch (e) {}
+        await this.savePage(webview);
+        break;
+      case 'print-page':
+        await this.printPage(webview);
         break;
       case 'view-source':
         try {

@@ -38,7 +38,7 @@
 | | |
 | --- | --- |
 | **Engine** | Chromium 156 via Castlabs Electron 45 ([runtime maintenance](docs/runtime.md)) |
-| **Release** | `0.5.0` |
+| **Release** | `0.6.0` |
 | **Platforms** | Windows · macOS · Linux |
 | **License** | GPL-3.0-only |
 | **Best for** | Tab-heavy workflows, customization, and focused browsing |
@@ -64,7 +64,7 @@ Shiira is built for people who want a browser that feels like *their* workspace.
 - **Favorites, pinned tabs, and folders** stay available across restarts.
 - **Today tabs** automatically move inactive tabs to the Archive.
 - **Split view** places up to four pages in columns, stacked rows or a grid, while **Peek** previews links without interrupting the page you are reading.
-- **Tab sleep** releases memory from tabs you are not using and reloads them when needed.
+- **Tab sleep** releases memory from tabs you are not using, then reloads them at the same scroll position when you return.
 - **Tab Expose** gives you a visual overview of every open tab.
 
 ### Practical browser tools
@@ -76,12 +76,14 @@ Shiira is built for people who want a browser that feels like *their* workspace.
 - **Tab to Search** in the command bar: type a site such as `youtube` or `github`, press `Tab`, then enter your query. Search archived tabs too, or use `Shift+Enter` to open a webpage result in split view. Brave, Scira and DuckDuckGo shortcuts use Shiira's internal search tab.
 - Manifest V3 **Chrome extensions** from the Chrome Web Store.
 - Search inside the home tab with **Brave Search API**, **Scira AI API** (Web, Reddit, X, and People), or **DuckDuckGo Quick** instant answers. Add Brave and Scira keys in **Settings → Search**; keys stay in the operating system keychain. Brave and Scira automatically search their websites in the same tab if their APIs fail. See [search setup](docs/search.md).
+- **Downloads panel** with progress, pause, resume, cancel and retry. Downloaded programs wait for your confirmation before they reach your folders.
+- **Find in page, printing and complete page saving**, plus a link preview that shows where a link goes before you click it.
 - Bookmarks bar, favorites launcher, searchable history, RSS, and session restore.
 - Cache, cookies, site storage, downloads, permissions, passwords, and update controls.
 
 ### Privacy without ceremony
 
-- Network and cosmetic ad blocking powered by a bundled filtering engine.
+- Network and cosmetic ad blocking powered by a bundled filtering engine, with filter lists that update daily.
 - Direct YouTube playback without YouTube's ads, using the HLS streams YouTube serves to its Apple apps, with adaptive buffering, source recovery and a built-in YouTube-player fallback. See the [playback audit](docs/litube-playback-audit.md) and [live test notes](docs/youtube-live-test-2026-11-14.md).
 - Private tabs that keep extensions disabled.
 - Optional clear-on-exit cache behavior and straightforward browsing-data controls.
@@ -89,7 +91,46 @@ Shiira is built for people who want a browser that feels like *their* workspace.
 
 Password Anvil and the bookmarks bar are app-wide tools. Vault autofill is enabled only in Default; other profiles do not receive its credentials automatically. Notes, Easels and shared sidebars are local to this installation, with no cloud account or cross-device sync.
 
-## Latest release — `0.5.0`
+## Latest release — `0.6.0`
+
+Version 0.6.0 adds everyday browser tools that were missing, keeps the ad blocker current, and stops updates from losing your open tabs.
+
+### New
+
+- **Downloads panel** (`Ctrl+J`). Follow progress, pause, resume, cancel or retry a download, and show finished files in their folder. Programs and scripts, such as `.exe` and `.bat` files, are held outside your folders until you choose **Keep**. Private downloads never appear in the saved list.
+- **Find in page** (`Ctrl+F`) with a match count. Each tab keeps its own search.
+- **Print** (`Ctrl+P`), also in the main menu and the command bar.
+- **Link preview.** Hover over a link to see its address at the bottom of the page, with the site name emphasized.
+- **Error pages.** When a page fails to load, Shiira explains why in plain language and offers Reload and Go back.
+
+### Fixed and improved
+
+- **Open tabs survive updates.** The saved session was tied to the app version, so every update lost your tabs. Version 0.6.0 also restores tabs saved by earlier releases.
+- **Ad-block lists update daily.** They were previously downloaded once and never refreshed. Updates apply while you browse, and a failed update keeps the lists you already have. **Settings → Privacy and Security** shows when they last changed.
+- **Copy buttons on websites work.** Reading your clipboard is still blocked for websites.
+- **Saving a page keeps the whole page** (right-click → Save Page As, or the command bar), either with its images and styles or as a single MHTML file. PDFs and images are saved as the original file.
+- **Sleeping tabs remember where you were** and return to the same scroll position.
+- **Cleaner, more readable text.** The interface now uses [Onest](https://github.com/googlefonts/onest) throughout, replacing the decorative Cinzel lettering on buttons, menus and dialogs. Fonts ship with the app, so Shiira no longer contacts Google Fonts when it starts.
+- **Shiira Palettes has its own icon** instead of sharing the bookmark icon.
+- **Newer browser engine:** Castlabs Electron `45.5.0+wvcus` with Chromium `156.0.8078.109`, up from `45.2.1+wvcus` with Chromium `156.0.8078.75`.
+
+Find in page, Print and Downloads can be changed in **Settings → Keyboard Shortcuts**. If you had already assigned one of their keys to another command, your choice is kept. Websites with their own `Ctrl+F` or `Ctrl+P`, such as Google Docs, can still use them.
+
+The downloads panel, program confirmation and daily list updates are adapted from [Silas](https://github.com/redtied/Silas) (MIT). See the [credits](credits.md).
+
+> [!IMPORTANT]
+> **Google sign-in can still be rejected** with "This browser or app may not be secure". This release does not change that. See [website sign-in compatibility](docs/site-sign-in.md).
+
+### Release checks
+
+- On Windows, all **264 unit tests** and the Electron smoke suites pass, and six of those suites also pass against the packaged app.
+- The live YouTube test failed once when a video's first load dropped and had to recover, then passed three repeat runs.
+- macOS and Linux builds and paid DRM streaming services were not tested.
+
+## Previous releases
+
+<details>
+<summary><strong><code>0.5.0</code> — Reliable YouTube playback and native sign-in popups</strong></summary>
 
 Version 0.5.0 makes YouTube playback reliable when signed out and replaces the old sign-in modal with real website popups.
 
@@ -116,7 +157,7 @@ In a signed-out live test of the same 16-minute video that failed in 0.4.0, Shii
 - The Windows release workflow runs a new sign-in smoke test against two local origins, covering popups, cross-origin messages, form POSTs and profile isolation.
 - Local verification passed **240 unit tests** and the YouTube Electron smoke test.
 
-## Previous releases
+</details>
 
 <details>
 <summary><strong><code>0.4.0</code> — Litube-based playback recovery and faster startup</strong></summary>
@@ -200,6 +241,9 @@ npm start
 | `Ctrl+Shift+N` | Open a private tab |
 | `Ctrl+Shift+E` | Open Tab Expose |
 | `Ctrl+L` | Focus the URL bar |
+| `Ctrl+F` | Find in page |
+| `Ctrl+P` | Print the page |
+| `Ctrl+J` | Show downloads |
 | `Ctrl+H` | Open history |
 | `Ctrl+,` | Open settings |
 | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
@@ -265,7 +309,7 @@ installer/                Installer UI
 
 Shiira is usable today as a secondary desktop browser and is still evolving. The classic Shiira-inspired feature set is being rebuilt incrementally around the modern sidebar workflow.
 
-**Implemented:** tabbed windows, bookmarks, history, palettes, bookmarks bar, themes, favicons, cache controls, session restore, ad blocking, spaces, extensions, split view, Peek, tab sleep, Arc import, and password storage.
+**Implemented:** tabbed windows, bookmarks, history, palettes, bookmarks bar, themes, favicons, cache controls, session restore, ad blocking, spaces, extensions, split view, Peek, tab sleep, Arc import, password storage, a downloads panel, find in page, printing, and page saving.
 
 **Still planned:** Safari bookmark sharing, toolbar customization, per-bookmark favicon controls, a full help document, source/header inspection, wheel-button tab actions, and bookmark-folder auto-tabs.
 

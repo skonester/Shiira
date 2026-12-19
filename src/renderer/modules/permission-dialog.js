@@ -48,11 +48,11 @@ export const PermissionDialogMixin = {
     
     dialog.innerHTML = `
       <div style="display: flex; align-items: flex-start; gap: 16px; margin-bottom: 20px;">
-        <div style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        <div style="min-width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
           ${permissionInfo.icon}
         </div>
         <div style="flex: 1;">
-          <h3 style="margin: 0 0 8px 0; color: var(--text-primary); font-size: 18px; font-weight: 600; font-family: 'Cinzel', serif;">
+          <h3 style="margin: 0 0 8px 0; color: var(--text-primary); font-size: 18px; font-weight: 600;">
             ${permissionInfo.title}
           </h3>
           <p style="margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5;">

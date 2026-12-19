@@ -104,6 +104,9 @@ export const KeyboardShortcutsMixin = {
       case 'zoom-in': this.zoomIn(); break;
       case 'zoom-out': this.zoomOut(); break;
       case 'zoom-reset': this.zoomReset(); break;
+      case 'find-in-page': void this.openFind(); break;
+      case 'print-page': void this.printPage(); break;
+      case 'downloads': this.toggleDownloads(); break;
       case 'show-boosts': this.showBoosts?.(); break;
       case 'import-bookmarks': this.showBrowserImport?.(); break;
       case 'little-window': void this.openLittleWindow?.(); break;
@@ -114,7 +117,7 @@ export const KeyboardShortcutsMixin = {
       case 'close-popups':
         if (this.tabSwitcher) this.cancelTabSwitcher();
         else if (this.isCommandBarOpen?.() && this.commandSiteSearch) this.setCommandSiteSearch(null);
-        else this.closeAllPopups();
+        else if (!this.closeFind?.()) this.closeAllPopups();
         break;
       default:
         if (/^space-[1-9]$/.test(shortcut)) this.focusSpaceByIndex?.(Number(shortcut.slice(6)) - 1);

@@ -126,9 +126,8 @@ body.sidebar-collapsed #sidebar-hotzone { display: block; }
 }
 .sb-top > button { -webkit-app-region: no-drag; }
 .sb-brand {
-  font-family: 'Cinzel', serif;
-  font-size: 12px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text-secondary);
   opacity: 0.85;
 }

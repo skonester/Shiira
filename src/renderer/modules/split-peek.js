@@ -112,6 +112,7 @@ export const SplitPeekMixin = {
       this.splitPair = null;
       content.classList.remove('split');
       content.classList.remove('split-rows', 'split-many');
+      this.renderPageStatus?.();
       return;
     }
 
@@ -129,6 +130,7 @@ export const SplitPeekMixin = {
     const focused = pair.find(tab => tab.id === this.activeTabId);
     focused?.webview.classList.add('split-focused');
     this.welcomePage?.classList.add('hidden');
+    this.renderPageStatus?.();
   },
 
   onTabClosing(tab) {

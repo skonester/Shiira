@@ -34,6 +34,9 @@ function runOncePerDocument(code) {
 }
 const { RuleLoader } = require('./rule-loader');
 const { RuleEngine } = require('./rule-engine');
+const { checkedFetch, listsUpdatedAt, isStale, replaceFile, buildFilterLists } = require('./filter-lists');
+
+const UPDATE_CHECK_INTERVAL = 60 * 60 * 1000;
 
 class RequestHandler extends EventEmitter {
   constructor() {
@@ -96,24 +99,11 @@ class RequestHandler extends EventEmitter {
         throw new Error('global fetch is unavailable');
       }
 
-      const cachePath = path.join(app.getPath('userData'), 'ghostery-adblock-engine.bin');
-      this.ghosteryBlocker = await ElectronBlocker.fromPrebuiltFull(fetch, {
-        path: cachePath,
+      this.ghosteryBlocker = this.prepareBlocker(await ElectronBlocker.fromPrebuiltFull(checkedFetch(fetch), {
+        path: this.listsFile(),
         read: fs.promises.readFile,
-        write: fs.promises.writeFile
-      });
-
-      const filterRequest = this.ghosteryBlocker.onBeforeRequest;
-      this.ghosteryBlocker.onBeforeRequest = (details, callback) => {
-        if (isYouTubeShortsRequest(details) || isYouTubePlaybackRequest(details)) return callback({});
-        return filterRequest(details, this.trackDecision(callback));
-      };
-      const filterResponse = this.ghosteryBlocker.onHeadersReceived;
-      this.ghosteryBlocker.onHeadersReceived = (details, callback) => {
-        if (isYouTubeShortsRequest(details)) return callback({});
-        return filterResponse(details, callback);
-      };
-
+        write: replaceFile
+      }));
       this.enableGhosteryContexts();
       console.log('[AdBlocker] Ghostery full engine enabled for ads, tracking, and annoyances');
       return true;
@@ -124,6 +114,66 @@ class RequestHandler extends EventEmitter {
       this.ghosteryEnabled = false;
       return false;
     }
+  }
+
+  listsFile() {
+    return path.join(app.getPath('userData'), 'ghostery-adblock-engine.bin');
+  }
+
+  // Adds Shiira's YouTube exceptions and counters to a Ghostery engine.
+  prepareBlocker(blocker) {
+    const filterRequest = blocker.onBeforeRequest;
+    blocker.onBeforeRequest = (details, callback) => {
+      if (isYouTubeShortsRequest(details) || isYouTubePlaybackRequest(details)) return callback({});
+      return filterRequest(details, this.trackDecision(callback));
+    };
+    const filterResponse = blocker.onHeadersReceived;
+    blocker.onHeadersReceived = (details, callback) => {
+      if (isYouTubeShortsRequest(details)) return callback({});
+      return filterResponse(details, callback);
+    };
+    return blocker;
+  }
+
+  // The saved lists load at every start, so without this they never change.
+  startListUpdates() {
+    if (this.listTimer) return;
+    this.listTimer = setInterval(() => void this.updateFilterLists(), UPDATE_CHECK_INTERVAL);
+    this.listTimer.unref?.();
+    void this.updateFilterLists();
+  }
+
+  async updateFilterLists(build = buildFilterLists) {
+    if (this.updatingLists) return false;
+    this.updatingLists = true;
+    try {
+      const file = this.listsFile();
+      if (!isStale(await listsUpdatedAt(file))) return false;
+      const bytes = await build();
+      const previousSize = (await fs.promises.stat(file).catch(() => null))?.size || 0;
+      if (bytes.length < previousSize / 2) throw new Error('The downloaded lists are unexpectedly small.');
+      const fresh = this.prepareBlocker(ElectronBlocker.deserialize(bytes));
+      await replaceFile(file, bytes);
+      // Without a running engine, the new lists are used from the next start.
+      if (this.ghosteryBlocker) {
+        const enabled = this.ghosteryEnabled;
+        this.disableGhosteryContexts();
+        this.ghosteryBlocker = fresh;
+        if (enabled) this.enableGhosteryContexts();
+      }
+      console.log('[AdBlocker] Filter lists updated');
+      return true;
+    } catch (error) {
+      // Keep blocking with the lists already loaded and try again in an hour.
+      console.warn('[AdBlocker] Filter lists were not updated:', error.message);
+      return false;
+    } finally {
+      this.updatingLists = false;
+    }
+  }
+
+  getListsUpdatedAt() {
+    return listsUpdatedAt(this.listsFile());
   }
 
   enableGhosteryContexts() {

@@ -44,6 +44,9 @@ import { SidebarSyncMixin } from './modules/sidebar-sync.js';
 import { ProfilesMixin } from './modules/profiles.js';
 import { WorkspaceMixin } from './modules/workspace.js';
 import { EaselEditorMixin } from './modules/easel-editor.js';
+import { FindInPageMixin } from './modules/find-in-page.js';
+import { PageStatusMixin } from './modules/page-status.js';
+import { DownloadsMixin } from './modules/downloads.js';
 
 console.log('[Shiira] Loading modular renderer...');
 
@@ -115,6 +118,9 @@ class ShiiraBrowser {
     this.initCommandBar();
     this.initSplitView();
     this.initPeek();
+    this.initPageStatus();
+    this.initFindInPage();
+    this.initDownloads();
     this.initExtensions();
     this.setupWindowControls();
     this.setupDragHandlers();
@@ -184,7 +190,6 @@ class ShiiraBrowser {
     }).finally(() => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         window.shiiraAPI.startupReady();
-        document.getElementById('shiira-fonts').rel = 'stylesheet';
       }));
     });
 
@@ -1025,6 +1030,9 @@ applyMixin(ShiiraBrowser, SidebarSyncMixin);
 applyMixin(ShiiraBrowser, ProfilesMixin);
 applyMixin(ShiiraBrowser, WorkspaceMixin);
 applyMixin(ShiiraBrowser, EaselEditorMixin);
+applyMixin(ShiiraBrowser, FindInPageMixin);        // Ctrl+F
+applyMixin(ShiiraBrowser, PageStatusMixin);        // Load errors, link preview, scroll restore, print, save
+applyMixin(ShiiraBrowser, DownloadsMixin);         // Downloads panel
 
 // Start the browser
 console.log('[Shiira] Creating browser instance...');

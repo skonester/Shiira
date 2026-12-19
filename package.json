@@ -1,6 +1,6 @@
 {
   "name": "shiira-browser",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Shiira - A super dark browser inspired by the classic Shiira project",
   "main": "src/main/bootstrap.js",
   "scripts": {
@@ -11,6 +11,7 @@
     "test:runtime:electron": "node tests/run-electron-smoke.cjs runtime",
     "test:auth:electron": "node tests/run-electron-smoke.cjs auth",
     "test:clipboard:electron": "node tests/run-electron-smoke.cjs clipboard",
+    "test:pages:electron": "node tests/run-electron-smoke.cjs pages",
     "test:arc:electron": "node tests/run-electron-smoke.cjs arc",
     "test:orbe:electron": "node tests/run-electron-smoke.cjs orbe",
     "test:orbe-next:electron": "node tests/run-electron-smoke.cjs orbe-next",
@@ -42,7 +43,7 @@
   },
   "devDependencies": {
     "@electron/rebuild": "^4.0.3",
-    "electron": "github:castlabs/electron-releases#v45.2.1+wvcus",
+    "electron": "github:castlabs/electron-releases#v45.5.0+wvcus",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "jimp": "^1.6.0",
@@ -55,7 +56,7 @@
     "afterPack": "./build/afterPack.js",
     "beforePack": "./build/preloads.js",
     "electronDist": "node_modules/electron/dist",
-    "electronVersion": "45.2.1",
+    "electronVersion": "45.5.0",
     "npmRebuild": false,
     "protocols": [
       {
@@ -143,6 +144,7 @@
     }
   },
   "dependencies": {
+    "@ghostery/adblocker": "^2.17.1",
     "@ghostery/adblocker-electron": "^2.17.1",
     "better-sqlite3": "^13.1.1",
     "darkreader": "^4.9.125",

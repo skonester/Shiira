@@ -1,6 +1,8 @@
 const fs = require('node:fs/promises');
+const path = require('node:path');
 
-function installPageTools({ ipcMain, webContents, dialog, clipboard, ClipboardItem, nativeImage, BrowserWindow, isTrusted, isBusy = () => false }) {
+function installPageTools({ ipcMain, webContents, dialog, clipboard, ClipboardItem, nativeImage, BrowserWindow, isTrusted, isBusy = () => false,
+  getFolder = () => '', onSaved = () => {} }) {
   const captureDeadline = promise => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('Capture timed out. Keep the page visible and try again.')), 10000);
     Promise.resolve(promise).then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
@@ -24,6 +26,21 @@ function installPageTools({ ipcMain, webContents, dialog, clipboard, ClipboardIt
       const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), { title: 'Export Space as bookmarks', defaultPath: `${name}.html`, filters: [{ name: 'Bookmarks HTML', extensions: ['html'] }] });
       if (result.canceled || !result.filePath) return { canceled: true };
       await fs.writeFile(result.filePath, html, 'utf8');
+      return { success: true };
+    } catch (error) { return { error: error.message }; }
+  });
+  ipcMain.handle('page-save', async (event, id) => {
+    try {
+      const page = ownedPage(event, id);
+      const type = await page.executeJavaScriptInIsolatedWorld(999, [{ code: 'document.contentType' }]);
+      // A PDF, image or text file is its own document; save the original instead.
+      if (!['text/html', 'application/xhtml+xml'].includes(type)) return { original: true };
+      const name = (page.getTitle() || 'Page').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').slice(0, 120).replace(/[. ]+$/, '') || 'Page';
+      const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), { title: 'Save page', defaultPath: path.join(getFolder(), `${name}.html`),
+        filters: [{ name: 'Web page, complete', extensions: ['html', 'htm'] }, { name: 'Web page, single file', extensions: ['mhtml', 'mht'] }] });
+      if (result.canceled || !result.filePath) return { canceled: true };
+      await page.savePage(result.filePath, /\.mht(ml)?$/i.test(result.filePath) ? 'MHTML' : 'HTMLComplete');
+      onSaved(result.filePath, page.session);
       return { success: true };
     } catch (error) { return { error: error.message }; }
   });

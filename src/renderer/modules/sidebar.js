@@ -974,7 +974,7 @@ export const SidebarMixin = {
   },
 
   // Frees a tab's page process; it reloads when opened. Pinned tabs go back to their pinned page.
-  sleepTab(tab, { force = false, resetToPinned = false } = {}) {
+  sleepTab(tab, { force = false, resetToPinned = false, scroll = null } = {}) {
     if (!tab?.webview || tab.isHome || tab.privateMode) return false;
     if (!force && (tab.id === this.activeTabId || this.splitPair?.includes(tab.id))) return false;
     let url = this.currentTabUrl(tab);
@@ -987,6 +987,8 @@ export const SidebarMixin = {
     }
     tab.webview.remove();
     tab.webview = null;
+    tab.sleepScroll = scroll;
+    this.clearPageStatus?.(tab);
     tab.mediaState = null;
     tab.autoPictureInPicture = false;
     tab.isPlayingAudio = false;
@@ -1025,10 +1027,12 @@ export const SidebarMixin = {
       if (tab.element?.classList.contains('closing')) continue;
       const archive = shouldArchive(tab, { now, hours, activeIds });
       const sleep = shouldSleep(tab, { now, minutes, activeIds });
+      let scroll = null;
       if ((archive || sleep) && tab.webview) {
         let safe = false;
         try { safe = await window.shiiraAPI.pageTools.canSleep(tab.webview.getWebContentsId()); } catch {}
         if (!safe) continue;
+        if (!archive) scroll = await this.readTabScroll?.(tab) || null;
         // The IPC response can arrive after the user focuses or edits this tab.
         const currentIds = [this.activeTabId, ...(this.splitPair || [])];
         if (currentIds.includes(tab.id) || !this.tabs.includes(tab)) continue;
@@ -1039,7 +1043,7 @@ export const SidebarMixin = {
         this.archiveTab(tab.id);
         archived++;
       } else if (sleep) {
-        this.sleepTab(tab);
+        this.sleepTab(tab, { scroll });
       }
     }
     if (archived) this.setStatus?.(`${archived} idle tab${archived === 1 ? '' : 's'} moved to the archive`, 3000);

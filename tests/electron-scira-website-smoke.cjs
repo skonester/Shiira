@@ -140,10 +140,11 @@ app.whenReady().then(async () => {
     await win.webContents.executeJavaScript(`(async () => { const b=window.ShiiraBrowser; b.createHomeTab(); await b.performHomeSearch('browser tabs', 'scira', {mode:'web'}); })()`);
     await submitted(win, { group: 'web', query: 'browser tabs' }, 1);
     const privateId = await win.webContents.executeJavaScript(`window.ShiiraBrowser.createHomeTab({privateMode:true})`);
-    installWebsite(session.fromPartition('private:' + privateId));
+    const privatePartition = await win.webContents.executeJavaScript(`window.ShiiraBrowser.privatePartition(${JSON.stringify(privateId)})`);
+    installWebsite(session.fromPartition(privatePartition));
     await win.webContents.executeJavaScript(`window.ShiiraBrowser.performHomeSearch('browser ideas', 'scira', {mode:'x'})`);
     const privateGuest = await submitted(win, { group: 'x', query: 'browser ideas' }, 2);
-    assert.equal(privateGuest.session, session.fromPartition('private:' + privateId));
+    assert.equal(privateGuest.session, session.fromPartition(privatePartition));
     assert.equal(apiRequests, 0);
     // An API failure must use the same website source initialization.
     keys.set('scira', 'fixture-scira-key');

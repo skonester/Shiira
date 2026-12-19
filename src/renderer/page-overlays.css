@@ -1,0 +1,50 @@
+/* Find bar, link preview, load errors and downloads, drawn over the page. */
+.find-bar { position: absolute; z-index: 310; display: flex; align-items: center; gap: 4px; padding: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 4px 20px #0006; max-width: calc(100% - 28px); }
+.find-bar input { width: 200px; min-width: 60px; flex: 1 1 auto; border: 0; outline: none; background: transparent; color: var(--text-primary); padding: 6px 8px; font: inherit; font-size: 13px; }
+.find-bar:focus-within { border-color: var(--accent); }
+.find-bar.no-matches { border-color: var(--warning); }
+#find-count { min-width: 56px; padding: 0 6px; text-align: right; white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.find-bar button { flex-shrink: 0; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-primary); font-size: 14px; cursor: pointer; }
+.find-bar button:hover:not(:disabled) { background: var(--bg-tertiary); }
+.find-bar button:disabled { opacity: .4; cursor: default; }
+
+.link-preview { position: absolute; z-index: 290; pointer-events: none; padding: 5px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--border); border-left: 0; border-bottom: 0; border-top-right-radius: 8px; background: var(--bg-secondary); color: var(--text-secondary); font-size: 12px; }
+.link-preview strong { color: var(--text-primary); font-weight: 600; }
+
+.load-error { position: absolute; z-index: 4; display: flex; overflow: auto; padding: 32px; background: var(--bg-primary); color: var(--text-primary); }
+.load-error-content { width: min(520px, 100%); margin: auto; }
+.load-error h2 { font-size: 24px; line-height: 1.3; margin-bottom: 12px; overflow-wrap: anywhere; }
+.load-error-detail { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.load-error-url { margin-top: 12px; font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; max-height: 5em; overflow: auto; }
+.load-error-actions { display: flex; gap: 8px; margin: 24px 0; }
+.load-error-reload { border-color: var(--accent); }
+.load-error-code { font-size: 12px; color: var(--text-secondary); }
+
+.downloads-btn { position: relative; }
+.downloads-meter { position: absolute; left: 7px; right: 7px; bottom: 3px; height: 2px; border-radius: 1px; overflow: hidden; background: var(--bg-tertiary); display: none; }
+.downloads-btn.running .downloads-meter { display: block; }
+.downloads-meter span { display: block; height: 100%; background: var(--accent); }
+.downloads-btn.waiting::after { content: ''; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--warning); }
+
+.downloads-panel { position: absolute; top: 8px; right: 8px; z-index: 320; display: flex; flex-direction: column; width: min(400px, calc(100% - 16px)); max-height: min(560px, calc(100% - 16px)); border: 1px solid var(--border); border-radius: 12px; background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 12px 40px #0008; }
+.downloads-panel:focus { outline: none; }
+.downloads-panel header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
+.downloads-panel h3 { flex: 1; font-size: 14px; }
+.downloads-panel .settings-action { padding: 5px 10px; font-size: 12px; }
+.downloads-close { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-primary); font-size: 18px; cursor: pointer; }
+.downloads-close:hover { background: var(--bg-tertiary); }
+.downloads-message { padding: 0 16px; font-size: 12px; color: var(--warning); }
+.downloads-list { overflow-y: auto; padding: 0 8px 8px; }
+.downloads-empty { padding: 16px 8px 20px; font-size: 13px; color: var(--text-secondary); }
+.download-item { padding: 10px 8px; border-top: 1px solid var(--border); }
+.download-item:first-child { border-top: 0; }
+.download-name { display: flex; align-items: center; gap: 8px; }
+.download-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.download-tag { flex-shrink: 0; padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; font-size: 11px; color: var(--text-secondary); }
+.download-item p { margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.download-item.confirm p { color: var(--text-primary); }
+.download-item.cancelled strong, .download-item.interrupted strong { color: var(--text-secondary); }
+.download-progress { height: 3px; margin-top: 8px; border-radius: 2px; overflow: hidden; background: var(--bg-tertiary); }
+.download-progress span { display: block; height: 100%; background: var(--accent); }
+.download-progress.unknown span, .downloads-btn.unknown .downloads-meter span { opacity: .45; }
+.download-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }

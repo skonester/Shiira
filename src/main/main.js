@@ -72,7 +72,31 @@ const profilesService = new (require('./profiles-service').ProfilesService)();
 require('./workspace-service').installWorkspaces({ app, ipcMain, BrowserWindow, webContents, dialog, nativeImage,
   isTrusted: isBrowserChromeSender, hasProfile: id => profilesService.has(id) });
 let configurePageSession = () => {};
+const { encryptSession, decryptSession } = require('./session-crypto');
 const permissionSessions = new WeakSet();
+const { PageShortcuts } = require('./page-shortcuts');
+const pageShortcuts = new PageShortcuts(ipcMain);
+const { DownloadsService } = require('./downloads-service');
+const downloadsService = new DownloadsService({ dialog, shell,
+  getFolder: downloadFolder,
+  shouldAsk: () => browserSettings.get().askWhereToSave,
+  nextPath: BrowserSettings.nextAvailablePath,
+  profileOf: pageSession => {
+    const profile = profilesService.list().find(p => session.fromPartition(p.partition) === pageSession);
+    return { profileId: profile?.id || 'default', isPrivate: !pageSession.getStoragePath() };
+  },
+  sessionFor: profileId => {
+    const profile = profilesService.list().find(p => p.id === profileId);
+    return profile ? session.fromPartition(profile.partition) : null;
+  },
+  startDownload: (pageSession, url) => queueDownload(pageSession, url),
+  onChange: items => {
+    const windows = [...browserWindows, ...[...externalLinks.littles.values()].map(little => little.win)];
+    const focused = BrowserWindow.getFocusedWindow();
+    const front = windows.includes(focused) ? focused : windows.find(win => !win.isDestroyed());
+    for (const win of windows) if (!win.isDestroyed()) win.webContents.send('downloads-changed', items, win === front);
+  }
+});
 const extensionsService = new ExtensionsService();
 const { ShortcutsService, installShortcuts } = require('./shortcuts-service');
 const shortcutsService = new ShortcutsService();
@@ -83,7 +107,8 @@ require('./boosts-service').installBoosts({ app, ipcMain, webContents: require('
 const mediaCaptureGrants = new WeakSet();
 const activeDownloadPages = new WeakMap();
 require('./page-tools-service').installPageTools({ ipcMain, webContents: require('electron').webContents, dialog, clipboard, ClipboardItem, nativeImage, BrowserWindow,
-  isTrusted: isBrowserChromeSender, isBusy: page => mediaCaptureGrants.has(page) || (activeDownloadPages.get(page) || 0) > 0 });
+  isTrusted: isBrowserChromeSender, isBusy: page => mediaCaptureGrants.has(page) || (activeDownloadPages.get(page) || 0) > 0,
+  getFolder: downloadFolder, onSaved: (file, pageSession) => downloadsService.addSaved(file, downloadsService.profileOf(pageSession)) });
 
 // Initialize Shield (encrypted DNS / DNS-over-HTTPS)
 const dnsShield = new DnsShield();
@@ -107,7 +132,6 @@ const scriptInjector = getScriptInjector();
 
 let darkReaderScriptCache = null;
 const pendingDownloads = new WeakMap();
-const activeDownloadPaths = new Set();
 const browserHeaderSessions = new WeakSet();
 let hardwareAccelerationProfile = {
   avx2: false,
@@ -265,72 +289,11 @@ function getSessionFilePath() {
   return path.join(app.getPath('userData'), 'session.dat'); // Changed to .dat to indicate encrypted
 }
 
-// Encrypt session data using AES-256-GCM
-function encryptSession(data) {
-  try {
-    const key = crypto.pbkdf2Sync(
-      app.getName() + app.getVersion(), // Derive key from app name+version
-      'session-salt-v1', // Salt
-      100000, // Iterations
-      32, // Key length
-      'sha256'
-    );
-    
-    const iv = crypto.randomBytes(16);
-    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
-    
-    let encrypted = cipher.update(JSON.stringify(data), 'utf8', 'hex');
-    encrypted += cipher.final('hex');
-    const authTag = cipher.getAuthTag().toString('hex');
-    
-    return iv.toString('hex') + ':' + encrypted + ':' + authTag;
-  } catch (e) {
-    console.error('[Session] Failed to encrypt:', e);
-    return null;
-  }
-}
-
-// Decrypt session data
-function decryptSession(encryptedData) {
-  try {
-    const key = crypto.pbkdf2Sync(
-      app.getName() + app.getVersion(),
-      'session-salt-v1',
-      100000,
-      32,
-      'sha256'
-    );
-    
-    const parts = encryptedData.split(':');
-    if (parts.length !== 3) {
-      throw new Error('Invalid encrypted format');
-    }
-    
-    const iv = Buffer.from(parts[0], 'hex');
-    const encrypted = parts[1];
-    const authTag = Buffer.from(parts[2], 'hex');
-    
-    const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
-    decipher.setAuthTag(authTag);
-    
-    let decrypted = decipher.update(encrypted, 'hex', 'utf8');
-    decrypted += decipher.final('utf8');
-    
-    return JSON.parse(decrypted);
-  } catch (e) {
-    console.error('[Session] Failed to decrypt:', e);
-    return null;
-  }
-}
-
 // Save session data (encrypted)
 function saveSession(sessionData) {
   try {
-    const encrypted = encryptSession(sessionData);
-    if (encrypted) {
-      fs.writeFileSync(getSessionFilePath(), encrypted, 'utf8');
-      console.log('[Session] Saved', sessionData.tabs?.length || 0, 'tabs (encrypted)');
-    }
+    fs.writeFileSync(getSessionFilePath(), encryptSession(sessionData), 'utf8');
+    console.log('[Session] Saved', sessionData.tabs?.length || 0, 'tabs (encrypted)');
   } catch (e) {
     console.error('[Session] Failed to save:', e);
   }
@@ -378,7 +341,7 @@ function clearSession() {
 }
 
 // Handle keyboard shortcuts globally
-function handleKeyboardShortcut(event, input, targetWindow) {
+function handleKeyboardShortcut(event, input, targetWindow, page = null) {
   const captured = shortcutsService.capture(targetWindow.webContents.id, input);
   if (captured) {
     event.preventDefault();
@@ -392,9 +355,13 @@ function handleKeyboardShortcut(event, input, targetWindow) {
   if (input.type !== 'keyDown' || input.isComposing) return;
   const shortcut = shortcutsService.resolve(input);
   if (!shortcut) return;
+  const run = () => {
+    if (targetWindow.isDestroyed() || externalLinks?.handleShortcut(targetWindow, shortcut)) return;
+    targetWindow.webContents.send('keyboard-shortcut', shortcut);
+  };
+  if (page && pageShortcuts.offer(page, shortcut, run)) return;
   event.preventDefault();
-  if (externalLinks?.handleShortcut(targetWindow, shortcut)) return;
-  targetWindow.webContents.send('keyboard-shortcut', shortcut);
+  run();
 }
 
 function browsingWindow(contents) {
@@ -444,49 +411,20 @@ function installDownloadPrompt(sessionInstance) {
   const pendingUrls = new Map();
   pendingDownloads.set(sessionInstance, pendingUrls);
 
-  sessionInstance.on('will-download', async (event, item, page) => {
+  sessionInstance.on('will-download', (event, item, page) => {
     if (page) {
       activeDownloadPages.set(page, (activeDownloadPages.get(page) || 0) + 1);
       item.once('done', () => activeDownloadPages.set(page, Math.max(0, (activeDownloadPages.get(page) || 1) - 1)));
     }
-    const url = item.getURL();
+    // A redirect changes the item's address, so match the one first asked for.
+    const url = item.getURLChain()[0] || item.getURL();
     const metadata = pendingUrls.get(url) || {};
     pendingUrls.delete(url);
-
-    const folder = downloadFolder();
-    const defaultPath = path.join(folder, path.basename(item.getFilename()));
-    const shouldPrompt = metadata.prompt === true ||
-      (metadata.prompt !== false && browserSettings.get().askWhereToSave);
-
     try {
-      if (shouldPrompt) {
-        item.pause();
-
-        const ownerWindow = metadata.windowId
-          ? BrowserWindow.fromId(metadata.windowId)
-          : BrowserWindow.getFocusedWindow();
-
-        const result = await dialog.showSaveDialog(ownerWindow || undefined, {
-          title: metadata.title || 'Save File',
-          defaultPath
-        });
-
-        if (result.canceled || !result.filePath) {
-          item.cancel();
-          return;
-        }
-
-        item.setSavePath(result.filePath);
-        item.resume();
-      } else {
-        const candidate = BrowserSettings.nextAvailablePath(folder, item.getFilename(), activeDownloadPaths);
-        item.setSavePath(candidate);
-        activeDownloadPaths.add(candidate);
-        item.once('done', () => activeDownloadPaths.delete(candidate));
-      }
+      downloadsService.track(sessionInstance, item, metadata);
     } catch (error) {
-      console.error('[Download] Could not choose save path:', error);
-      item.cancel();
+      console.error('[Download] Could not start:', error);
+      event.preventDefault();
     }
   });
 }
@@ -538,7 +476,7 @@ app.on('web-contents-created', (event, contents) => {
       // Find the parent BrowserWindow to send the shortcut to
       const owner = BrowserWindow.fromWebContents(contents.hostWebContents || contents);
       if (owner && !owner.isDestroyed()) {
-        handleKeyboardShortcut(event, input, owner);
+        handleKeyboardShortcut(event, input, owner, contents);
       }
     });
   }
@@ -664,8 +602,13 @@ function createWindow(startupSplash) {
       // Define which permissions require user consent via UI
       const userConsentPermissions = ['media', 'camera', 'microphone', 'geolocation'];
       
-      // Auto-deny clipboard access (security risk)
-      if (permission === 'clipboard-read' || permission === 'clipboard-sanitized-write') {
+      // Copy buttons need this, and Chromium only allows it in a focused page.
+      // Reading what the user copied elsewhere stays blocked.
+      if (permission === 'clipboard-sanitized-write') {
+        callback(true);
+        return;
+      }
+      if (permission === 'clipboard-read') {
         callback(false);
         return;
       }
@@ -799,7 +742,7 @@ function createWindow(startupSplash) {
       }
       
       // Auto-allow non-sensitive permissions
-      if (permission === 'fullscreen' || permission === 'pointerLock') {
+      if (permission === 'fullscreen' || permission === 'pointerLock' || permission === 'clipboard-sanitized-write') {
         return true;
       }
       
@@ -882,6 +825,7 @@ app.whenReady().then(async () => {
   spacesService.initialize(path.join(app.getPath('userData'), 'spaces.json'));
   profilesService.initialize(path.join(app.getPath('userData'), 'profiles.json'));
   shortcutsService.initialize(path.join(app.getPath('userData'), 'shortcuts.json'));
+  downloadsService.initialize(path.join(app.getPath('userData'), 'downloads.json'), path.join(app.getPath('userData'), 'unconfirmed-downloads'));
   // Install/update Widevine without holding offline browser startup on a download.
   if (components) {
     components.whenReady().then(() => {
@@ -959,7 +903,7 @@ app.whenReady().then(async () => {
   }
 
   // Initialize network request blocking with the default, non-aggressive ruleset.
-  adBlocker.init(rulesDir, { enabledRulesets: ['default'] }).catch(err => {
+  adBlocker.init(rulesDir, { enabledRulesets: ['default'] }).then(() => adBlocker.startListUpdates()).catch(err => {
     console.error('[AdBlocker] Initialization failed:', err);
   });
 
@@ -1007,6 +951,8 @@ app.whenReady().then(async () => {
     }
   });
 });
+
+app.on('will-quit', () => downloadsService.flush());
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
@@ -1131,8 +1077,9 @@ ipcMain.handle('create-new-window', (event, url) => {
 
 // Future: Ad-blocker will be implemented here
 // Ad-blocker IPC Handlers
-ipcMain.handle('adblock-get-status', () => {
+ipcMain.handle('adblock-get-status', async () => {
   return {
+    listsUpdatedAt: await adBlocker.getListsUpdatedAt(),
     enabled: adBlocker.isEnabled(),
     stats: adBlocker.getStats(),
     enabledRulesets: adBlocker.getEnabledRulesets(),
@@ -1403,13 +1350,20 @@ ipcMain.handle('shield-set-enabled', (event, enabled) => {
   return { success: true, enabled: dnsShield.isEnabled() };
 });
 
+ipcMain.handle('downloads-list', event => isBrowserChromeSender(event) ? downloadsService.list() : []);
+ipcMain.handle('downloads-action', (event, id, action) => isBrowserChromeSender(event)
+  ? downloadsService.act(id, action, BrowserWindow.fromWebContents(event.sender)) : { error: 'Unavailable.' });
+ipcMain.handle('downloads-clear', event => { if (isBrowserChromeSender(event)) downloadsService.clear(); });
+
 ipcMain.handle('download-url', (event, url, options = {}) => {
+  if (!isBrowserChromeSender(event)) return { success: false, error: 'Unavailable.' };
   if (!url) {
     return { success: false, error: 'No URL provided' };
   }
 
   try {
     const ownerWindow = BrowserWindow.fromWebContents(event.sender);
+    const targetSession = session.fromPartition(options.partition || 'persist:main');
 
     if (url.startsWith('data:')) {
       const match = url.match(/^data:([^;,]+)?(;base64)?,(.*)$/);
@@ -1427,21 +1381,16 @@ ipcMain.handle('download-url', (event, url, options = {}) => {
         defaultPath: path.join(downloadFolder(), `download.${extension}`)
       }).then((result) => {
         if (!result.canceled && result.filePath) {
-          fs.promises.writeFile(result.filePath, data).catch(error => {
-            console.error('[Download] Failed to save data URL:', error);
-          });
+          fs.promises.writeFile(result.filePath, data)
+            .then(() => downloadsService.addSaved(result.filePath, downloadsService.profileOf(targetSession)))
+            .catch(error => console.error('[Download] Failed to save data URL:', error));
         }
       });
 
       return { success: true };
     }
 
-    const targetSession = session.fromPartition(options.partition || 'persist:main');
-    queueDownload(targetSession, url, {
-      title: options.title || 'Save File',
-      windowId: ownerWindow?.id,
-      prompt: options.prompt
-    });
+    queueDownload(targetSession, url, { title: options.title, prompt: options.prompt });
     return { success: true };
   } catch (error) {
     console.error('[Download] Failed to start download:', error);
@@ -1569,11 +1518,12 @@ ipcMain.handle('bookmarks-delete-icon', (event, bookmarkId) => {
 // extension pages sharing its preload bridge.
 function isBrowserChromeSender(event) {
   const { pathToFileURL } = require('url');
-  const rendererRoot = pathToFileURL(path.join(__dirname, '../renderer')).href;
+  // Chromium reports an uppercase drive letter; a terminal may start Shiira from "c:\".
+  const rendererRoot = pathToFileURL(path.join(__dirname, '../renderer')).href
+    .replace(/^(file:\/\/\/)([a-z])(?=:)/, (_match, scheme, drive) => scheme + drive.toUpperCase());
   const frameUrl = event.senderFrame?.url;
   return event.senderFrame === event.sender.mainFrame && typeof frameUrl === 'string' &&
-    (frameUrl === pathToFileURL(path.join(__dirname, '../renderer/index.html')).href ||
-     frameUrl.startsWith(rendererRoot + '/'));
+    frameUrl.startsWith(rendererRoot + '/');
 }
 ipcMain.handle('clipboard-read-text', event => isBrowserChromeSender(event) ? clipboard.readText() : '');
 ipcMain.handle('clipboard-write-text', async (event, text) => {

@@ -33,9 +33,14 @@ const DEFINITIONS = [
   ['zoom-in', 'Zoom in', 'Tools', ['Primary+=', 'Primary+Shift+=', 'Primary+Plus']],
   ['zoom-out', 'Zoom out', 'Tools', ['Primary+-']],
   ['zoom-reset', 'Reset zoom', 'Tools', ['Primary+0']],
+  ['find-in-page', 'Find in page', 'Tools', ['Primary+F']],
+  ['print-page', 'Print page', 'Tools', ['Primary+P']],
+  ['downloads', 'Show downloads', 'Tools', ['Primary+J']],
   ['show-boosts', 'Boost this site', 'Tools', []],
   ['import-bookmarks', 'Import bookmarks', 'Tools', []]
 ];
+// Commands added after people could already customize their keys.
+const ADDED_LATER = ['find-in-page', 'print-page', 'downloads'];
 const KEY_ALIASES = { ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Enter: 'Return', ' ': 'Space', '+': 'Plus', Esc: 'Escape' };
 const MODIFIER_KEYS = new Set(['Control', 'Alt', 'Shift', 'Meta', 'AltGraph']);
 function inputAccel(input) {
@@ -68,6 +73,9 @@ class ShortcutsService {
         if (key === null) clean[id] = null;
         else if (!this.check(key).error && canon(key) === key) clean[id] = key;
       }
+      // A key the user already chose for something else stays theirs.
+      const chosen = new Set(Object.values(clean));
+      for (const id of ADDED_LATER) if (!Object.hasOwn(clean, id) && this.keys(id, clean).some(key => chosen.has(key))) clean[id] = null;
       // Reject a damaged map as a whole; never silently steal a binding on load.
       const seen = new Set();
       for (const d of this.definitions) for (const key of this.keys(d.id, clean)) {
