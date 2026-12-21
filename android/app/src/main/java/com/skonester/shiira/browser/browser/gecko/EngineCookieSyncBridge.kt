@@ -1,0 +1,617 @@
+package com.skonester.shiira.browser.browser.gecko
+
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import com.skonester.shiira.browser.data.PasswordCrypto
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONArray
+import org.json.JSONObject
+import org.mozilla.geckoview.GeckoRuntime
+import org.mozilla.geckoview.WebExtension
+
+/**
+ * Native messaging bridge between Mozilla [GeckoRuntime] and the built-in system WebExtension
+ * (`shiira-cookie-sync`) for live page zoom scaling, dark mode sync, tab-scoped credential
+ * detection/autofill, DOM snapshot extraction, and live HTML5 DOM video playback sync.
+ */
+object EngineCookieSyncBridge {
+
+    private const val TAG = "EngineCookieSyncBridge"
+    const val BUILTIN_COOKIE_SYNC_ID = "cookie-sync@shiira.browser"
+    const val BUILTIN_COOKIE_SYNC_URI = "resource://android/assets/extensions/shiira-cookie-sync/"
+    private const val NATIVE_APP_NAME = "shiiraCookieBridge"
+
+    data class DomVideoState(
+        val found: Boolean,
+        val currentTimeMs: Long = 0L,
+        val durationMs: Long = 0L,
+        val paused: Boolean = true,
+        val muted: Boolean = false,
+        val playbackRate: Float = 1f
+    )
+
+    data class CapturedManifestInfo(
+        val name: String,
+        val shortName: String,
+        val startUrl: String,
+        val themeColor: String?
+    )
+
+    data class ExtractedPageIcons(
+        val rasterUrls: List<String>,
+        val svgUrl: String?,
+        val hasSvgIcon: Boolean
+    )
+
+    data class UserscriptPayload(
+        val id: String,
+        val name: String,
+        val matches: List<String>,
+        val includes: List<String>,
+        val excludes: List<String>,
+        val runAt: String,
+        val allowInPrivateBrowsing: Boolean,
+        val code: String
+    )
+
+    @Volatile
+    private var boundRuntime: GeckoRuntime? = null
+
+    @Volatile
+    private var activePort: WebExtension.Port? = null
+
+    @Volatile
+    private var pageZoomPercent: Int = 100
+
+    @Volatile
+    private var websiteDarkMode: Boolean = false
+
+    @Volatile
+    private var forceDarkWebsites: Boolean = false
+
+    @Volatile
+    private var passkeysBridgeEnabled: Boolean = true
+
+    @Volatile
+    private var passkeysDeviceSecure: Boolean = false
+
+    @Volatile
+    private var activeUserscriptsJson: JSONArray = JSONArray()
+
+    val isPortConnected: Boolean
+        get() = activePort != null
+
+    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+    private val geckoTabIdByTabId = ConcurrentHashMap<String, Int>()
+    private val lastSubmitMsByTabAndOrigin = ConcurrentHashMap<String, Long>()
+    private val pendingDomSnapshots = ConcurrentHashMap<String, CompletableDeferred<String?>>()
+    private val pendingManifestQueries = ConcurrentHashMap<String, CompletableDeferred<CapturedManifestInfo?>>()
+    private val pendingIconQueries = ConcurrentHashMap<String, CompletableDeferred<ExtractedPageIcons?>>()
+    private val pendingVideoQueries = ConcurrentHashMap<String, CompletableDeferred<DomVideoState>>()
+
+    fun clearTabMapping(tabId: String) {
+        geckoTabIdByTabId.remove(tabId)
+        val prefix = "$tabId|"
+        lastSubmitMsByTabAndOrigin.keys.filter { it.startsWith(prefix) }.forEach {
+            lastSubmitMsByTabAndOrigin.remove(it)
+        }
+    }
+
+    /**
+     * Installs and binds the built-in system bridge WebExtension on [runtime].
+     * Safe to call multiple times; no-ops if already bound to the same [GeckoRuntime].
+     */
+    fun bind(runtime: GeckoRuntime) {
+        if (boundRuntime === runtime && activePort != null) return
+        boundRuntime = runtime
+        runCatching {
+            runtime.webExtensionController
+                .ensureBuiltIn(BUILTIN_COOKIE_SYNC_URI, BUILTIN_COOKIE_SYNC_ID)
+                .accept(
+                    { extension ->
+                        if (extension != null) {
+                            attachMessageDelegate(extension)
+                            Log.i(TAG, "Built-in native bridge bound (${extension.id})")
+                        }
+                    },
+                    { t ->
+                        Log.w(TAG, "Failed to ensureBuiltIn native bridge extension", t)
+                    }
+                )
+        }.onFailure { t ->
+            Log.w(TAG, "Error binding EngineCookieSyncBridge", t)
+        }
+    }
+
+    private fun attachMessageDelegate(extension: WebExtension) {
+        val messageDelegate = object : WebExtension.MessageDelegate {
+            override fun onConnect(port: WebExtension.Port) {
+                activePort = port
+                port.setDelegate(object : WebExtension.PortDelegate {
+                    override fun onPortMessage(message: Any, port: WebExtension.Port) {
+                        handleExtensionMessage(message)
+                    }
+
+                    override fun onDisconnect(port: WebExtension.Port) {
+                        if (activePort === port) {
+                            activePort = null
+                        }
+                        geckoTabIdByTabId.clear()
+                    }
+                })
+                pushPageZoomToPort(port)
+                pushDarkModeToPort(port)
+                pushPasskeyStateToPort(port)
+                pushUserscriptsToPort(port)
+            }
+        }
+        extension.setMessageDelegate(messageDelegate, NATIVE_APP_NAME)
+    }
+
+    fun updatePageZoomPercent(zoomPercent: Int) {
+        val clamped = zoomPercent.coerceIn(50, 200)
+        pageZoomPercent = clamped
+        activePort?.let { pushPageZoomToPort(it) }
+    }
+
+    fun updateDarkModeState(isDark: Boolean, forceDark: Boolean) {
+        websiteDarkMode = isDark
+        forceDarkWebsites = forceDark
+        activePort?.let { pushDarkModeToPort(it) }
+    }
+
+    fun updatePasskeyState(enabled: Boolean, deviceSecure: Boolean) {
+        passkeysBridgeEnabled = enabled
+        passkeysDeviceSecure = deviceSecure
+        activePort?.let { pushPasskeyStateToPort(it) }
+    }
+
+    private fun pushPasskeyStateToPort(port: WebExtension.Port) {
+        runCatching {
+            port.postMessage(
+                JSONObject().apply {
+                    put("type", "update_passkey_state")
+                    put("enabled", passkeysBridgeEnabled)
+                    put("deviceSecure", passkeysDeviceSecure)
+                }
+            )
+        }
+    }
+
+    fun sendPasskeyBridgeResult(requestId: String, payload: JSONObject) {
+        val port = activePort ?: return
+        runCatching {
+            port.postMessage(
+                JSONObject().apply {
+                    put("type", "passkey_bridge_result")
+                    put("requestId", requestId)
+                    put("payload", payload)
+                }
+            )
+        }
+    }
+
+    fun updateUserscripts(scripts: List<UserscriptPayload>) {
+        val arr = JSONArray()
+        scripts.forEach { script ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", script.id)
+                    put("name", script.name)
+                    put("matches", JSONArray(script.matches))
+                    put("includes", JSONArray(script.includes))
+                    put("excludes", JSONArray(script.excludes))
+                    put("runAt", script.runAt)
+                    put("allowInPrivateBrowsing", script.allowInPrivateBrowsing)
+                    put("code", script.code)
+                }
+            )
+        }
+        activeUserscriptsJson = arr
+        activePort?.let { pushUserscriptsToPort(it) }
+    }
+
+    private fun pushUserscriptsToPort(port: WebExtension.Port) {
+        runCatching {
+            port.postMessage(
+                JSONObject().apply {
+                    put("type", "update_userscripts")
+                    put("scripts", activeUserscriptsJson)
+                }
+            )
+        }
+    }
+
+    private fun pushPageZoomToPort(port: WebExtension.Port) {
+        runCatching {
+            port.postMessage(
+                JSONObject().apply {
+                    put("type", "update_zoom_percent")
+                    put("zoomPercent", pageZoomPercent)
+                }
+            )
+        }
+    }
+
+    private fun pushDarkModeToPort(port: WebExtension.Port) {
+        runCatching {
+            port.postMessage(
+                JSONObject().apply {
+                    put("type", "update_dark_mode")
+                    put("isDark", websiteDarkMode)
+                    put("forceDark", forceDarkWebsites)
+                }
+            )
+        }
+    }
+
+    /**
+     * Requests the built-in GeckoView content script to fill a saved credential on the exact
+     * target non-incognito HTTPS tab without broadcasting across sibling tabs.
+     */
+    fun fillCredentialInGecko(
+        tabId: String,
+        origin: String,
+        tabUrl: String,
+        username: String,
+        plainPassword: String
+    ): Boolean {
+        if (!origin.startsWith("https://", ignoreCase = true)) return false
+        val port = activePort ?: return false
+        val geckoTabId = geckoTabIdByTabId[tabId] ?: -1
+        return runCatching {
+            port.postMessage(
+                JSONObject().apply {
+                    put("type", "fill_gecko_credential")
+                    put("origin", origin)
+                    put("geckoTabId", geckoTabId)
+                    put("tabUrl", tabUrl)
+                    put("username", username)
+                    put("password", plainPassword)
+                }
+            )
+            true
+        }.getOrDefault(false)
+    }
+
+    suspend fun captureDomSnapshot(
+        tabId: String,
+        targetUrl: String,
+        isIncognito: Boolean
+    ): String? {
+        val port = activePort ?: return null
+        val requestId = UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<String?>()
+        pendingDomSnapshots[requestId] = deferred
+        return try {
+            val sent = runCatching {
+                port.postMessage(
+                    JSONObject().apply {
+                        put("type", "capture_dom_snapshot")
+                        put("requestId", requestId)
+                        put("geckoTabId", geckoTabIdByTabId[tabId] ?: -1)
+                        put("targetUrl", targetUrl)
+                        put("incognito", isIncognito)
+                    }
+                )
+                true
+            }.getOrDefault(false)
+            if (!sent) return null
+            withTimeoutOrNull(2_500L) { deferred.await() }
+        } finally {
+            pendingDomSnapshots.remove(requestId)
+        }
+    }
+
+    suspend fun inspectWebManifest(
+        tabId: String,
+        targetUrl: String,
+        isIncognito: Boolean
+    ): CapturedManifestInfo? {
+        val port = activePort ?: return null
+        val requestId = UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<CapturedManifestInfo?>()
+        pendingManifestQueries[requestId] = deferred
+        return try {
+            val sent = runCatching {
+                port.postMessage(
+                    JSONObject().apply {
+                        put("type", "inspect_web_manifest")
+                        put("requestId", requestId)
+                        put("geckoTabId", geckoTabIdByTabId[tabId] ?: -1)
+                        put("targetUrl", targetUrl)
+                        put("incognito", isIncognito)
+                    }
+                )
+                true
+            }.getOrDefault(false)
+            if (!sent) return null
+            withTimeoutOrNull(2_500L) { deferred.await() }
+        } finally {
+            pendingManifestQueries.remove(requestId)
+        }
+    }
+
+    suspend fun extractPageIcons(
+        tabId: String,
+        targetUrl: String,
+        isIncognito: Boolean
+    ): ExtractedPageIcons? {
+        val port = activePort ?: return null
+        val requestId = UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<ExtractedPageIcons?>()
+        pendingIconQueries[requestId] = deferred
+        return try {
+            val sent = runCatching {
+                port.postMessage(
+                    JSONObject().apply {
+                        put("type", "extract_page_icons")
+                        put("requestId", requestId)
+                        put("geckoTabId", geckoTabIdByTabId[tabId] ?: -1)
+                        put("targetUrl", targetUrl)
+                        put("incognito", isIncognito)
+                    }
+                )
+                true
+            }.getOrDefault(false)
+            if (!sent) return null
+            withTimeoutOrNull(1_600L) { deferred.await() }
+        } finally {
+            pendingIconQueries.remove(requestId)
+        }
+    }
+
+    suspend fun queryDomVideoState(
+        tabId: String,
+        targetUrl: String,
+        isIncognito: Boolean
+    ): DomVideoState? {
+        val port = activePort ?: return null
+        val requestId = UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<DomVideoState>()
+        pendingVideoQueries[requestId] = deferred
+        return try {
+            val sent = runCatching {
+                port.postMessage(
+                    JSONObject().apply {
+                        put("type", "dom_video_query")
+                        put("requestId", requestId)
+                        put("geckoTabId", geckoTabIdByTabId[tabId] ?: -1)
+                        put("targetUrl", targetUrl)
+                        put("incognito", isIncognito)
+                    }
+                )
+                true
+            }.getOrDefault(false)
+            if (!sent) return null
+            withTimeoutOrNull(900L) { deferred.await() }
+        } finally {
+            pendingVideoQueries.remove(requestId)
+        }
+    }
+
+    suspend fun controlDomVideo(
+        tabId: String,
+        targetUrl: String,
+        isIncognito: Boolean,
+        command: String,
+        deltaMs: Long = 0L,
+        positionMs: Long = 0L,
+        muted: Boolean = false,
+        speed: Float = 1f
+    ): DomVideoState? {
+        val port = activePort ?: return null
+        val requestId = UUID.randomUUID().toString()
+        val deferred = CompletableDeferred<DomVideoState>()
+        pendingVideoQueries[requestId] = deferred
+        return try {
+            val sent = runCatching {
+                port.postMessage(
+                    JSONObject().apply {
+                        put("type", "dom_video_command")
+                        put("requestId", requestId)
+                        put("geckoTabId", geckoTabIdByTabId[tabId] ?: -1)
+                        put("targetUrl", targetUrl)
+                        put("incognito", isIncognito)
+                        put("command", command)
+                        put("deltaMs", deltaMs)
+                        put("positionMs", positionMs)
+                        put("muted", muted)
+                        put("speed", speed.toDouble())
+                    }
+                )
+                true
+            }.getOrDefault(false)
+            if (!sent) return null
+            withTimeoutOrNull(900L) { deferred.await() }
+        } finally {
+            pendingVideoQueries.remove(requestId)
+        }
+    }
+
+    private fun resolveTabIdForExtensionEvent(
+        geckoTabId: Int,
+        origin: String,
+        tabUrl: String
+    ): String? {
+        if (geckoTabId >= 0) {
+            val mappedTabId = geckoTabIdByTabId.entries.firstOrNull { it.value == geckoTabId }?.key
+            if (mappedTabId != null) {
+                val managed = GeckoSessionRegistry.getManaged(mappedTabId)
+                if (managed != null && !managed.isIncognito &&
+                    PasswordCrypto.extractOrigin(managed._url.value) == origin
+                ) {
+                    return mappedTabId
+                }
+            }
+        }
+        val resolved = GeckoSessionRegistry.findNonIncognitoTabIdForOrigin(origin, tabUrl) ?: return null
+        if (geckoTabId >= 0) {
+            geckoTabIdByTabId[resolved] = geckoTabId
+        }
+        return resolved
+    }
+
+    private fun handleExtensionMessage(message: Any) {
+        val json = when (message) {
+            is JSONObject -> message
+            is String -> runCatching { JSONObject(message) }.getOrNull()
+            else -> null
+        } ?: return
+
+        when (json.optString("type")) {
+            "shiira_passkey_create" -> {
+                val requestId = json.optString("requestId").trim()
+                val origin = json.optString("origin").trim()
+                val reqJson = json.optString("requestJson")
+                if (requestId.isBlank() || origin.isBlank()) return
+                PasskeyVaultBridge.handleCreateRequest(
+                    requestId = requestId,
+                    origin = origin,
+                    requestJson = reqJson
+                ) { payload ->
+                    sendPasskeyBridgeResult(requestId, payload)
+                }
+            }
+            "shiira_passkey_get" -> {
+                val requestId = json.optString("requestId").trim()
+                val origin = json.optString("origin").trim()
+                val reqJson = json.optString("requestJson")
+                if (requestId.isBlank() || origin.isBlank()) return
+                PasskeyVaultBridge.handleGetRequest(
+                    requestId = requestId,
+                    origin = origin,
+                    requestJson = reqJson
+                ) { payload ->
+                    sendPasskeyBridgeResult(requestId, payload)
+                }
+            }
+            "gecko_password_field" -> {
+                val rawOrigin = json.optString("origin").trim()
+                if (!rawOrigin.startsWith("https://", ignoreCase = true)) return
+                val origin = PasswordCrypto.extractOrigin(rawOrigin)
+                if (origin.isBlank()) return
+                val geckoTabId = json.optInt("geckoTabId", -1)
+                val tabUrl = json.optString("tabUrl").trim()
+                val hasField = json.optBoolean("hasPasswordField", false)
+                val tabId = resolveTabIdForExtensionEvent(geckoTabId, origin, tabUrl) ?: return
+                mainHandler.post {
+                    GeckoSessionRegistry.callbacks?.onPasswordFieldDetected(tabId, origin, hasField)
+                }
+            }
+            "gecko_password_submitted" -> {
+                val rawOrigin = json.optString("origin").trim()
+                if (!rawOrigin.startsWith("https://", ignoreCase = true)) return
+                val origin = PasswordCrypto.extractOrigin(rawOrigin)
+                val username = json.optString("username").trim()
+                val password = json.optString("password")
+                if (origin.isBlank() || password.isBlank() || username.length > 256 || password.length > 512) return
+                val geckoTabId = json.optInt("geckoTabId", -1)
+                val tabUrl = json.optString("tabUrl").trim()
+                val isNewPasswordField = json.optBoolean("isNewPasswordField", false)
+                val tabId = resolveTabIdForExtensionEvent(geckoTabId, origin, tabUrl) ?: return
+                val now = System.currentTimeMillis()
+                val debounceKey = "$tabId|$origin"
+                val prevMs = lastSubmitMsByTabAndOrigin[debounceKey] ?: 0L
+                if (now - prevMs < 1_500L) return
+                lastSubmitMsByTabAndOrigin[debounceKey] = now
+                mainHandler.post {
+                    GeckoSessionRegistry.callbacks?.onPasswordCaptureSubmitted(
+                        tabId, origin, username, password, tabUrl, isNewPasswordField
+                    )
+                }
+            }
+            "gecko_password_outcome" -> {
+                val rawOrigin = json.optString("origin").trim()
+                if (!rawOrigin.startsWith("https://", ignoreCase = true)) return
+                val origin = PasswordCrypto.extractOrigin(rawOrigin)
+                if (origin.isBlank()) return
+                val geckoTabId = json.optInt("geckoTabId", -1)
+                val tabUrl = json.optString("tabUrl").trim()
+                val hasField = json.optBoolean("hasPasswordField", false)
+                val hasError = json.optBoolean("hasErrorMarker", false)
+                val tabId = resolveTabIdForExtensionEvent(geckoTabId, origin, tabUrl) ?: return
+                mainHandler.post {
+                    GeckoSessionRegistry.callbacks?.onPasswordOutcome(
+                        tabId, origin, tabUrl, hasField, hasError
+                    )
+                }
+            }
+            "dom_snapshot_result" -> {
+                val requestId = json.optString("requestId")
+                val deferred = pendingDomSnapshots.remove(requestId) ?: return
+                val ok = json.optBoolean("ok", false)
+                val html = json.optString("html")
+                deferred.complete(if (ok && html.isNotBlank()) html else null)
+            }
+            "web_manifest_result" -> {
+                val requestId = json.optString("requestId")
+                val deferred = pendingManifestQueries.remove(requestId) ?: return
+                val ok = json.optBoolean("ok", false)
+                if (!ok) {
+                    deferred.complete(null)
+                } else {
+                    deferred.complete(
+                        CapturedManifestInfo(
+                            name = json.optString("name").trim(),
+                            shortName = json.optString("shortName").trim(),
+                            startUrl = json.optString("startUrl").trim(),
+                            themeColor = json.optString("themeColor").trim().takeIf { it.isNotBlank() }
+                        )
+                    )
+                }
+            }
+            "page_icons_result" -> {
+                val requestId = json.optString("requestId")
+                val deferred = pendingIconQueries.remove(requestId) ?: return
+                val ok = json.optBoolean("ok", false)
+                if (!ok) {
+                    deferred.complete(null)
+                } else {
+                    val arr = json.optJSONArray("icons")
+                    val urls = buildList {
+                        if (arr != null) {
+                            for (i in 0 until arr.length()) {
+                                val u = arr.optString(i).trim()
+                                if (u.startsWith("https://", ignoreCase = true) ||
+                                    u.startsWith("http://", ignoreCase = true)
+                                ) {
+                                    add(u)
+                                }
+                            }
+                        }
+                    }
+                    val svgUrl = json.optString("svgUrl").trim().takeIf {
+                        it.startsWith("https://", ignoreCase = true) ||
+                            it.startsWith("http://", ignoreCase = true)
+                    }
+                    deferred.complete(
+                        ExtractedPageIcons(
+                            rasterUrls = urls,
+                            svgUrl = svgUrl,
+                            hasSvgIcon = json.optBoolean("hasSvgIcon", false)
+                        )
+                    )
+                }
+            }
+            "dom_video_result" -> {
+                val requestId = json.optString("requestId")
+                val deferred = pendingVideoQueries.remove(requestId) ?: return
+                val found = json.optBoolean("found", false)
+                val state = DomVideoState(
+                    found = found,
+                    currentTimeMs = json.optLong("currentTimeMs", 0L).coerceAtLeast(0L),
+                    durationMs = json.optLong("durationMs", 0L).coerceAtLeast(0L),
+                    paused = json.optBoolean("paused", true),
+                    muted = json.optBoolean("muted", false),
+                    playbackRate = json.optDouble("playbackRate", 1.0).toFloat().coerceIn(0.25f, 4f)
+                )
+                deferred.complete(state)
+            }
+        }
+    }
+}

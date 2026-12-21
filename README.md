@@ -38,7 +38,7 @@
 | | |
 | --- | --- |
 | **Engine** | Chromium 156 via Castlabs Electron 45 ([runtime maintenance](docs/runtime.md)) |
-| **Release** | `0.6.0` |
+| **Release** | `1.0.0` |
 | **Platforms** | Windows · macOS · Linux |
 | **License** | GPL-3.0-only |
 | **Best for** | Tab-heavy workflows, customization, and focused browsing |
@@ -91,7 +91,31 @@ Shiira is built for people who want a browser that feels like *their* workspace.
 
 Password Anvil and the bookmarks bar are app-wide tools. Vault autofill is enabled only in Default; other profiles do not receive its credentials automatically. Notes, Easels and shared sidebars are local to this installation, with no cloud account or cross-device sync.
 
-## Latest release — `0.6.0`
+## Latest release — `1.0.0`
+
+Version 1.0.0 is Shiira's first stable release. It adds **Devices**: send the page you are reading between Shiira on your computer and Shiira on your Android phone.
+
+### New
+
+- **Devices** (**Settings → Devices**). Turn it on, choose **Show pairing code**, and scan the code with Shiira on your phone. Paired devices show a safety code on both sides; if the codes match, nobody is in between.
+- **Send a tab to your phone** from the tab's right-click menu or the command bar (**Send Tab to …**). Private tabs are never sent.
+- **Pages from your phone ask first.** A page sent from your phone shows who sent it and its address, with **Open** and **Dismiss**. Nothing opens by itself.
+- Devices is off until you turn it on. Pages are end-to-end encrypted and pass through the [PeerPayload](https://github.com/Aditya-Karn234/PeerPayload) mailbox, which cannot read them. Only links are shared: no history, passwords or bookmarks. See the [privacy policy](PRIVACY.md).
+
+### Shiira for Android (preview)
+
+The [`android/`](android/) folder contains Shiira for Android, a GeckoView browser based on [Bansify Browser](https://github.com/Bansify/browser) (GPL-3.0). It pairs with the desktop app by scanning the pairing code, and can send pages with **Send to device** in the page menu or the Android share sheet. It is a preview: build it from source as described in [`android/README.md`](android/README.md).
+
+### Release checks
+
+- On Windows, all desktop unit tests pass, along with a new Electron smoke test that pairs a second device through **Settings → Devices** and sends pages both ways over a local mailbox.
+- Devices was not tested between a real phone and a real computer over the hosted mailbox.
+- macOS and Linux builds and paid DRM streaming services were not tested.
+
+## Previous releases
+
+<details>
+<summary><strong><code>0.6.0</code> — Downloads, find in page, print, and tabs that survive updates</strong></summary>
 
 Version 0.6.0 adds everyday browser tools that were missing, keeps the ad blocker current, and stops updates from losing your open tabs.
 
@@ -127,7 +151,7 @@ The downloads panel, program confirmation and daily list updates are adapted fro
 - The live YouTube test failed once when a video's first load dropped and had to recover, then passed three repeat runs.
 - macOS and Linux builds and paid DRM streaming services were not tested.
 
-## Previous releases
+</details>
 
 <details>
 <summary><strong><code>0.5.0</code> — Reliable YouTube playback and native sign-in popups</strong></summary>

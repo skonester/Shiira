@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Narrow FileProvider paths for downloads, saved offline pages, and self-update APKs only. -->
+<paths>
+    <external-path
+        name="public_downloads"
+        path="Download/" />
+    <external-files-path
+        name="app_downloads"
+        path="Download/" />
+    <external-files-path
+        name="app_updates"
+        path="updates/" />
+    <cache-path
+        name="cache_updates"
+        path="updates/" />
+    <files-path
+        name="internal_updates"
+        path="updates/" />
+    <files-path
+        name="internal_saved_pages"
+        path="saved_pages/" />
+    <files-path
+        name="internal_downloads"
+        path="downloads/" />
+    <cache-path
+        name="camera_captures"
+        path="camera_captures/" />
+    <cache-path
+        name="upload_staging"
+        path="upload_staging/" />
+</paths>

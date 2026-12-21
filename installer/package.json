@@ -1,6 +1,6 @@
 {
   "name": "shiira-installer",
-  "version": "0.2.6-alpha",
+  "version": "1.0.0",
   "description": "Shiira Browser Custom Installer",
   "main": "main.js",
   "scripts": {
@@ -24,11 +24,15 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "../assets/shiira-logo.ico"
@@ -44,7 +48,9 @@
       {
         "from": "../dist/win-unpacked",
         "to": "app-files",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "files": [

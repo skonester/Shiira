@@ -97,6 +97,20 @@ contextBridge.exposeInMainWorld('shiiraAPI', {
     clear: () => ipcRenderer.invoke('downloads-clear'),
     onChanged: callback => ipcRenderer.on('downloads-changed', (_event, items, front) => callback(items, front))
   },
+  devices: {
+    get: () => ipcRenderer.invoke('devices-get'),
+    enable: name => ipcRenderer.invoke('devices-enable', name),
+    disable: () => ipcRenderer.invoke('devices-disable'),
+    createInvite: () => ipcRenderer.invoke('devices-create-invite'),
+    add: link => ipcRenderer.invoke('devices-add', link),
+    remove: fp => ipcRenderer.invoke('devices-remove', fp),
+    send: (fp, url, title) => ipcRenderer.invoke('devices-send', fp, url, title),
+    pendingLinks: () => ipcRenderer.invoke('devices-pending-links'),
+    resolveLink: linkId => ipcRenderer.invoke('devices-resolve-link', linkId),
+    reconnect: () => ipcRenderer.invoke('devices-reconnect'),
+    onChanged: callback => ipcRenderer.on('devices-changed', (_event, snapshot) => callback(snapshot)),
+    onLinks: callback => ipcRenderer.on('devices-links', (_event, links, front) => callback(links, front))
+  },
   showItemInFolder: (pathToShow) => ipcRenderer.invoke('show-item-in-folder', pathToShow),
   
   // Session management (tab persistence)

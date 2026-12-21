@@ -365,8 +365,8 @@ async function createShortcuts(targetPath) {
 
 // Add uninstall registry entry and copy installer as uninstaller
 async function addToRegistry(targetPath) {
-    // Get version - hardcode it since we can't require package.json from ASAR
-    const appVersion = '0.2.5-alpha';
+    // The installer ships with the same version as the browser (installer/package.json).
+    const appVersion = app.getVersion();
     const exePath = path.join(targetPath, 'Shiira.exe');
     
     // Create a separate uninstaller folder to avoid DLL conflicts with Shiira
@@ -615,9 +615,9 @@ ipcMain.handle('get-app-version', () => {
     // Get version from main app's package.json
     try {
         const mainPackage = require('../package.json');
-        return mainPackage.version || '0.2.5-alpha';
+        return mainPackage.version || app.getVersion();
     } catch (e) {
-        return '0.2.5-alpha';
+        return app.getVersion();
     }
 });
 

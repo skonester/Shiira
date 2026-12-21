@@ -1,6 +1,6 @@
 {
   "name": "shiira-browser",
-  "version": "0.6.0",
+  "version": "1.0.0",
   "description": "Shiira - A super dark browser inspired by the classic Shiira project",
   "main": "src/main/bootstrap.js",
   "scripts": {
@@ -24,7 +24,8 @@
     "build": "electron-builder",
     "build:win": "electron-builder --win",
     "build:mac": "electron-builder --mac",
-    "build:linux": "electron-builder --linux"
+    "build:linux": "electron-builder --linux",
+    "test:devices:electron": "node tests/run-electron-smoke.cjs devices"
   },
   "keywords": [
     "browser",
@@ -156,10 +157,12 @@
     "keytar": "^7.9.0",
     "lru-cache": "^11.4.0",
     "mime-types": "^3.0.2",
+    "qrcode": "^1.5.4",
     "shaka-player": "^5.3.4",
     "systeminformation": "^5.31.6",
     "three": "^0.182.0",
     "v8-compile-cache-lib": "^3.0.1",
+    "ws": "^8.23.4",
     "youtubei.js": "^18.3.0"
   },
   "overrides": {

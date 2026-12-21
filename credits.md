@@ -55,6 +55,14 @@ A verbatim copy of the Apache License 2.0 is included at [`THIRD_PARTY_NOTICES/A
 
 Shiira's first-run setup, settings layout, and custom color wheel were adapted from the corresponding Zenium browser features by Bennett Buhner. The implementation was rewritten for Shiira's plain JavaScript renderer and existing browser preferences. Zenium is licensed under the Apache License 2.0; its license and copyright notice are included at [`THIRD_PARTY_NOTICES/zenium-APACHE-2.0.txt`](THIRD_PARTY_NOTICES/zenium-APACHE-2.0.txt).
 
+## Bansify Browser Attribution (GPL-3.0-only)
+
+Shiira for Android (the `android/` folder) is a modified version of [Bansify Browser](https://github.com/Bansify/browser), a GeckoView browser by **BansifyOfficial**, **Pawan Kumar Meena** and contributors, under the GNU General Public License v3 (GPL-3.0-only). It is renamed and re-iconed as Shiira, as Bansify's trademark terms require of forks. Bansify Account, Sync, report servers and the self-updater are disabled, and device pairing uses PeerPayload Connect instead. See [the Bansify Browser notice](THIRD_PARTY_NOTICES/bansify-browser-GPL-3.0-NOTICE.txt) and [the full license](THIRD_PARTY_NOTICES/GPL-3.0.txt).
+
+## PeerPayload Attribution (Apache License 2.0)
+
+Device pairing, contact cards, end-to-end encrypted envelopes and the mailbox client used to send pages between Shiira devices (desktop and Android) come from [PeerPayload](https://github.com/Aditya-Karn234/PeerPayload) Connect, copyright 2026 **Aditya Karn**, under the Apache License 2.0. Shiira vendors the protocol and part of Connect's client core in `src/main/connect/peerpayload/`, replaces the native key generator with a JavaScript one, and adds its own link message; the changes are listed in that folder's `README.md`. On Android, its Kotlin protocol and mailbox client are in `android/peerpayload/`, with the same changes listed in that folder's `README.md`. The license and NOTICE are included at [`THIRD_PARTY_NOTICES/peerpayload-APACHE-2.0.txt`](THIRD_PARTY_NOTICES/peerpayload-APACHE-2.0.txt).
+
 ## Orbe Attribution (MIT License)
 
 Browser bookmark readers, the Netscape HTML parser, clean-link copying, Zap selector validation, keep-alive site rules, and synthetic bookmark fixtures are adapted from [Orbe](https://github.com/amadoubaui/orbe), copyright (c) 2026 **Amadou Ba (PIXEWORK)**, under the MIT License. The MRU switcher, Boosts editor, split layouts, capture tools and background media workflows were adapted to Shiira's existing renderer and session architecture. The complete license is included in [`THIRD_PARTY_NOTICES/orbe-MIT.txt`](THIRD_PARTY_NOTICES/orbe-MIT.txt).
@@ -159,6 +167,11 @@ Our modern browser shell utilizes the following open-source frameworks and depen
 | [electron-updater](https://github.com/develar/electron-updater) | Seamless over-the-air app updates | MIT |
 | [electron-widevinecdm](https://github.com/castlabs/electron-widevinecdm) | Widevine DRM helper for streaming media | MIT |
 | [keytar](https://github.com/atom/node-keytar) | Integration with native credential storage (Keychain, Credential Manager) | MIT |
+| [ws](https://github.com/websockets/ws) | WebSocket client for the Devices mailbox connection | MIT |
+| [qrcode](https://github.com/soldair/node-qrcode) | Draws the Devices pairing QR code | MIT |
+| [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) | Reads pairing QR codes from the camera in Shiira for Android | Apache 2.0 |
+| [ZXing](https://github.com/zxing/zxing) | Draws pairing QR codes in Shiira for Android | Apache 2.0 |
+| [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) | Camera preview, autofocus and zoom for the pairing-code scanner | Apache 2.0 |
 | [three](https://github.com/mrdoob/three.js) | Three.js WebGL library for aesthetic background visual effects | MIT |
 | [jimp](https://github.com/jimp-dev/jimp) | Image manipulation utility for processing custom icons | MIT |
 | [rcedit](https://github.com/electron/rcedit) | Native executable modification utility for Windows | MIT |

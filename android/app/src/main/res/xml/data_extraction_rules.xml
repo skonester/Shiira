@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Data extraction rules for Android 12 (API 31) and higher.
+   Credentials and encrypted OAuth tokens are bound to hardware-backed Android Keystore keys
+   and must never be uploaded to cloud backup or transferred off-device.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="shiira_browser.db" />
+        <exclude domain="database" path="shiira_browser.db-shm" />
+        <exclude domain="database" path="shiira_browser.db-wal" />
+        <exclude domain="file" path="datastore/shiira_account_store.preferences_pb" />
+        <exclude domain="file" path="datastore/shiira_sync_state.preferences_pb" />
+        <exclude domain="file" path="datastore/browser_sync_store.preferences_pb" />
+        <exclude domain="file" path="mozilla" />
+        <exclude domain="sharedpref" path="shiira_profiles_store.xml" />
+        <exclude domain="sharedpref" path="shiira_addresses_store.xml" />
+        <exclude domain="sharedpref" path="shiira_installed_webapps.xml" />
+        <exclude domain="sharedpref" path="shiira_crash_guardian_prefs.xml" />
+        <exclude domain="file" path="shiira_crash_reports.json" />
+        <exclude domain="file" path="shiira_last_fatal_crash.json" />
+        <exclude domain="file" path="saved_pages" />
+        <exclude domain="root" path="app_mozilla" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="database" path="shiira_browser.db" />
+        <exclude domain="database" path="shiira_browser.db-shm" />
+        <exclude domain="database" path="shiira_browser.db-wal" />
+        <exclude domain="file" path="datastore/shiira_account_store.preferences_pb" />
+        <exclude domain="file" path="datastore/shiira_sync_state.preferences_pb" />
+        <exclude domain="file" path="datastore/browser_sync_store.preferences_pb" />
+        <exclude domain="file" path="mozilla" />
+        <exclude domain="sharedpref" path="shiira_profiles_store.xml" />
+        <exclude domain="sharedpref" path="shiira_addresses_store.xml" />
+        <exclude domain="sharedpref" path="shiira_installed_webapps.xml" />
+        <exclude domain="sharedpref" path="shiira_crash_guardian_prefs.xml" />
+        <exclude domain="file" path="shiira_crash_reports.json" />
+        <exclude domain="file" path="shiira_last_fatal_crash.json" />
+        <exclude domain="file" path="saved_pages" />
+        <exclude domain="root" path="app_mozilla" />
+    </device-transfer>
+</data-extraction-rules>

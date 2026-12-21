@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+        The app does not depend on androidx.fragment at all, so the "upgrade Fragment to 1.3.0"
+        requirement cannot apply to any class here. Lint reports it for every Activity that
+        registers an ActivityResult contract (AutofillAuthActivity,
+        CredentialProviderTrampolineActivity, and any future one), so the check is disabled
+        module-wide rather than file by file.
+    -->
+    <issue id="InvalidFragmentVersionForActivityResult" severity="ignore" />
+</lint>

@@ -1,0 +1,39 @@
+Bansify Browser
+https://github.com/Bansify/browser
+Copyright (C) Bansify Browser authors (BansifyOfficial, Pawan Kumar Meena and
+contributors)
+
+Bansify Browser is free software licensed under the GNU General Public License,
+version 3 only (GPL-3.0-only). Shiira for Android (the android/ folder of this
+repository) is a modified version of it, distributed under the same license,
+consistent with Shiira's GPL-3.0-only license. The full license accompanies
+this notice in GPL-3.0.txt and android/LICENSE.
+
+Source: the user's local browser-main snapshot (not a git checkout), imported
+on 2026-12-20. Imported: app/, gradle/, the Gradle wrapper and build files.
+Not imported: server/, web/, .github/, fastlane/, docs/ and store metadata.
+
+Main changes made for Shiira:
+
+- Renamed: application ID and Kotlin packages com.bansify.browser to
+  com.skonester.shiira.browser; the "Bansify" name in code, resources and
+  internal storage keys to "Shiira"; the bundled extension ID
+  cookie-sync@bansify.com to cookie-sync@shiira.browser.
+- Replaced the launcher, notification and Android TV icons with Shiira's logo
+  (android/tools/make-launcher-icons.cjs); removed Bansify artwork.
+- Bansify Account sign-in, Bansify Sync, the report/feedback servers, avatars
+  and the Bansify services dock are disabled: every inherited request to
+  bansify.com fails closed (data/UpstreamServices.kt), the self-updater is off,
+  and those screens are replaced by Settings > Devices (PeerPayload Connect
+  page sharing) and a link to Shiira's GitHub issues.
+- Added the :peerpayload module and the Devices screen and incoming-page
+  dialog.
+
+Per Bansify Browser's README, the Bansify name, the Bansify Browser logo and the
+app icon are not covered by the GPL; Shiira uses its own name and icon. The
+README also states that closed or paid forks are not permitted. Shiira is
+free and its full source is published.
+
+This software is distributed WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for details.

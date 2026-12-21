@@ -4,6 +4,7 @@ node_modules/
 
 # Build outputs
 dist/
+dist-*/
 out/
 /src/preload/webview.bundle.js
 
@@ -49,3 +50,8 @@ IMPLEMENTATION-SUMMARY.md
 SECURITY-IMPROVEMENTS-SUMMARY.md
 VMP-SIGNING-AND-RELEASE-GUIDE.md
 /scira-repo
+
+# Android signing keys live in the private experiments repo, never here.
+*.jks
+*.keystore
+keystore-password.txt

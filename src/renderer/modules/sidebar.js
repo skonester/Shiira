@@ -872,6 +872,7 @@ export const SidebarMixin = {
       isWeb && { label: 'Duplicate', action: () => this.duplicateTab(tabId) },
       tab.webview && { label: tab.isMuted ? 'Unmute Tab' : 'Mute Tab', action: () => this.toggleTabMute(tabId) },
       isWeb && { label: 'Copy Link', hint: tabId === this.activeTabId ? 'Ctrl+Shift+C' : '', action: () => this.copyTabUrl(tabId) },
+      ...(this.deviceTargetsFor?.(tab) || []).map(device => ({ label: `Send to ${device.name}`, action: () => this.sendTabToDevice(device.fp, tabId) })),
       { separator: true },
       tab.section === 'today' && pinnable && { label: 'Pin Tab', hint: 'Ctrl+D', action: () => this.togglePin(tabId) },
       tab.section === 'pinned' && { label: 'Unpin Tab', hint: 'Ctrl+D', action: () => this.togglePin(tabId) },

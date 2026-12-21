@@ -155,6 +155,8 @@ export const CommandBarMixin = {
       active && active.section !== 'favorites' && this.canPin?.(active) && { label: 'Add Tab to Favorites', keywords: 'favorite favourite star', run: () => this.toggleFavorite(active.id) },
       active && !active.isHome && { label: 'Copy Link', keywords: 'copy url address', hint: 'Ctrl+Shift+C', run: () => this.copyTabUrl(active.id) },
       active && !active.isHome && { label: 'Copy Link as Markdown', keywords: 'copy markdown clean link', hint: 'Ctrl+Alt+Shift+C', run: () => this.copyTabUrl(active.id, { markdown: true }) },
+      ...(this.deviceTargetsFor?.(active) || []).map(device => ({ label: `Send Tab to ${device.name}`, keywords: 'send share phone device mobile', run: () => this.sendTabToDevice(device.fp, active.id) })),
+      { label: 'Devices…', keywords: 'devices phone pair send mobile android', run: () => this.showSettings('devices') },
       active?.webview && { label: 'Find in Page…', keywords: 'find search text page', hint: 'Ctrl+F', run: () => this.openFind() },
       active?.webview && { label: 'Print…', keywords: 'print paper pdf', hint: 'Ctrl+P', run: () => this.printPage() },
       active?.webview && { label: 'Save Page As…', keywords: 'save page offline html mhtml', run: () => this.savePage() },

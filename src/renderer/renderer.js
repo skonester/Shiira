@@ -39,6 +39,7 @@ import { PageToolsMixin } from './modules/page-tools.js';
 import { BoostsMixin } from './modules/boosts.js';
 import { MiniPlayerMixin } from './modules/mini-player.js';
 import { ShortcutSettingsMixin } from './modules/shortcut-settings.js';
+import { DevicesMixin } from './modules/devices.js';
 import { ExternalLinksMixin } from './modules/external-links.js';
 import { SidebarSyncMixin } from './modules/sidebar-sync.js';
 import { ProfilesMixin } from './modules/profiles.js';
@@ -140,6 +141,7 @@ class ShiiraBrowser {
     this.initWelcomeSettings();
     this.initExternalLinks();
     this.initShortcutSettings();
+    this.initDevices();
     this.initBrowserImport();
     this.initWorkspace();
     this.initBookmarksBar();
@@ -1025,6 +1027,7 @@ applyMixin(ShiiraBrowser, PageToolsMixin);         // Capture, developer mode an
 applyMixin(ShiiraBrowser, BoostsMixin);            // Site CSS and Zap
 applyMixin(ShiiraBrowser, MiniPlayerMixin);        // Background transport controls
 applyMixin(ShiiraBrowser, ShortcutSettingsMixin);  // Remappable browser commands
+applyMixin(ShiiraBrowser, DevicesMixin);           // Send pages to and from paired devices
 applyMixin(ShiiraBrowser, ExternalLinksMixin);     // External routing and transient windows
 applyMixin(ShiiraBrowser, SidebarSyncMixin);
 applyMixin(ShiiraBrowser, ProfilesMixin);

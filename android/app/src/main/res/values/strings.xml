@@ -1,0 +1,1202 @@
+<resources>
+    <!-- Core & Brand -->
+    <string name="app_name">Shiira</string>
+    <string name="brand_short_name">Shiira</string>
+    <string name="brand_wordmark">Shiira</string>
+    <string name="home_tagline">Quiet by default</string>
+    <string name="devices_send_to_device">Send to device</string>
+    <string name="home_card_data_saved">Data saved</string>
+    <string name="search_or_type_url">Search or type web address</string>
+    <string name="url_placeholder_example">https://example.com</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="add">Add</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="remove">Remove</string>
+    <string name="done">Done</string>
+    <string name="try_again">Try again</string>
+    <string name="undo">Undo</string>
+    <string name="allow">Allow</string>
+    <string name="block">Block</string>
+    <string name="clear_all">Clear all</string>
+    <string name="see_all">See all</string>
+    <string name="filter_all">All</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="action_share">Share</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_view">View</string>
+    <string name="action_view_tabs">View tabs</string>
+    <string name="share_via">Share via</string>
+    <string name="copy_link">Copy link</string>
+    <string name="close_tab">Close tab</string>
+    <string name="open_in_new_tab">Open in new tab</string>
+    <string name="open_in_incognito_tab">Open in Incognito tab</string>
+    <string name="field_name">Name</string>
+    <string name="field_url">URL</string>
+    <string name="field_folder">Folder</string>
+
+    <!-- Primary Menu & Navigation -->
+    <string name="new_tab">New tab</string>
+    <string name="new_incognito_tab">New Incognito tab</string>
+    <string name="history">History</string>
+    <string name="delete_browsing_data">Delete browsing data</string>
+    <string name="downloads">Downloads</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="recent_tabs">Recent tabs</string>
+    <string name="share">Share…</string>
+    <string name="find_in_page">Find in page</string>
+    <string name="add_to_home_screen">Add to Home screen</string>
+    <string name="desktop_site">Desktop site</string>
+    <string name="settings">Settings</string>
+    <string name="help_and_about">Help &amp; about Shiira</string>
+    <string name="help_and_feedback">Help &amp; feedback</string>
+    <string name="tabs">Tabs</string>
+    <string name="menu_add_tab_to_group">Add tab to group</string>
+    <string name="menu_print">Print…</string>
+
+    <!-- Accessibility Content Descriptions -->
+    <string name="cd_home">Home</string>
+    <string name="cd_tabs">Switch or close tabs</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_forward">Navigate forward</string>
+    <string name="cd_reload">Reload page</string>
+    <string name="cd_stop">Stop loading</string>
+    <string name="cd_bookmark">Bookmark this page</string>
+    <string name="cd_bookmark_options">Bookmark options</string>
+    <string name="cd_download_page">Save page</string>
+    <string name="cd_download_progress">Download progress</string>
+    <string name="cd_download_settings">Download settings</string>
+    <string name="cd_download_options">Download options</string>
+    <string name="cd_page_info">View site information</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_close_tab">Close tab</string>
+    <string name="cd_close_reading_mode">Close reading mode</string>
+    <string name="cd_clear">Clear text</string>
+    <string name="cd_clear_site_data">Clear site data</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_incognito">Incognito mode</string>
+    <string name="cd_voice_search">Voice search</string>
+    <string name="cd_copy_link">Copy link</string>
+    <string name="cd_edit_url">Edit URL</string>
+    <string name="cd_insert_query">Insert query</string>
+    <string name="cd_insert_url">Insert URL</string>
+    <string name="cd_previous_match">Previous match</string>
+    <string name="cd_next_match">Next match</string>
+    <string name="cd_reading_appearance">Reading appearance</string>
+    <string name="cd_remove_from_history">Remove from history</string>
+    <string name="cd_select_time_range">Select time range</string>
+    <string name="cd_shiira_account">Devices</string>
+    <string name="cd_edit_profile">Edit profile</string>
+    <string name="cd_help_and_about">Help and about Shiira</string>
+
+    <!-- Toolbar Download Chip -->
+    <string name="download_chip_saved">Saved</string>
+    <string name="download_manager_description">Downloading via Shiira</string>
+
+    <!-- Voice Search -->
+    <string name="voice_search_prompt_fmt">Speak to search with %1$s</string>
+
+    <!-- Omnibox -->
+    <string name="omnibox_search_or_type_url_fmt">Search %1$s or type URL</string>
+    <string name="omnibox_open_website">Open website</string>
+    <string name="omnibox_engine_search_fmt">%1$s search</string>
+    <string name="omnibox_switch_to_tab_fmt">Switch to tab • %1$s</string>
+
+    <!-- Home & New Tab & Incognito -->
+    <string name="home_search_incognito">Search or type URL in Incognito</string>
+    <string name="home_incognito_card_title">Incognito mode</string>
+    <string name="home_incognito_card_body">Pages you view in this tab won\'t appear in your browser history or search history, and won\'t leave cookies on your device after you close all Incognito tabs.</string>
+    <string name="home_incognito_block_cookies_subtitle">Sites can\'t use cookies to see your browsing activity across different sites.</string>
+    <string name="home_continue_browsing">Continue browsing</string>
+    <string name="home_most_visited">Most visited</string>
+    <string name="home_saved_bookmarks">Saved bookmarks</string>
+    <string name="home_empty_hint">Long-press any shortcut to edit or remove it. Tap + to pin your favorite sites.</string>
+    <string name="incognito_label">Incognito</string>
+    <string name="incognito_badge">Incognito</string>
+    <string name="incognito_title">You\'ve gone Incognito</string>
+    <string name="incognito_subtitle">Others who use this device won\'t see your activity, so you can browse more privately. This won\'t change how data is collected by websites you visit and the services they use.</string>
+    <string name="incognito_wont_save_heading">Shiira won\'t save:</string>
+    <string name="incognito_wont_save_history">• Your browsing history</string>
+    <string name="incognito_wont_save_cookies">• Cookies and site data</string>
+    <string name="incognito_wont_save_forms">• Information entered in forms</string>
+    <string name="incognito_visible_to_heading">Your activity might still be visible to:</string>
+    <string name="incognito_visible_to_websites">• Websites you visit</string>
+    <string name="incognito_visible_to_employer">• Your employer or school</string>
+    <string name="incognito_visible_to_isp">• Your internet service provider</string>
+    <string name="incognito_block_third_party_cookies_title">Block third-party cookies</string>
+    <string name="incognito_block_third_party_cookies_body">When on, sites can\'t use cookies that track you across the web. Features on some sites may break.</string>
+    <string name="shortcut_add_title">Add shortcut</string>
+    <string name="shortcut_edit_title">Edit shortcut</string>
+
+    <!-- Page Errors & Safe Browsing & Dialogs -->
+    <string name="page_error_ssl_title">Your connection is not private</string>
+    <string name="page_error_load_title">This site can\'t be reached</string>
+    <string name="safe_browsing_title">Safe Browsing</string>
+    <string name="safe_browsing_threat_phishing">Deceptive site ahead</string>
+    <string name="safe_browsing_threat_malware">The site ahead contains malware</string>
+    <string name="safe_browsing_threat_unwanted">The site ahead contains harmful programs</string>
+    <string name="safe_browsing_threat_unwanted_host">Suspicious or unwanted site blocked</string>
+    <string name="safe_browsing_threat_dangerous">Dangerous site blocked</string>
+    <string name="safe_browsing_warning_body_fmt">Shiira Safe Browsing blocked %1$s because it may trick you into installing harmful software or revealing personal information like passwords or credit cards.</string>
+    <string name="safe_browsing_back_to_safety">Back to safety</string>
+    <string name="safe_browsing_continue_anyway">Continue anyway (unsafe)</string>
+    <string name="safe_browsing_enhanced_label">Enhanced protection</string>
+    <string name="safe_browsing_enhanced_summary">Faster, proactive protection against dangerous websites, downloads, and extensions.</string>
+    <string name="safe_browsing_standard_label">Standard protection</string>
+    <string name="safe_browsing_standard_summary">Standard protection against websites, downloads, and extensions that are known to be dangerous.</string>
+    <string name="safe_browsing_none_label">No protection (not recommended)</string>
+    <string name="safe_browsing_none_summary">Does not protect you against dangerous websites, downloads, and extensions.</string>
+    <string name="connection_secure">Connection is secure</string>
+    <string name="connection_not_secure">Connection is not secure</string>
+    <string name="page_info_secure_description">Your information (for example, passwords or credit card numbers) is private when it is sent to this site.</string>
+    <string name="page_info_insecure_description">You should not enter any sensitive information on this site because it could be stolen by attackers.</string>
+    <string name="cookies_and_site_data">Cookies and site data</string>
+    <string name="page_info_cookies_allowed_subtitle">Allowed • Tap trash to clear cookies &amp; storage for this site</string>
+    <string name="page_info_cookies_restricted_subtitle">Restricted by your browser settings</string>
+    <string name="page_info_share_link">Share link</string>
+    <string name="js_dialog_page_default">This page</string>
+    <string name="js_dialog_host_says_fmt">%1$s says</string>
+
+    <!-- Site Permissions -->
+    <string name="site_permission_default_origin">This site</string>
+    <string name="site_permission_camera">Camera</string>
+    <string name="site_permission_camera_lower">camera</string>
+    <string name="site_permission_camera_desc">Take photos and record video</string>
+    <string name="site_permission_microphone">Microphone</string>
+    <string name="site_permission_microphone_lower">microphone</string>
+    <string name="site_permission_microphone_desc">Record audio and voice</string>
+    <string name="site_permission_location">Location</string>
+    <string name="site_permission_location_lower">location</string>
+    <string name="site_permission_location_desc">Know your device\'s location</string>
+    <string name="site_permission_notifications">Notifications</string>
+    <string name="site_permission_notifications_lower">notifications</string>
+    <string name="site_permission_notifications_desc">Send alerts and notifications</string>
+    <string name="site_permission_title_fmt">%1$s wants to use your %2$s</string>
+    <string name="site_permission_body_fmt">Granting permission allows %1$s to access this capability while you use the page.</string>
+
+    <!-- Reading Mode -->
+    <string name="reading_mode_title">Reading mode</string>
+    <string name="reading_mode_empty_body">Unable to extract article body from this page.</string>
+    <string name="reader_font_sample">Aa</string>
+    <string name="reader_palette_light">Light</string>
+    <string name="reader_palette_sepia">Sepia</string>
+    <string name="reader_palette_dark">Dark</string>
+
+    <!-- Bookmarks Screen -->
+    <string name="bookmark_add_title">Add bookmark</string>
+    <string name="bookmark_edit_title">Edit bookmark</string>
+    <string name="bookmark_folder_mobile_bookmarks">Mobile bookmarks</string>
+    <string name="bookmark_folder_mobile_short">Mobile</string>
+    <string name="bookmark_folder_reading_list">Reading list</string>
+    <string name="bookmark_folder_favorites">Favorites</string>
+    <string name="bookmarks_search_placeholder">Search your bookmarks</string>
+    <string name="bookmarks_synced_with_fmt">Synced with %1$s</string>
+    <string name="bookmarks_sync_off_tap_manage">Bookmark sync is off • Tap to manage</string>
+    <string name="bookmarks_sign_in_to_sync">Pair your devices to send pages between Shiira on your phone and computer</string>
+    <string name="bookmarks_no_matching">No matching bookmarks</string>
+    <string name="no_bookmarks">No bookmarks yet</string>
+    <string name="bookmarks_empty_subtitle">Tap the star icon in the menu to save pages you want to revisit later.</string>
+
+    <!-- Downloads Screen -->
+    <string name="downloads_search_placeholder">Search downloads</string>
+    <string name="downloads_cat_all">All</string>
+    <string name="downloads_cat_pages">Pages</string>
+    <string name="downloads_cat_images">Images</string>
+    <string name="downloads_cat_documents">Documents</string>
+    <string name="downloads_cat_other">Other</string>
+    <string name="downloads_empty_title">No downloads yet</string>
+    <string name="downloads_empty_subtitle">Files and saved web pages you download appear here.</string>
+    <string name="downloads_status_downloading_pct">Downloading %1$d%%</string>
+    <string name="downloads_status_failed">Failed</string>
+    <string name="downloads_action_open_file">Open file</string>
+    <string name="downloads_action_cancel">Cancel download</string>
+    <string name="downloads_action_retry">Retry</string>
+    <string name="downloads_action_open_source">Open source page</string>
+    <string name="downloads_location_title">Download location</string>
+    <string name="downloads_location_path">/storage/emulated/0/Download (Default)</string>
+    <string name="downloads_ask_where_title">Ask where to save files</string>
+    <string name="downloads_ask_where_subtitle">Prompt for file name and location before each download</string>
+
+    <!-- History & Recent Tabs & Delete Browsing Data -->
+    <string name="history_search_placeholder">Search history</string>
+    <string name="history_delete_browsing_data_ellipsis">Delete browsing data…</string>
+    <string name="history_empty_no_match">No matching history</string>
+    <string name="history_empty_title">You\'ll find your history here</string>
+    <string name="history_empty_subtitle">Sites you visit in normal tabs appear here.</string>
+    <string name="recent_tabs_recently_closed">Recently closed</string>
+    <string name="recent_tabs_empty">No recently closed tabs in this session</string>
+    <string name="recent_tabs_show_full_history">Show full history</string>
+    <string name="tab_basic">Basic</string>
+    <string name="tab_advanced">Advanced</string>
+    <string name="delete_data_time_range">Time range</string>
+    <string name="time_range_last_15_min">Last 15 minutes</string>
+    <string name="time_range_last_hour">Last hour</string>
+    <string name="time_range_last_24_hours">Last 24 hours</string>
+    <string name="time_range_last_7_days">Last 7 days</string>
+    <string name="time_range_last_4_weeks">Last 4 weeks</string>
+    <string name="time_range_all_time">All time</string>
+    <string name="delete_data_browsing_history_title">Browsing history</string>
+    <string name="delete_data_no_items">No items</string>
+    <string name="delete_data_visited_items_fmt">%1$d visited items</string>
+    <string name="delete_data_cookies_summary">Signs you out of most sites</string>
+    <string name="delete_data_cached_images_title">Cached images and files</string>
+    <string name="delete_data_cached_images_summary">Frees up browser disk and memory cache</string>
+    <string name="delete_data_web_storage_title">Site settings &amp; HTML5 web storage</string>
+    <string name="delete_data_web_storage_summary">Clears IndexedDB and localStorage data</string>
+    <string name="delete_data_open_tabs_summary_fmt">%1$d open tabs will be closed</string>
+    <string name="delete_data_confirm_button">Delete data</string>
+
+    <!-- Tab Switcher -->
+    <string name="tab_switcher_close_all_incognito">Close all Incognito tabs</string>
+    <string name="tab_switcher_close_all_tabs">Close all tabs</string>
+    <string name="tab_switcher_empty_incognito_title">No Incognito tabs</string>
+    <string name="tab_switcher_empty_normal_title">No open tabs</string>
+    <string name="tab_switcher_empty_incognito_subtitle">Browse privately without saving history or cookies on this device.</string>
+    <string name="tab_switcher_empty_normal_subtitle">Tap + to start a new tab.</string>
+    <string name="tab_group_name_fmt">Group %1$d</string>
+
+    <!-- Settings Main & Sub-Screens -->
+    <string name="settings_search_placeholder">Search settings…</string>
+    <string name="settings_search_empty_fmt">No settings matching \"%1$s\"</string>
+    <string name="settings_section_you_and_shiira">You and Shiira</string>
+    <string name="settings_section_basics">Basics</string>
+    <string name="settings_section_advanced">Advanced</string>
+    <string name="shiira_services_title">Devices</string>
+    <string name="services_cloud_search_section">Cloud &amp; Search intelligence</string>
+    <string name="services_autocomplete_title">Autocomplete searches and URLs</string>
+    <string name="services_autocomplete_subtitle">Show instant search suggestions and history matches in the address bar</string>
+    <string name="services_improve_suggestions_title">Make searches and browsing better</string>
+    <string name="services_improve_suggestions_subtitle">Pre-resolve DNS and warm up connections for top search results</string>
+    <string name="services_usage_reports_title">Help improve Shiira\'s features and performance</string>
+    <string name="services_usage_reports_subtitle">Automatically send anonymous crash and diagnostic summaries</string>
+
+    <!-- Search Engine -->
+    <string name="search_engine_title">Search engine</string>
+    <string name="search_engine_custom_label">Custom</string>
+    <string name="search_engine_custom_section">Custom search provider</string>
+    <string name="search_engine_custom_url_label">Search URL with %s in place of query</string>
+    <string name="search_engine_custom_url_placeholder">https://example.com/search?q=%s</string>
+    <string name="search_engine_custom_url_valid_support">Queries will replace %s (or append to the URL).</string>
+    <string name="search_engine_custom_url_invalid_support">Enter a valid http:// or https:// search URL.</string>
+    <string name="search_engine_custom_url_hint">Tip: You can use any SearXNG, Kagi, Whoogle, or self-hosted search instance by pasting its query URL with %s.</string>
+    <string name="search_suggestions_section_title">Suggestions</string>
+    <string name="search_suggestions_title">Show search suggestions</string>
+    <string name="search_suggestions_subtitle">Send typed queries to your search engine for live autocomplete. Always off in Incognito.</string>
+    <string name="search_suggestions_custom_note">Live suggestions aren\'t available for Custom search engines.</string>
+
+    <!-- Address Bar & Default Browser -->
+    <string name="address_bar_title">Address bar</string>
+    <string name="address_bar_choose_position">Choose address bar position</string>
+    <string name="address_bar_top">Top</string>
+    <string name="address_bar_top_desc">Default Chrome position at the top of the screen</string>
+    <string name="address_bar_bottom">Bottom</string>
+    <string name="address_bar_bottom_desc">Easier to reach with one hand at the bottom of the screen</string>
+    <string name="default_browser_title">Default browser</string>
+    <string name="default_browser_heading">Make Shiira your default browser</string>
+    <string name="default_browser_description">Open web links from other apps automatically in Shiira with Enhanced Tracking Protection and Firefox add-ons.</string>
+    <string name="default_browser_open_settings">Open system default apps settings</string>
+    <string name="default_browser_already_default">Shiira is already your default browser, or no system handler was found.</string>
+
+    <!-- Privacy, Security, Safety Check, Blocking -->
+    <string name="privacy_security_title">Privacy and security</string>
+    <string name="privacy_delete_browsing_data_subtitle">Clear history, cookies, site data, cache</string>
+    <string name="third_party_cookies_title">Third-party cookies</string>
+    <string name="cookies_allow_third_party_label">Allow third-party cookies</string>
+    <string name="cookies_allow_third_party_summary">Sites can use cookies to personalize content and keep you signed in across sites.</string>
+    <string name="cookies_block_incognito_label">Block third-party cookies in Incognito</string>
+    <string name="cookies_block_incognito_summary">Sites can\'t use third-party cookies to track you while browsing in Incognito.</string>
+    <string name="cookies_block_all_third_party_label">Block third-party cookies</string>
+    <string name="cookies_block_all_third_party_summary">Sites can\'t use third-party cookies. Features on some sites may not work.</string>
+    <string name="privacy_always_secure_connections">Always use secure connections</string>
+    <string name="privacy_always_secure_connections_subtitle">Upgrade navigations to HTTPS and warn before loading sites that don\'t support it</string>
+    <string name="privacy_gecko_https_only_title">Strict HTTPS-Only mode</string>
+    <string name="privacy_gecko_https_only_subtitle">Upgrade or block all HTTP requests including embedded images and media</string>
+    <string name="privacy_lock_incognito_title">Lock Incognito tabs when you leave Shiira</string>
+    <string name="privacy_lock_incognito_subtitle">Require authentication to view open Incognito tabs</string>
+    <string name="privacy_do_not_track_title">Send a \"Do Not Track\" request</string>
+    <string name="privacy_do_not_track_subtitle">Include DNT: 1 header with your browsing traffic</string>
+    <string name="safety_check_title">Safety check</string>
+    <string name="safety_check_intro">Shiira can check your browser security settings, tracker shield, and connection protection.</string>
+    <string name="safety_check_check_now">Check now</string>
+    <string name="safety_check_https_active">HTTPS-First upgrade active</string>
+    <string name="safety_check_https_tap_enable">Tap to enable Always use secure connections</string>
+    <string name="blocking_permissions_title">Blocking &amp; permissions</string>
+    <string name="blocking_site_permissions_title">Camera, microphone, location &amp; notifications</string>
+    <string name="blocking_site_permissions_on_subtitle">Sites can ask for permission, or manage per-site rules</string>
+    <string name="blocking_site_permissions_off_subtitle">All site permission prompts are currently blocked</string>
+
+    <!-- Notifications, Passwords, Theme, Appearance, Toolbar Shortcut -->
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_show_title">Show notifications</string>
+    <string name="notifications_downloads_title">Download notifications</string>
+    <string name="notifications_downloads_subtitle">Notify when files or offline pages finish saving</string>
+    <string name="autofill_passwords_title">Passwords &amp; autofill</string>
+    <string name="autofill_save_forms_title">Save and fill form data</string>
+    <string name="autofill_save_forms_subtitle">Remember non-sensitive form entries on websites</string>
+    <string name="autofill_addresses_title">Addresses and more</string>
+    <string name="autofill_addresses_subtitle">Managed via your Android system autofill service</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_system_default">System default</string>
+    <string name="theme_system_subtitle">Adapt to your device\'s dark theme setting</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_light_subtitle">Always use light theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_dark_subtitle">Always use dark theme</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_dynamic_color_title">Use wallpaper colours (Android 12+)</string>
+    <string name="appearance_dynamic_color_subtitle">Match browser accents and surfaces to your device wallpaper</string>
+    <string name="appearance_dynamic_color_unsupported_subtitle">Requires Android 12 or newer; using Shiira brand colours</string>
+    <string name="appearance_show_recent_cards_title">Show Continue Browsing &amp; Bookmarks on New Tab</string>
+    <string name="appearance_show_recent_cards_subtitle">Display recent history and saved bookmarks on the start page</string>
+    <string name="toolbar_shortcut_title">Toolbar shortcut</string>
+    <string name="toolbar_shortcut_new_tab_subtitle">Quickly open a fresh tab from the address bar</string>
+    <string name="toolbar_shortcut_share_subtitle">Share the current web page with one tap</string>
+    <string name="toolbar_shortcut_bookmark_subtitle">Bookmark or unbookmark the current page</string>
+    <string name="toolbar_shortcut_none_label">None</string>
+    <string name="toolbar_shortcut_none_subtitle">Hide the optional toolbar shortcut button</string>
+
+    <!-- Tabs & Groups, Homepage, Site Settings, Accessibility, About -->
+    <string name="tabs_and_groups_title">Tabs and tab groups</string>
+    <string name="tabs_behavior_section">Tab behavior</string>
+    <string name="tabs_external_links_title">Open external links in Incognito</string>
+    <string name="tabs_external_links_subtitle">When links are shared from other apps, open them in a private Incognito tab</string>
+    <string name="tabs_auto_close_section">Auto-close inactive tabs</string>
+    <string name="tabs_auto_close_never">Never</string>
+    <string name="tabs_auto_close_days_fmt">After %1$d days</string>
+    <string name="tabs_background_protection_section">Background tab protection</string>
+    <string name="tabs_battery_protection_title">Keep tabs alive in background</string>
+    <string name="tabs_battery_unrestricted_subtitle">Unrestricted • Android lets Shiira keep recent tabs warm in memory</string>
+    <string name="tabs_battery_optimized_subtitle">Battery saver active • Set to Unrestricted in system settings to stop aggressive tab kills</string>
+    <string name="homepage_title">Homepage</string>
+    <string name="homepage_show_button_subtitle">Show the Home icon next to the address bar</string>
+    <string name="homepage_open_this_page">Open this page</string>
+    <string name="homepage_shiira_title">Shiira\'s homepage</string>
+    <string name="homepage_shiira_subtitle">Clean start page with search bar and pinned shortcuts</string>
+    <string name="homepage_custom_address_title">Enter custom web address</string>
+    <string name="homepage_url_label">Homepage URL</string>
+    <string name="site_settings_title">Site settings</string>
+    <string name="site_settings_content_section">Content</string>
+    <string name="site_settings_cookies_title">Cookies</string>
+    <string name="site_settings_cookies_allowed_subtitle">Allowed</string>
+    <string name="site_settings_cookies_blocked_subtitle">Blocked</string>
+    <string name="site_settings_javascript_title">JavaScript</string>
+    <string name="site_settings_allowed_recommended">Allowed (recommended)</string>
+    <string name="site_settings_blocked">Blocked</string>
+    <string name="site_settings_popups_title">Pop-ups and redirects</string>
+    <string name="site_settings_blocked_recommended">Blocked (recommended)</string>
+    <string name="site_settings_allowed">Allowed</string>
+    <string name="site_settings_autoplay_title">Autoplay media</string>
+    <string name="site_settings_autoplay_off_subtitle">Require user tap to play audio/video</string>
+    <string name="site_settings_desktop_on_subtitle">Request desktop view by default</string>
+    <string name="site_settings_desktop_off_subtitle">Request mobile view by default</string>
+    <string name="accessibility_title">Accessibility</string>
+    <string name="accessibility_text_scaling_title">Text scaling (%1$d%%)</string>
+    <string name="accessibility_text_scaling_preview" formatted="false">Preview text size for web pages. Adjust the slider above to scale text from 75% to 200%.</string>
+    <string name="accessibility_force_zoom_title">Force enable zoom</string>
+    <string name="accessibility_force_zoom_subtitle">Override a website\'s request to prevent zooming in</string>
+    <string name="accessibility_simplified_view_title">Simplified view for web pages</string>
+    <string name="accessibility_simplified_view_subtitle">Offer Reading mode when articles support distraction-free reading</string>
+    <string name="about_shiira_title">About Shiira</string>
+    <string name="about_app_version_label">Application version</string>
+    <string name="about_app_version_value">Shiira 1.0.0</string>
+    <string name="about_os_label">Operating system</string>
+    <string name="about_package_name_label">Package name</string>
+    <string name="about_account_storage_label">Browser data storage</string>
+    <string name="about_account_storage_value">Room SQLite + DataStore Preferences</string>
+
+    <!-- Shiira Account & Sync -->
+    <string name="account_sync_title">Shiira Account &amp; Sync</string>
+    <string name="account_demo_badge">LOCAL DEMO SYNC</string>
+    <string name="account_syncing_with_shiira">Syncing with Shiira Cloud</string>
+    <string name="account_synced_time_fmt">Synced (%1$d/5) • %2$s</string>
+    <string name="account_sync_paused_zero">Sync paused (0 categories enabled)</string>
+    <string name="account_sync_active_fmt">%1$d of 5 sync categories active</string>
+    <string name="account_syncing_button">Syncing…</string>
+    <string name="account_sync_now">Sync now</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_in_title">Sign in to Shiira</string>
+    <string name="account_sign_in_subtitle">Sync your shortcuts, bookmarks, settings, autofills, and passwords</string>
+    <string name="account_sign_in_card_description">Sign in with your Shiira Account to back up your browser data and keep your shortcuts, bookmarks, settings, autofills, and passwords in sync.</string>
+    <string name="account_full_name_label">Full name</string>
+    <string name="account_full_name_placeholder">Aarav Sharma</string>
+    <string name="account_email_label">Email address</string>
+    <string name="account_email_placeholder">you@example.com</string>
+    <string name="account_sign_in_button">Sign in &amp; turn on sync</string>
+    <string name="account_quick_demo_login">Quick demo login</string>
+    <string name="account_default_user_name">Shiira User</string>
+    <string name="account_edit_profile_title">Edit Shiira profile</string>
+    <string name="account_manage_sync_section">Manage what you sync</string>
+    <string name="account_sync_everything_title">Sync everything</string>
+    <string name="account_sync_everything_on_subtitle">Turn on every category below</string>
+    <string name="account_sync_everything_off_subtitle">Turn on every category below</string>
+    <string name="account_sync_bookmarks_title">Bookmarks</string>
+    <string name="account_sync_bookmarks_subtitle">Saved URLs</string>
+    <string name="account_sync_bookmarks_subtitle_fmt">%1$d saved bookmarks</string>
+    <string name="account_sync_open_tabs_title">Open tabs &amp; groups</string>
+    <string name="account_sync_open_tabs_subtitle_fmt">%1$d active normal tabs</string>
+    <string name="account_sync_shortcuts_title">Home shortcuts</string>
+    <string name="account_sync_shortcuts_subtitle">Quick links on your new tab page</string>
+    <string name="account_sync_shortcuts_subtitle_fmt">%1$d pinned speed-dial items</string>
+    <string name="account_sync_settings_title">Settings &amp; preferences</string>
+    <string name="account_sync_settings_subtitle">Privacy, search and downloads</string>
+    <string name="account_sync_autofill_title">Autofills</string>
+    <string name="account_sync_autofill_subtitle">Names and addresses</string>
+    <string name="account_syncing_summary_fmt">Syncing to %1$s (%2$d/5 categories)</string>
+    <string name="account_badge_syncing">Syncing…</string>
+    <string name="account_badge_synced">Synced</string>
+    <string name="account_badge_pending">Pending</string>
+    <string name="account_last_synced_fmt">Last synced: %1$s</string>
+    <string name="account_not_synced_yet">Not synced yet</string>
+    <string name="account_badge_all_on">All on</string>
+    <string name="account_badge_not_syncing">Not syncing</string>
+    <string name="account_badge_count_on_fmt">%1$d on</string>
+
+    <!-- Snackbars -->
+    <string name="snackbar_tab_out_of_memory">Tab ran out of memory and was reloaded</string>
+    <string name="snackbar_tab_crashed">Tab crashed and was reloaded</string>
+    <string name="snackbar_tab_limit_reached_fmt">Maximum of %1$d tabs reached. Close a tab to open a new one.</string>
+    <string name="snackbar_closed_tab_fmt">Closed \"%1$s\"</string>
+    <string name="snackbar_closed_all_incognito_tabs">Closed all Incognito tabs</string>
+    <string name="snackbar_closed_all_tabs">Closed all tabs</string>
+    <string name="snackbar_added_to_group_fmt">Added to %1$s</string>
+    <string name="snackbar_desktop_site_enabled">Desktop site enabled</string>
+    <string name="snackbar_mobile_site_enabled">Mobile site enabled</string>
+    <string name="snackbar_bookmark_removed">Bookmark removed</string>
+    <string name="snackbar_bookmarked">Bookmarked</string>
+    <string name="snackbar_bookmark_added">Bookmark added</string>
+    <string name="snackbar_bookmark_updated">Bookmark updated</string>
+    <string name="snackbar_bookmark_deleted">Bookmark deleted</string>
+    <string name="snackbar_shortcut_added">Shortcut added</string>
+    <string name="snackbar_shortcut_updated">Shortcut updated</string>
+    <string name="snackbar_shortcut_removed">Shortcut removed</string>
+    <string name="snackbar_downloading_fmt">Downloading %1$s…</string>
+    <string name="snackbar_downloaded_fmt">Downloaded %1$s</string>
+    <string name="snackbar_download_failed_fmt">Download failed: %1$s</string>
+    <string name="snackbar_saved_fmt">Saved %1$s</string>
+    <string name="snackbar_cannot_open_file">Cannot open this file</string>
+    <string name="snackbar_file_missing">File no longer exists on device</string>
+    <string name="snackbar_no_app_for_file">No app installed to open this file type</string>
+    <string name="snackbar_download_html_wrapper">This file appears to be a web page instead of a video. Opening in viewer.</string>
+    <string name="snackbar_download_cancelled">Download cancelled</string>
+    <string name="snackbar_retrying_fmt">Retrying %1$s…</string>
+    <string name="snackbar_download_restart_failed">Unable to restart download</string>
+    <string name="snackbar_download_removed">Removed from downloads</string>
+    <string name="snackbar_cookies_site_data_cleared">Cookies and site data cleared</string>
+    <string name="snackbar_cleared_browsing_data">Cleared selected browsing data</string>
+    <string name="snackbar_signed_in_account">Signed in to Shiira Account</string>
+    <string name="snackbar_profile_updated">Profile updated</string>
+    <string name="snackbar_signed_out_account">Signed out of Shiira Account</string>
+    <string name="snackbar_sync_complete_fmt">Synced %1$d items with Shiira Account</string>
+    <string name="snackbar_nothing_to_share">Nothing to share yet</string>
+    <string name="snackbar_link_copied">Link copied to clipboard</string>
+    <string name="snackbar_voice_search_unavailable">Voice search is not available on this device</string>
+    <string name="snackbar_shortcut_requested">Home screen shortcut requested</string>
+    <string name="snackbar_shortcuts_unsupported">Launcher does not support pinned shortcuts</string>
+    <string name="snackbar_nothing_to_print">Load a web page first to print</string>
+    <string name="snackbar_printing_unavailable">Printing is not available on this device</string>
+
+    <!-- Phase 2: Tab Groups -->
+    <string name="tab_group_new_action">New tab group</string>
+    <string name="tab_group_new_title">New tab group</string>
+    <string name="tab_group_default_name">Group 1</string>
+    <string name="tab_group_name_label">Group name</string>
+    <string name="tab_group_new_name_placeholder">New group name</string>
+    <string name="tab_group_color_label">Group colour</string>
+    <string name="tab_group_select_tabs_label">Select tabs to include</string>
+    <string name="tab_group_create_action">Create group</string>
+    <string name="tab_group_rename">Rename group</string>
+    <string name="tab_group_rename_title">Rename tab group</string>
+    <string name="tab_group_action_rename">Rename group</string>
+    <string name="tab_group_change_color">Change colour</string>
+    <string name="tab_group_recolor_title">Choose group colour</string>
+    <string name="tab_group_action_change_color">Change colour</string>
+    <string name="tab_group_ungroup_all">Ungroup tabs</string>
+    <string name="tab_group_action_ungroup">Ungroup tabs</string>
+    <string name="tab_group_close_group">Close group</string>
+    <string name="tab_group_action_close_group">Close group</string>
+    <string name="tab_group_close_confirm_title">Close tab group?</string>
+    <string name="tab_group_close_confirm_body">Close \"%1$s\" and all %2$d tabs inside it?</string>
+    <string name="tab_group_close_confirm_title_fmt">Close group \"%1$s\"?</string>
+    <string name="tab_group_close_confirm_body_fmt">This will close %1$d tabs in this group.</string>
+    <string name="tab_group_move_tab">Move to group</string>
+    <string name="tab_group_move_tab_title">Move tab to group</string>
+    <string name="tab_group_remove_from_group">Remove from group</string>
+    <string name="tab_group_action_remove_from_group">Remove from group</string>
+    <string name="tab_group_existing_section">Existing groups</string>
+    <string name="tab_group_existing_groups_label">Existing groups</string>
+    <string name="tab_group_create_new_for_tab">Or create a new group</string>
+    <string name="tab_group_tabs_count_fmt">%1$d tabs</string>
+    <string name="cd_tab_group_expand">Expand group</string>
+    <string name="cd_expand_tab_group">Expand group</string>
+    <string name="cd_tab_group_collapse">Collapse group</string>
+    <string name="cd_collapse_tab_group">Collapse group</string>
+    <string name="cd_tab_group_options">Group options</string>
+    <string name="cd_move_tab_to_group">Move tab to group</string>
+    <string name="snackbar_tab_removed_from_group">Removed tab from group</string>
+    <string name="snackbar_group_ungrouped_fmt">Ungrouped \"%1$s\"</string>
+    <string name="snackbar_closed_group_fmt">Closed group \"%1$s\"</string>
+
+    <!-- Phase 2: Local Password Manager -->
+    <string name="password_manager_section_title">Saved passwords (encrypted on device)</string>
+    <string name="password_manager_add_action">Add</string>
+    <string name="password_manager_add_title">Add password</string>
+    <string name="password_manager_edit_title">Edit password</string>
+    <string name="password_manager_empty_title">No saved passwords</string>
+    <string name="password_manager_empty_subtitle">Passwords you choose to save are encrypted with Android Keystore AES-GCM and stored locally on this device.</string>
+    <string name="password_manager_username_label">Username or email</string>
+    <string name="password_manager_password_label">Password</string>
+    <string name="password_manager_no_username">(No username)</string>
+    <string name="password_manager_copy_username">Copy username</string>
+    <string name="password_manager_username_copied">Username copied to clipboard</string>
+    <string name="password_manager_reveal">Reveal password</string>
+    <string name="password_manager_auth_title">Verify your identity</string>
+    <string name="password_manager_auth_subtitle">Authenticate to reveal saved password</string>
+    <string name="password_manager_delete_all_title">Delete all saved passwords?</string>
+    <string name="password_manager_delete_all_body">All locally encrypted passwords will be permanently deleted from this device.</string>
+    <string name="password_sheet_save_title_fmt">Save password for %1$s?</string>
+    <string name="password_sheet_update_title_fmt">Update password for %1$s?</string>
+    <string name="password_sheet_encrypted_subtitle">Encrypted on device with Android Keystore</string>
+    <string name="password_sheet_never">Not now</string>
+    <string name="password_sheet_never_site">Never</string>
+    <string name="password_sheet_update_action">Update</string>
+    <string name="password_fill_chip_fmt">Fill %1$s</string>
+    <string name="snackbar_password_saved">Password saved</string>
+    <string name="snackbar_password_updated">Password updated</string>
+    <string name="snackbar_password_deleted">Password deleted</string>
+    <string name="snackbar_all_passwords_deleted">All saved passwords deleted</string>
+
+    <!-- Phase 2: Reading List -->
+    <string name="reading_list_title">Reading list</string>
+    <string name="menu_add_to_reading_list">Add to reading list</string>
+    <string name="reading_list_unread">Unread</string>
+    <string name="reading_list_read">Read</string>
+    <string name="reading_list_empty_title">Your reading list is empty</string>
+    <string name="reading_list_empty_subtitle">Save articles from the menu to read them anytime, even offline.</string>
+    <string name="reading_list_offline_badge">Offline ready</string>
+    <string name="reading_list_mark_read">Mark as read</string>
+    <string name="reading_list_mark_unread">Mark as unread</string>
+    <string name="reading_list_offline_empty">Offline article text was not available when this page was saved.</string>
+    <string name="snackbar_added_to_reading_list">Saved to reading list for offline reading</string>
+    <string name="snackbar_removed_from_reading_list">Removed from reading list</string>
+
+    <!-- Phase 2: New Tab Page Feed & Settings -->
+    <string name="feed_section_recently_visited">Recently visited</string>
+    <string name="feed_empty_recently_visited">Pages you visit will appear here.</string>
+    <string name="feed_empty_bookmarks">Bookmark your favourite sites to see them here.</string>
+    <string name="feed_empty_downloads">Files you download will appear here.</string>
+    <string name="feed_empty_reading_list">Pages you save to your reading list will appear here.</string>
+    <string name="feed_show_more_fmt">Show %1$d more</string>
+    <string name="feed_show_fewer">Show fewer</string>
+    <string name="homepage_feed_sections_title">New tab page feed sections</string>
+    <string name="homepage_feed_recently_visited_subtitle">Show recently visited history on the new tab page</string>
+    <string name="homepage_feed_bookmarks_subtitle">Show saved bookmarks on the new tab page</string>
+    <string name="homepage_feed_downloads_subtitle">Show recent downloads on the new tab page</string>
+    <string name="homepage_feed_reading_list_subtitle">Show reading list articles on the new tab page</string>
+
+    <!-- Phase 2: Add to Home Screen -->
+    <string name="add_to_home_manifest_detected">Web App Manifest detected</string>
+
+    <!-- Developer Mode -->
+    <string name="dev_options_title">Developer options</string>
+    <string name="dev_options_settings_subtitle">Inspect pages, console, source, and site data</string>
+    <string name="dev_mode_tap_countdown_many_fmt">%1$d taps to go…</string>
+    <string name="dev_mode_tap_countdown_one">1 tap to go…</string>
+    <string name="dev_mode_unlocked_snackbar">Developer options are now unlocked</string>
+    <string name="dev_mode_already_unlocked_snackbar">Developer options are already enabled</string>
+    <string name="dev_options_turned_off_snackbar">Developer options turned off</string>
+    <string name="dev_options_warning_banner">Developer options are on. These tools expose page data — turn them off when you are done.</string>
+    <string name="dev_options_master_switch_title">Use developer options</string>
+    <string name="dev_options_master_switch_subtitle">Turning this off hides Developer options, disables remote debugging, and clears logs</string>
+
+    <string name="dev_row_remote_debugging_title">Remote debugging</string>
+    <string name="dev_row_remote_debugging_desc">Inspect open tabs over USB from desktop Firefox</string>
+    <string name="dev_row_js_console_title">JavaScript console</string>
+    <string name="dev_row_js_console_desc">View console output and run JavaScript on the active tab</string>
+    <string name="dev_row_page_source_title">Page source</string>
+    <string name="dev_row_page_source_desc">Read and search the live HTML of the current page</string>
+    <string name="dev_row_device_info_title">Device and engine info</string>
+    <string name="dev_row_device_info_desc">App, GeckoView engine, screen, and device diagnostics</string>
+    <string name="dev_row_user_agent_title">User agent</string>
+    <string name="dev_row_user_agent_desc">Override the User-Agent string for the active tab</string>
+    <string name="dev_row_site_data_title">Site data</string>
+    <string name="dev_row_site_data_desc">Inspect and clear cookies and localStorage for the current site</string>
+    <string name="dev_row_error_log_title">Error log</string>
+    <string name="dev_row_error_log_desc">Recent network, SSL, and renderer errors</string>
+
+    <string name="dev_reset_title">Reset developer settings</string>
+    <string name="dev_reset_subtitle">Clear developer preferences, logs, and User-Agent overrides, and lock Developer options</string>
+    <string name="dev_reset_confirm_title">Reset developer settings?</string>
+    <string name="dev_reset_confirm_body">This will turn off remote debugging, clear console and error logs, reset per-tab User-Agent overrides, and hide Developer options until unlocked again.</string>
+    <string name="dev_reset_action">Reset</string>
+    <string name="dev_reset_completed_snackbar">Developer settings have been reset</string>
+
+    <string name="dev_remote_debugging_switch_label">Enable remote debugging (about:debugging)</string>
+    <string name="dev_remote_debugging_explanation">When enabled, connect your phone to a computer with USB debugging on and open about:debugging in desktop Firefox to inspect open tabs. Leave this off during normal browsing — any app or computer with ADB access can read your open pages while it is on.</string>
+
+    <string name="dev_action_copy">Copy</string>
+    <string name="dev_action_copy_all">Copy all</string>
+    <string name="dev_action_clear">Clear</string>
+    <string name="dev_filter_all">All</string>
+    <string name="dev_filter_log">Log</string>
+    <string name="dev_filter_warn">Warn</string>
+    <string name="dev_filter_errors">Errors</string>
+
+    <string name="dev_console_active_tab_fmt">Active tab: %1$s</string>
+    <string name="dev_console_no_active_page">No active web page is loaded in the current tab.</string>
+    <string name="dev_console_empty">No console messages yet.</string>
+    <string name="dev_console_input_hint">Run JavaScript on active tab…</string>
+    <string name="dev_console_run_cd">Run JavaScript</string>
+    <string name="dev_console_copied_all">Console output copied to clipboard</string>
+    <string name="dev_console_cleared">Console cleared</string>
+
+    <string name="dev_page_source_empty_ntp">Open a web page first to view its HTML source.</string>
+    <string name="dev_page_source_loading">Loading page HTML…</string>
+    <string name="dev_page_source_search_hint">Find in source…</string>
+    <string name="dev_page_source_prev_match">Previous match</string>
+    <string name="dev_page_source_next_match">Next match</string>
+    <string name="dev_page_source_truncated_banner_fmt">Showing first %1$d KB of %2$d KB</string>
+    <string name="dev_page_source_copied">Page source copied to clipboard</string>
+
+    <string name="dev_info_copy_all_action">Copy all as text</string>
+    <string name="dev_info_copied_item">Value copied to clipboard</string>
+    <string name="dev_info_copied_all">Diagnostics copied to clipboard</string>
+    <string name="dev_info_section_app">App</string>
+    <string name="dev_info_section_engine">Engine</string>
+    <string name="dev_info_section_screen">Screen</string>
+    <string name="dev_info_section_device">Device</string>
+    <string name="dev_info_section_features">Features</string>
+    <string name="dev_info_app_version">Version</string>
+    <string name="dev_info_package_name">Package name</string>
+    <string name="dev_info_install_source">Install source</string>
+    <string name="dev_info_signature_sha256">Signing SHA-256 (first 16 chars)</string>
+    <string name="dev_info_abi_list">Supported ABIs</string>
+    <string name="dev_info_default_ua">Default User-Agent</string>
+    <string name="dev_info_screen_dp">Screen size (dp)</string>
+    <string name="dev_info_density">Density &amp; pixel ratio</string>
+    <string name="dev_info_refresh_rate">Refresh rate</string>
+    <string name="dev_info_orientation">Orientation</string>
+    <string name="dev_info_manufacturer">Manufacturer</string>
+    <string name="dev_info_model">Model</string>
+    <string name="dev_info_android_version">Android version</string>
+    <string name="dev_feature_supported">Supported</string>
+    <string name="dev_feature_not_supported">Not supported</string>
+
+    <string name="dev_ua_active_tab_notice">Applies immediately to the active tab only.</string>
+    <string name="dev_ua_preset_default">Default (device)</string>
+    <string name="dev_ua_preset_chrome_android">Chrome Android</string>
+    <string name="dev_ua_preset_desktop_chrome">Desktop Chrome</string>
+    <string name="dev_ua_preset_custom">Custom…</string>
+    <string name="dev_ua_custom_field_label">Custom User-Agent string</string>
+    <string name="dev_ua_custom_invalid_error">User-Agent cannot be empty or contain line breaks</string>
+    <string name="dev_ua_apply_action">Apply</string>
+    <string name="dev_ua_reset_default_action">Reset to device default</string>
+    <string name="dev_ua_effective_section">Effective User-Agent in active tab (tap to copy)</string>
+    <string name="dev_ua_applied_snackbar">User-Agent updated for the active tab</string>
+
+    <string name="dev_site_data_empty_ntp">Open a website first to inspect its cookies and localStorage.</string>
+    <string name="dev_site_data_clear_button">Clear this site\'s data</string>
+    <string name="dev_site_data_clear_confirm_title">Clear this site\'s data?</string>
+    <string name="dev_site_data_clear_confirm_body">This will sign you out of this site and delete its cookies, localStorage, sessionStorage, site storage, and cached files.</string>
+    <string name="dev_site_data_cookies_section_fmt">Cookies (%1$d)</string>
+    <string name="dev_site_data_delete_all_cookies">Delete all for site</string>
+    <string name="dev_site_data_no_cookies">No cookies found for this site.</string>
+    <string name="dev_site_data_local_storage_section_fmt">localStorage (%1$d)</string>
+    <string name="dev_site_data_no_local_storage">No localStorage entries found for this site.</string>
+    <string name="dev_site_data_cleared_report_fmt">Cleared %1$d cookies, %2$d localStorage entries, site storage, and cache</string>
+
+    <string name="dev_error_log_empty">No network, SSL, or renderer errors recorded in this session.</string>
+    <string name="dev_error_log_copied_all">Error log copied to clipboard</string>
+    <string name="dev_error_log_cleared">Error log cleared</string>
+    <string name="account_continue_with_shiira">Pair with my computer</string>
+    <string name="snackbar_shiira_signin_started">Sign in with your Shiira account</string>
+    <string name="snackbar_shiira_signin_failed">Could not sign in to Shiira</string>
+    <string name="snackbar_sync_failed">Sync could not reach Shiira. Check your connection and try again.</string>
+    <string name="snackbar_sync_no_categories">Turn on at least one sync category to sync.</string>
+    <string name="snackbar_sync_auth_expired">Your Shiira session expired. Sign out and sign in again to sync.</string>
+    <string name="snackbar_sync_auth_unavailable">Shiira Accounts is temporarily unavailable. Please try again shortly.</string>
+    <string name="snackbar_sync_forbidden">Sync request was blocked by the server (HTTP 403). Please try again later.</string>
+    <string name="snackbar_sync_rate_limited">Too many sync attempts. Wait a minute and try again.</string>
+    <string name="snackbar_sync_too_large">Sync data exceeded the server limit. Try again or reduce synced items.</string>
+    <string name="snackbar_sync_server_error_fmt">Shiira sync server returned an error (HTTP %1$d). Please try again.</string>
+    <string name="snackbar_sync_unknown_error">Sync failed unexpectedly. Please try again.</string>
+
+    <!-- Onboarding (4-screen first-run experience) -->
+    <string name="onboarding_step_indicator_fmt">Step %1$d of %2$d</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_skip_for_now">Skip for now</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_not_now">Not now</string>
+    <string name="onboarding_set_default">Set as default</string>
+    <string name="onboarding_welcome_brand">Shiira</string>
+    <string name="onboarding_welcome_title">Fast, private, and yours.</string>
+    <string name="onboarding_welcome_body">Enhanced Tracking Protection is on by default, with Firefox add-ons and no telemetry.</string>
+    <string name="onboarding_default_title">Make Shiira your default browser</string>
+    <string name="onboarding_default_body">Links from other apps open here with strict tracking protection and HTTPS upgrades from the first request.</string>
+    <string name="onboarding_default_already_set">Shiira is already your default browser</string>
+    <string name="onboarding_privacy_title">Privacy, on by default</string>
+    <string name="onboarding_privacy_body">Your protections are active before you open your first page.</string>
+    <string name="onboarding_privacy_https_title">Upgrade connections to HTTPS</string>
+    <string name="onboarding_privacy_https_sub">Encrypts website connections whenever a site supports HTTPS.</string>
+    <string name="onboarding_privacy_dnt_title">Send \"Do Not Track\"</string>
+    <string name="onboarding_privacy_dnt_sub">Asks websites not to collect or profile your browsing activity.</string>
+    <string name="onboarding_account_title">Use Shiira on your computer too</string>
+    <string name="onboarding_account_body">Pair with Shiira on your computer to send pages between them, end-to-end encrypted.</string>
+    <string name="onboarding_account_history_note">History, passwords and private tabs are never shared.</string>
+    <string name="settings_show_onboarding_again">Show onboarding again</string>
+    <string name="settings_show_onboarding_again_sub">Replay the welcome &amp; setup guide</string>
+    <string name="onboarding_skip_setup">Skip setup</string>
+    <string name="onboarding_eyebrow_welcome">SHIIRA BROWSER</string>
+    <string name="onboarding_eyebrow_customize">CUSTOMIZE</string>
+    <string name="onboarding_eyebrow_privacy">PRIVACY</string>
+    <string name="onboarding_eyebrow_default">DEFAULT BROWSER</string>
+    <string name="onboarding_eyebrow_ready">ALL SET</string>
+    <string name="onboarding_welcome_badge">Quiet by default  •  Private by design</string>
+    <string name="onboarding_customize_title">Search &amp; appearance</string>
+    <string name="onboarding_customize_body">Pick your default search engine, theme, and address bar placement.</string>
+    <string name="onboarding_customize_search_label">Search engine</string>
+    <string name="onboarding_customize_theme_label">Theme</string>
+    <string name="onboarding_customize_bar_label">Address bar</string>
+    <string name="onboarding_theme_system">System</string>
+    <string name="onboarding_theme_light">Light</string>
+    <string name="onboarding_theme_dark">Dark</string>
+    <string name="onboarding_bar_top">Top</string>
+    <string name="onboarding_bar_bottom">Bottom</string>
+    <string name="onboarding_default_badge">1-tap setup  •  Tracker-protected links</string>
+    <string name="onboarding_account_ready_title">Ready to browse</string>
+    <string name="onboarding_account_badge">No account needed</string>
+    <string name="onboarding_start_offline">Not now</string>
+
+    <!-- Extracted UI strings (Polish phase) -->
+    <string name="placeholder_example_https_url">https://example.com</string>
+    <string name="dpi_input_label_fmt">DPI (%1$d–%2$d)</string>
+    <string name="dpi_apply_button">Apply</string>
+    <string name="dpi_reset_to_device_fmt">Reset to device DPI (%1$d DPI)</string>
+    <string name="dpi_extreme_confirm_title_fmt">Apply extreme DPI (%1$d DPI)?</string>
+    <string name="dpi_extreme_apply_anyway">Apply anyway</string>
+    <string name="dialog_signin_failed_title">Shiira sign-in failed</string>
+    <string name="dialog_close_button">Close</string>
+
+    <!-- Update Card & Store Readiness strings -->
+    <string name="update_title_available_fmt">Update available: v%1$s</string>
+    <string name="update_title_ready">Update ready to install</string>
+    <string name="update_title_downloading_fmt">Downloading… %1$d%%</string>
+    <string name="update_title_checking">Checking for updates…</string>
+    <string name="update_title_up_to_date">You are up to date</string>
+    <string name="update_title_failed">Update check failed</string>
+    <string name="update_title_default">Check for updates</string>
+    <string name="update_sub_play_store">Update with Play Store</string>
+    <string name="update_sub_release_page">View release notes and download on GitHub</string>
+    <string name="update_sub_ready">Downloaded and verified. Install it now.</string>
+    <string name="update_sub_default">Check with latest release</string>
+    <string name="update_action_install">Install update</string>
+    <string name="update_action_open_play">Open Play Store</string>
+    <string name="update_action_open_release_page">Open release page</string>
+    <string name="update_action_downloading">Downloading…</string>
+    <string name="update_action_download">Download update</string>
+    <string name="update_action_check_now">Check now</string>
+    <string name="update_switch_auto_title">Auto update</string>
+    <string name="update_switch_auto_sub">Check for a new build every time Shiira opens</string>
+    <string name="update_switch_popup_title">Show popup when a new update is available</string>
+    <string name="update_switch_popup_sub">Otherwise the update waits in this screen</string>
+    <string name="update_switch_beta_title">Beta updates</string>
+    <string name="update_switch_beta_sub">Include pre-release builds and get notified about beta updates</string>
+
+    <!-- Onboarding: defaults -->
+    <string name="onboarding_welcome_headline">Fast, private, and completely yours.</string>
+    <string name="onboarding_default_headline">Make Shiira your default browser.</string>
+    <string name="onboarding_set_as_default">Set as default</string>
+    <string name="onboarding_privacy_headline">Privacy is on by default.</string>
+    <string name="onboarding_account_headline">Pair with Shiira on your computer to send pages between them.</string>
+    <string name="onboarding_continue_with_account">Pair with my computer</string>
+    <string name="onboarding_step_indicator_cd">Onboarding step %1$d of %2$d</string>
+    <string name="downloads_title">Downloads</string>
+
+    <!-- Sync categories: shortcuts, bookmarks, settings, autofills, passwords -->
+    <string name="account_sync_passwords_title">Passwords</string>
+    <string name="account_sync_passwords_subtitle">End-to-end encrypted</string>
+    <string name="snackbar_sync_autofill_needs_passphrase">Autofills skipped: set a Sync Passphrase to encrypt names and addresses</string>
+    <string name="account_manage_account_button">Manage your Shiira account</string>
+
+    <!-- Shiira Services Hub -->
+    <string name="service_mail">Mail</string>
+    <string name="service_mail_subtitle">Open your Shiira inbox inside the browser</string>
+    <string name="service_accounts">Accounts</string>
+    <string name="service_accounts_subtitle">Manage your Shiira account, security, and identity</string>
+    <string name="service_drive">Drive</string>
+    <string name="service_drive_subtitle">Access your Shiira cloud files and folders</string>
+    <string name="service_notes">Notes</string>
+    <string name="service_notes_subtitle">Capture and sync quick notes across your devices</string>
+    <string name="service_pay" translatable="false">Pay</string>
+    <string name="service_pay_subtitle" translatable="false">Send, receive, and manage payments with Shiira Pay</string>
+    <string name="service_files" translatable="false">Files</string>
+    <string name="service_apps_section">Shiira apps</string>
+    <string name="service_open_action">Open</string>
+    <string name="service_open_in_tab">Open in tab</string>
+    <string name="service_reload">Reload</string>
+    <string name="service_cant_reach_fmt">Can\'t reach %1$s</string>
+    <string name="service_error_body">Check your internet connection and try again.</string>
+    <string name="service_retry">Retry</string>
+    <string name="cd_service_refresh">Refresh</string>
+
+    <!-- Native Video Player -->
+    <string name="native_video_play_pill">Native Player</string>
+    <string name="native_video_player_title">Shiira Native Player</string>
+    <string name="cd_native_video_close">Close native video player</string>
+    <string name="cd_native_video_play_pause">Play or pause video</string>
+    <string name="cd_native_video_rewind">Rewind 10 seconds</string>
+    <string name="cd_native_video_forward">Forward 10 seconds</string>
+    <string name="cd_native_video_mute">Mute or unmute audio</string>
+    <string name="cd_native_video_rotate">Toggle screen orientation</string>
+
+    <!-- Home Page Revamp, Bookmark & Tab Group Flows, and Two-Panel Menu -->
+    <string name="search_bar_position_title">Search bar position</string>
+    <string name="search_bar_position_top">Top</string>
+    <string name="search_bar_position_bottom">Bottom</string>
+    <string name="search_bar_position_top_subtitle">Shown below the header on the New Tab page</string>
+    <string name="search_bar_position_bottom_subtitle">Pinned above the bottom bar on the New Tab page</string>
+    <string name="home_recent_tabs">Continue with these tabs</string>
+    <string name="home_quick_action_safe_browsing">Safe Browsing</string>
+    <string name="bookmark_new_folder_default">New folder</string>
+    <string name="bookmark_rename_folder_title">Name folder</string>
+    <string name="bookmark_folder_name_label">Folder name</string>
+    <string name="bookmark_drop_move_to_root">Drop here to move to Mobile bookmarks</string>
+    <string name="bookmark_drag_hint">Long-press and drag a bookmark onto another to create a folder</string>
+    <string name="snackbar_bookmark_moved_to_folder_fmt">Moved to \"%1$s\"</string>
+    <string name="snackbar_bookmark_folder_created_fmt">Created folder \"%1$s\"</string>
+    <string name="snackbar_bookmark_folder_renamed_fmt">Renamed folder to \"%1$s\"</string>
+    <string name="tab_group_drop_to_ungroup">Drop here to remove from group</string>
+    <string name="tab_group_drag_hint">Long-press and drag a tab onto another to group</string>
+    <string name="tab_group_new_group">Create tab group</string>
+    <string name="snackbar_tabs_grouped_fmt">Grouped in \"%1$s\"</string>
+    <string name="snackbar_tab_ungrouped">Removed from tab group</string>
+    <string name="menu_panel_frequent">Quick actions</string>
+    <string name="menu_panel_other">More tools</string>
+    <string name="menu_refresh">Refresh</string>
+    <string name="menu_save_page">Save page</string>
+    <string name="menu_section_services">Shiira services</string>
+    <string name="menu_section_shiira_services">Shiira services</string>
+    <string name="menu_section_reading_and_tabs">Reading &amp; tabs</string>
+    <string name="menu_section_page_tools">Page tools</string>
+    <string name="menu_section_workspace">Workspace &amp; system</string>
+    <string name="menu_section_workspace_and_system">Workspace &amp; system</string>
+    <string name="cd_menu_panel_dot_fmt">Menu panel %1$d of %2$d</string>
+
+    <!-- Anonymous Bug Report & Feature Request Box (Home Screen) -->
+    <string name="home_report_title">Bugs &amp; Feature Ideas</string>
+    <string name="home_report_subtitle">Anonymous • No sign-in required</string>
+    <string name="home_report_view_all">View all</string>
+    <string name="cd_open_public_reports">Open Shiira bug and feature reports on GitHub</string>
+    <string name="home_report_kind_bug">Report Bug</string>
+    <string name="home_report_kind_feature">Feature Idea</string>
+    <string name="home_report_public_tracker">All Reports</string>
+    <string name="home_report_help_label">Help</string>
+    <string name="home_report_category_label">Category</string>
+    <string name="report_cat_geckoview">GeckoView</string>
+    <string name="report_cat_extensions">Extensions</string>
+    <string name="report_cat_ui_home">Home &amp; UI</string>
+    <string name="report_cat_downloads">Downloads</string>
+    <string name="report_cat_privacy">Privacy &amp; AdBlock</string>
+    <string name="report_cat_sync">Sync &amp; Account</string>
+    <string name="report_cat_performance">Performance</string>
+    <string name="report_cat_other">Other</string>
+    <string name="home_report_bug_title_label">Bug summary</string>
+    <string name="home_report_feature_title_label">Feature title</string>
+    <string name="home_report_bug_title_hint">e.g. Extension panel not opening on site</string>
+    <string name="home_report_feature_title_hint">e.g. Custom background image on Home</string>
+    <string name="home_report_details_label">Details</string>
+    <string name="home_report_bug_details_hint">Tell us what happened and how to reproduce it…</string>
+    <string name="home_report_feature_details_hint">Describe your idea and how it would help…</string>
+    <string name="home_report_submit_anonymous">Submit Anonymously</string>
+    <string name="home_report_submitting">Submitting…</string>
+    <string name="home_report_open_portal">Open Web</string>
+    <string name="home_report_submitted_ok">Submitted anonymously! Thank you for helping improve Shiira.</string>
+    <string name="home_report_err_title_short">Please enter a short summary (at least 4 characters).</string>
+    <string name="home_report_err_details_short">Please add a few more details (at least 10 characters).</string>
+    <string name="home_report_privacy_note">Sent anonymously with app version &amp; engine info only. No personal data is shared.</string>
+
+    <!-- History & Search Saving Toggles + Automatic Clear Data on Exit -->
+    <string name="privacy_history_section_title">History &amp; search privacy</string>
+    <string name="privacy_save_browsing_history_title">Save browsing history</string>
+    <string name="privacy_save_browsing_history_on_subtitle">Visited pages are saved in History</string>
+    <string name="privacy_save_browsing_history_off_subtitle">Paused — visited sites will not be saved to History</string>
+    <string name="privacy_save_search_history_title">Save search history</string>
+    <string name="privacy_save_search_history_on_subtitle">Recent search queries are remembered in the address bar</string>
+    <string name="privacy_save_search_history_off_subtitle">Paused — search queries will not be saved</string>
+
+    <string name="privacy_clear_on_exit_section_title">Automatic cleanup on exit</string>
+    <string name="privacy_clear_on_exit_master_title">Clear browsing data on exit</string>
+    <string name="privacy_clear_on_exit_master_on_subtitle">Automatically wipes selected data whenever you close or swipe away Shiira</string>
+    <string name="privacy_clear_on_exit_master_off_subtitle">Automatically clear selected browsing data when exiting — no manual quit button needed</string>
+    <string name="privacy_clear_on_exit_history_title">Browsing &amp; search history</string>
+    <string name="privacy_clear_on_exit_history_subtitle">Clears visited pages and recent address bar searches</string>
+    <string name="privacy_clear_on_exit_cookies_title">Cookies &amp; site data</string>
+    <string name="privacy_clear_on_exit_cookies_subtitle_dual">Signs out sites and clears cookies &amp; site storage</string>
+    <string name="privacy_clear_on_exit_cache_title">Cached images &amp; files</string>
+    <string name="privacy_clear_on_exit_cache_subtitle">Frees cached web assets on exit</string>
+    <string name="privacy_clear_on_exit_tabs_title">Close all open tabs</string>
+    <string name="privacy_clear_on_exit_tabs_subtitle">Starts fresh with a single new tab next time you open Shiira</string>
+
+    <!-- Home Shortcuts + Bookmarks & Browser Updates & Alerts -->
+    <string name="home_shortcuts_section">Home Shortcuts</string>
+    <string name="home_add_shortcut_action">Add Shortcut</string>
+    <string name="home_shortcuts_empty">No shortcuts yet • Tap to add one</string>
+    <string name="home_bookmarks_section">Bookmarks</string>
+    <string name="home_shiira_services_section">Shiira Services</string>
+    <string name="home_learn_more_action">Learn More</string>
+    <string name="home_quick_access_section">Quick Access</string>
+    <string name="home_settings_action">Home Settings</string>
+    <string name="home_search_with_shiira">Search With Shiira</string>
+    <string name="home_quick_report">Report</string>
+    <string name="home_quick_idea">Idea</string>
+    <string name="home_quick_reports">Reports</string>
+    <string name="home_quick_community">Community</string>
+    <string name="home_quick_help">Help</string>
+    <string name="home_quick_settings">Settings</string>
+    <string name="home_bookmarks_empty">No bookmarks yet • Tap to open Bookmarks</string>
+    <string name="cd_browser_alerts">Browser updates &amp; alerts</string>
+    <string name="browser_alerts_title">Updates &amp; Alerts</string>
+    <string name="browser_alerts_subtitle">Browser app updates, release notes, and notices — separate from website notifications</string>
+    <string name="browser_alerts_check_now">Check for updates</string>
+    <string name="browser_alerts_mark_read">Mark all read</string>
+    <string name="browser_alerts_releases_section">Recent releases &amp; changelog</string>
+    <string name="browser_alerts_status_section">Browser status</string>
+    <string name="browser_alerts_website_notif_link">Website &amp; download notification settings</string>
+    <string name="browser_alerts_website_notif_sub">Manage site push alerts separately from browser updates</string>
+
+    <!-- Home Discover Daily News Section -->
+    <string name="home_discover_section">Discover</string>
+    <string name="home_discover_refresh_label">Refresh</string>
+    <string name="home_discover_refresh_cd">Refresh Discover stories</string>
+    <string name="home_discover_loading_short">Loading…</string>
+    <string name="home_discover_tap_retry">Tap to retry</string>
+    <string name="home_discover_pull_more_title">Pull More to refresh</string>
+    <string name="home_discover_release_refresh">Release to load fresh news</string>
+    <string name="home_discover_loading_fresh">Loading fresh stories…</string>
+    <string name="home_discover_pull_more_subtitle">Pull up or tap to load fresh stories &amp; jump back to Discover</string>
+    <string name="settings_ntp_shortcuts_title">Home shortcuts</string>
+    <string name="settings_ntp_shortcuts_subtitle">Show pinned website shortcuts on the Home page</string>
+    <string name="settings_ntp_bookmarks_title">Bookmarks on Home</string>
+    <string name="settings_ntp_bookmarks_subtitle">Show bookmarks dock card on the Home page</string>
+    <string name="settings_ntp_services_title">Shiira Apps &amp; Services</string>
+    <string name="settings_ntp_services_subtitle">Show quick access to Mail, Drive, Accounts, Notes, Pay, and Files</string>
+    <string name="settings_ntp_discover_title">Discover daily news</string>
+    <string name="settings_ntp_discover_subtitle">Show daily news below Quick Access (cached daily, loads only when viewed)</string>
+
+    <!-- Website Dark Mode & Optional Force Dark + Privacy & Default uBlock Origin -->
+    <string name="theme_force_dark_websites_title">Force dark theme on websites</string>
+    <string name="theme_force_dark_websites_on_sub">Supported sites use native dark mode; light-only websites are also darkened automatically</string>
+    <string name="theme_force_dark_websites_off_sub">Supported sites automatically open in dark mode; turn on to force dark mode on light-only sites</string>
+    <string name="theme_force_dark_websites_light_sub">Active whenever Dark mode or System dark theme is enabled</string>
+    <string name="blocking_etp_title">Enhanced Tracking Protection</string>
+    <string name="blocking_etp_level_standard">Standard</string>
+    <string name="blocking_etp_level_strict">Strict</string>
+    <string name="blocking_tcp_title">Total Cookie Protection (dFPI)</string>
+    <string name="blocking_tcp_subtitle">Isolates third-party cookies per site so trackers cannot follow you across websites</string>
+    <string name="blocking_rfp_title">Resist Fingerprinting (RFP)</string>
+    <string name="blocking_rfp_subtitle">Normalizes hardware &amp; screen properties to reduce cross-site browser fingerprinting</string>
+    <string name="blocking_ublock_row_title">Ad blocking via uBlock Origin &amp; Extensions</string>
+    <string name="blocking_ublock_row_subtitle">uBlock Origin installs automatically in Default Extensions; tap to configure filter lists or install add-ons</string>
+
+    <!-- Site Permission Status & Expanded Safety Check Audit -->
+    <string name="site_permission_status_allowed">Allowed</string>
+    <string name="site_permission_status_blocked">Blocked</string>
+    <string name="safety_check_running">Running safety check…</string>
+    <string name="safety_check_all_good">Everything looks protected</string>
+    <string name="safety_check_issues_found_fmt">%1$d item(s) need attention</string>
+    <string name="safety_check_check_again">Check again</string>
+    <string name="safety_check_last_checked_fmt">Last checked at %1$s</string>
+    <string name="safety_check_tracking_title">Tracking &amp; cookie protection</string>
+    <string name="safety_check_passwords_title">Saved passwords</string>
+    <string name="safety_check_passwords_none">No saved passwords to audit</string>
+    <string name="safety_check_passwords_ok_fmt">All %1$d saved passwords look strong and unique</string>
+    <string name="safety_check_extensions_title">Extensions &amp; private browsing</string>
+    <string name="safety_check_extensions_none">No Firefox extensions installed</string>
+    <string name="safety_check_extensions_ok_fmt">%1$d active extension(s) • private access off</string>
+    <string name="safety_check_extensions_private_fmt">%1$d active • %2$d allowed in Private Browsing</string>
+
+    <!-- Chrome-parity Website & Browser Notifications -->
+    <string name="notification_action_site_settings">Site settings</string>
+    <string name="notification_action_mute_site">Mute site</string>
+    <string name="notification_incognito_public_title">Private tab notification</string>
+    <string name="notification_incognito_public_body">Unlock device to view hidden notification details</string>
+    <string name="notifications_system_section">Android permission</string>
+    <string name="notifications_system_allowed_title">System notifications allowed</string>
+    <string name="notifications_system_allowed_subtitle">Tap to customize sound, lock screen &amp; channel settings in Android</string>
+    <string name="notifications_system_blocked_title">System notifications blocked</string>
+    <string name="notifications_system_blocked_subtitle">Required for websites, downloads, and browser updates — tap to allow</string>
+    <string name="notifications_website_section">Website notifications</string>
+    <string name="notifications_show_sites_subtitle">Allow websites you approve to show rich alerts while tabs are active</string>
+    <string name="notifications_quiet_prompts_title">Use quieter notification prompts</string>
+    <string name="notifications_quiet_prompts_subtitle">Show a subtle bottom bar instead of an interrupting permission popup</string>
+    <string name="notifications_sound_title">Sound &amp; heads-up banners</string>
+    <string name="notifications_sound_subtitle">Play sound and drop banners at the top unless a site asks to stay silent</string>
+    <string name="notifications_vibrate_title">Site vibration patterns</string>
+    <string name="notifications_vibrate_subtitle">Allow websites to trigger brief notification vibration patterns</string>
+    <string name="notifications_incognito_redact_title">Hide Incognito content on lock screen</string>
+    <string name="notifications_incognito_redact_subtitle">Mask titles and message text from private tabs until you unlock</string>
+    <string name="notifications_browser_section">Browser &amp; download alerts</string>
+    <string name="notifications_updates_title">Browser &amp; beta update alerts</string>
+    <string name="notifications_updates_subtitle">Notify when a new stable or beta browser release is ready</string>
+    <string name="notifications_test_title">Send test notification</string>
+    <string name="notifications_test_subtitle">Verify heads-up banners, sound, and quick mute actions right now</string>
+    <string name="notifications_test_sent_snackbar">Sample notification sent</string>
+    <string name="notifications_test_blocked_snackbar">Enable Android notifications first to preview alerts</string>
+    <string name="notifications_sites_section">Allowed &amp; blocked sites</string>
+    <string name="notifications_sites_empty">No site notification decisions saved yet. Sites you allow or mute appear here.</string>
+    <string name="notifications_recent_section">Recent website notifications</string>
+    <string name="notifications_recent_empty">No recent alerts from open websites in this session.</string>
+    <string name="notifications_quiet_prompt_fmt">%1$s wants to send notifications</string>
+    <string name="notifications_privacy_icon_desc">Privacy notice</string>
+    <string name="notifications_privacy_section">Background push &amp; privacy</string>
+    <string name="notifications_privacy_card_title">No background push tracking</string>
+    <string name="notifications_privacy_card_body">Shiira intentionally does not bundle Google Play Services or Firebase Cloud Messaging (FCM) to avoid sharing device push tokens, delivery metadata, or adding third-party messaging SDKs. Because of this, websites cannot send notifications after the app is closed.</string>
+    <string name="notifications_privacy_card_footnote">While Shiira is open or active in the background, website and download alerts work using the separate controls below.</string>
+    <string name="my_reports_privacy_note_title">Private, no-push updates</string>
+    <string name="my_reports_privacy_note_body">Shiira never sends push notification tokens to Google or third parties. Updates are checked when you open My Reports, or optionally every ~6 hours via Android JobScheduler if enabled in Notification settings.</string>
+    <string name="notifications_bg_report_checks_title">Background report reply checks</string>
+    <string name="notifications_bg_report_checks_subtitle">Off by default. Zero Firebase — uses Android JobScheduler every ~6 hours while online to check replies on your anonymous reports.</string>
+
+    <!-- External App Links Handoff & Settings -->
+    <string name="external_app_prompt_title_fmt">Open in %1$s?</string>
+    <string name="external_app_prompt_title_generic">Open in external app?</string>
+    <string name="external_app_prompt_body_fmt">This site wants to leave Shiira to open:\n%1$s</string>
+    <string name="external_app_prompt_incognito_warning">You are browsing in Incognito mode. Activity in external apps is not private.</string>
+    <string name="external_app_prompt_always_open_checkbox">Always open links in external apps</string>
+    <string name="external_app_prompt_open_button">Open</string>
+    <string name="external_app_prompt_open_in_browser">Stay in browser</string>
+    <string name="external_app_prompt_cancel">Cancel</string>
+    <string name="tabs_external_apps_section">Open links in external apps</string>
+    <string name="tabs_external_apps_always_open_title">Always open links</string>
+    <string name="tabs_external_apps_always_open_subtitle">Automatically launch matching installed apps for external and app links</string>
+    <string name="tabs_external_apps_always_ask_title">Always ask</string>
+    <string name="tabs_external_apps_always_ask_subtitle">Ask before leaving Shiira to open an external app</string>
+    <string name="tabs_external_apps_never_open_title">Never open links</string>
+    <string name="tabs_external_apps_never_open_subtitle">Ignore external app prompts and keep links inside the browser</string>
+
+    <!-- Compact Update Sheet & Release Catalog -->
+    <string name="update_sheet_title">Update Available</string>
+    <string name="update_sheet_beta_title">Beta Update Available</string>
+    <string name="update_sheet_signed_apk">Signed APK</string>
+    <string name="update_sheet_subtitle_fmt">New build ready • %1$s</string>
+    <string name="update_sheet_downloading_fmt">Downloading… %1$d%%</string>
+    <string name="update_sheet_download_install">Download &amp; Install</string>
+    <string name="update_sheet_install_now">Install Update</string>
+    <string name="update_sheet_retry_download">Retry Download</string>
+    <string name="update_sheet_cancel_download">Cancel Download</string>
+    <string name="update_sheet_about_update">About This Update</string>
+    <string name="browser_alerts_open_release_notes">Open release notes</string>
+
+    <!-- Creator & Community Leaderboard -->
+    <string name="community_credits_title">Creator &amp; Community</string>
+    <string name="community_credits_refresh">Refresh leaderboard</string>
+    <string name="community_credits_loading">Loading GitHub rankings…</string>
+    <string name="community_contributors_heading">Top Contributors</string>
+    <string name="community_issue_reporters_heading">Top Issue Reporters</string>
+
+    <!-- WebAuthn / Passkeys (Part A) -->
+    <string name="passkey_error_screen_lock">Set a screen lock first — passkeys need one.</string>
+    <string name="passkey_error_single_device">This site wants a passkey that stays on one device.</string>
+    <string name="passkey_error_no_credential">No passkey for this site on this phone.</string>
+    <string name="passkey_error_permission_missing">Shiira isn\'t allowed to use passkeys on this device yet. Check your Android Passwords &amp; accounts settings.</string>
+    <string name="passkey_error_cancelled">Passkey sign-in was cancelled.</string>
+    <string name="passkey_error_timeout">Passkey request timed out. Try again.</string>
+    <string name="passkey_error_generic">Couldn\'t complete the passkey request. Check your screen lock and try again.</string>
+
+    <!-- Passkey Provider (Part B) -->
+    <string name="passkey_provider_section_title">Passkeys</string>
+    <string name="passkey_provider_create_subtitle">Saved securely on this phone</string>
+    <string name="passkey_provider_auth_title">Confirm it\'s you</string>
+    <string name="passkey_provider_auth_subtitle">Unlock to use your saved passkey</string>
+    <string name="passkey_provider_requires_screen_lock">Set a screen lock first to create or use passkeys.</string>
+    <string name="passkey_provider_auth_failed">Could not start screen lock verification.</string>
+    <string name="passkey_provider_row_title">Use Shiira for passkeys in other apps</string>
+    <string name="passkey_provider_row_subtitle">Open Android Passwords &amp; accounts settings to turn this on.</string>
+    <string name="passkey_provider_row_unavailable">Needs Android 14 or newer.</string>
+    <string name="passkey_deleted">Passkey deleted</string>
+    <string name="passkey_list_empty">No passkeys saved in Shiira yet.</string>
+
+    <!-- Password Manager Hardening (Part C1-C5) -->
+    <string name="password_autosave_title">Auto-save logins</string>
+    <string name="password_autosave_subtitle">Off by default. Saves logins without asking, with an Undo option.</string>
+    <string name="password_autosaved_fmt">Password saved for %1$s</string>
+    <string name="password_autosave_undone">Login save undone</string>
+    <string name="password_fill_sheet_title">Saved logins for this site</string>
+    <string name="password_fill_action_fill">Fill</string>
+    <string name="password_fill_use_another">Use another password</string>
+    <string name="password_fill_open_manager">Open password manager</string>
+    <string name="password_system_autofill_title">Use Shiira autofill in other apps</string>
+    <string name="password_system_autofill_subtitle">Works even when Shiira isn\'t your default browser.</string>
+    <string name="password_never_save_section">Never save for these sites</string>
+    <string name="password_never_save_empty">No blocked sites yet.</string>
+    <string name="password_import_export_title">Import &amp; export</string>
+    <string name="password_import_csv">Import CSV (Chrome, Bitwarden, LastPass, 1Password)</string>
+    <string name="password_export_encrypted">Export encrypted backup (.csv.enc)</string>
+    <string name="password_export_plain">Export plain CSV (unencrypted)</string>
+    <string name="password_export_plain_warning_title">Export unencrypted logins?</string>
+    <string name="password_export_plain_warning_body">Anyone who opens this file can read all your saved passwords in plain text. Type EXPORT below to continue.</string>
+    <string name="password_export_plain_confirm_hint">Type EXPORT</string>
+    <string name="password_export_needs_rk">Set up a recovery key first to export an encrypted backup.</string>
+    <string name="password_export_done">Export saved</string>
+    <string name="password_export_failed">Could not save export file.</string>
+    <string name="password_import_summary_fmt">Added %1$d, updated %2$d, skipped %3$d</string>
+    <string name="password_import_failed">Could not read that CSV file.</string>
+    <string name="password_import_progress">Importing logins…</string>
+
+    <!-- Recovery Key UI (Part E) -->
+    <string name="recovery_key_row_title">Sync &amp; recovery key</string>
+    <string name="recovery_key_badge_off">Off</string>
+    <string name="recovery_key_badge_on">On</string>
+    <string name="recovery_key_badge_locked">Locked</string>
+    <string name="recovery_key_subtitle_off">Sync off · Saved passwords stay on this phone</string>
+    <string name="recovery_key_subtitle_on">Sync on · Only your devices can read it</string>
+    <string name="recovery_key_subtitle_locked">Sync paused · Enter your recovery key</string>
+    <string name="recovery_key_explainer_title">Keep your saved passwords private</string>
+    <string name="recovery_key_explainer_body">Your recovery key is 24 simple words that lock your synced logins so only your devices can read it. Shiira never sees your key and cannot reset it for you.</string>
+    <string name="recovery_key_explainer_note">Skip anytime — saved passwords always work on this phone without a recovery key.</string>
+    <string name="recovery_key_explainer_start">Create recovery key</string>
+    <string name="recovery_key_explainer_unlock">I already have a recovery key</string>
+    <string name="recovery_key_explainer_skip">Keep on this phone only</string>
+    <string name="recovery_key_grid_title">Save your 24-word recovery key</string>
+    <string name="recovery_key_grid_body">Write these words down in order or save a backup file. Screenshots are blocked on this screen.</string>
+    <string name="recovery_key_word_cd_fmt">word %1$d of 24: %2$s</string>
+    <string name="recovery_key_copy_action">Copy words</string>
+    <string name="recovery_key_copied_toast">Copied — clipboard clears automatically in 60 seconds</string>
+    <string name="recovery_key_save_file_action">Save as file</string>
+    <string name="recovery_key_file_saved">Recovery key file saved</string>
+    <string name="recovery_key_grid_next">I saved these words</string>
+    <string name="recovery_key_confirm_title">Confirm 3 words</string>
+    <string name="recovery_key_confirm_body">Enter the requested words from your recovery key to make sure your backup is right.</string>
+    <string name="recovery_key_confirm_label_fmt">Word #%1$d</string>
+    <string name="recovery_key_confirm_mismatch">Those words don\'t match. Check your backup and try again.</string>
+    <string name="recovery_key_confirm_button">Confirm</string>
+    <string name="recovery_key_lock_title">Set a screen lock first</string>
+    <string name="recovery_key_lock_body">To keep your recovery key safe on this phone, turn on a PIN, pattern, or fingerprint lock in Android settings.</string>
+    <string name="recovery_key_lock_open_settings">Open security settings</string>
+    <string name="recovery_key_bio_title">Unlock with your screen lock</string>
+    <string name="recovery_key_bio_body">Allow this phone to unlock synced saved passwords with your fingerprint or PIN so you don\'t have to type all 24 words each time.</string>
+    <string name="recovery_key_bio_toggle">Keep unlocked on this phone</string>
+    <string name="recovery_key_finish_button">Finish setup</string>
+    <string name="recovery_key_done_title">Recovery key ready</string>
+    <string name="recovery_key_done_body">Your saved passwords are locked so only your devices can read it.</string>
+    <string name="recovery_key_unlock_title">Enter your recovery key</string>
+    <string name="recovery_key_unlock_body">Paste or type your 24 words to unlock synced saved passwords on this phone.</string>
+    <string name="recovery_key_unlock_hint">24 words separated by spaces</string>
+    <string name="recovery_key_unlock_button">Unlock saved passwords</string>
+    <string name="recovery_key_unlock_error">That recovery key didn\'t match. Check the words and try again.</string>
+    <string name="recovery_key_lost_action">I lost my recovery key</string>
+    <string name="recovery_key_lost_title">Lost your recovery key?</string>
+    <string name="recovery_key_lost_body">Because only your devices can read it, Shiira can\'t recover a lost key. You can export the logins on this phone first, keep using them on this phone only, or reset sync.</string>
+    <string name="recovery_key_lost_export_hint">Export saved passwords on this phone first before resetting.</string>
+    <string name="recovery_key_lost_keep_local">Keep saved passwords on this phone only</string>
+    <string name="recovery_key_lost_reset_hint">Type RESET to clear the old recovery key and start fresh.</string>
+    <string name="recovery_key_lost_reset_button">Reset recovery key</string>
+    <string name="recovery_key_reset_done">Recovery key reset. Saved passwords on this phone are still here.</string>
+</resources>

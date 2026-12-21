@@ -1,0 +1,71 @@
+{
+  "manifest_version": 2,
+  "name": "Shiira GeckoView Bridge",
+  "version": "1.1.0",
+  "description": "Coordinates session cookies, password autofill hints, page zoom, and native/force dark mode inside Mozilla GeckoView.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cookie-sync@shiira.browser"
+    }
+  },
+  "permissions": [
+    "browserSettings",
+    "cookies",
+    "tabs",
+    "geckoViewAddons",
+    "nativeMessaging",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "passkey_bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*/*"
+      ],
+      "js": [
+        "password_bridge.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "page_zoom.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "dark_mode.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

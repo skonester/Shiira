@@ -271,6 +271,26 @@ let mainWindow = null;
 
 // Track all open browser windows for session management
 const browserWindows = new Set();
+// Devices: page sharing with the user's other Shiira browsers. Off until turned on in Settings.
+const devicesService = (() => {
+  const { DevicesService, installDevices } = require('./connect/devices-service');
+  const toWindows = (channel, payload) => {
+    const windows = [...browserWindows].filter(win => !win.isDestroyed());
+    const focused = BrowserWindow.getFocusedWindow();
+    const front = windows.includes(focused) ? focused : windows[0];
+    for (const win of windows) win.webContents.send(channel, payload, win === front);
+  };
+  const service = new DevicesService({
+    dir: path.join(app.getPath('userData'), 'connect'),
+    onChange: snapshot => toWindows('devices-changed', snapshot),
+    onLinks: links => toWindows('devices-links', links),
+    log: message => log.info('[Devices]', message)
+  });
+  const QRCode = require('qrcode');
+  installDevices({ ipcMain, isTrusted: isBrowserChromeSender, service,
+    qrSvg: text => QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }) });
+  return service;
+})();
 const sitePopupOwners = new WeakMap();
 let externalLinks = null;
 externalLinks = new (require('./external-links-service').ExternalLinksService)({ app, ipcMain, BrowserWindow, isTrusted: isBrowserChromeSender,
@@ -826,6 +846,7 @@ app.whenReady().then(async () => {
   profilesService.initialize(path.join(app.getPath('userData'), 'profiles.json'));
   shortcutsService.initialize(path.join(app.getPath('userData'), 'shortcuts.json'));
   downloadsService.initialize(path.join(app.getPath('userData'), 'downloads.json'), path.join(app.getPath('userData'), 'unconfirmed-downloads'));
+  try { devicesService.startIfEnabled(); } catch (error) { log.warn('[Devices] could not start:', error.message); }
   // Install/update Widevine without holding offline browser startup on a download.
   if (components) {
     components.whenReady().then(() => {
@@ -952,7 +973,7 @@ app.whenReady().then(async () => {
   });
 });
 
-app.on('will-quit', () => downloadsService.flush());
+app.on('will-quit', () => { downloadsService.flush(); devicesService.stop(); });
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
