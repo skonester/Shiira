@@ -306,6 +306,10 @@ class MainActivity : ComponentActivity(), GeckoActivityDelegateBridge.Host {
                 return
             }
             when (intent?.action) {
+                com.skonester.shiira.browser.devices.DevicesActionActivity.ACTION_SEND_PAGE -> {
+                    viewModel.sendPageToDevice(intent.getStringExtra(Intent.EXTRA_TEXT))
+                    return
+                }
                 com.skonester.shiira.browser.browser.WebNotificationManager.ACTION_OPEN_WEB_NOTIFICATION -> {
                     val key = intent.getStringExtra(
                         com.skonester.shiira.browser.browser.WebNotificationManager.EXTRA_NOTIF_KEY

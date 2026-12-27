@@ -15,8 +15,8 @@ import com.skonester.shiira.browser.BuildConfig
 import com.skonester.shiira.browser.R
 import com.skonester.shiira.browser.browser.DeveloperModeTools
 import com.skonester.shiira.browser.browser.UserAgentUtils
+import com.skonester.shiira.browser.browser.gecko.ArcPageBridge
 import com.skonester.shiira.browser.browser.gecko.GeckoRuntimeProvider
-import com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry
 import com.skonester.shiira.browser.data.BrowserOverlay
 import com.skonester.shiira.browser.data.BrowserTab
 import com.skonester.shiira.browser.data.SettingsSubScreen
@@ -63,8 +63,28 @@ fun BrowserViewModel.onApplicationVersionTapped() {
     }
 }
 
-fun BrowserViewModel.setDeveloperOptionsMasterEnabled(enabled: Boolean) {
+/** Gives every tab its normal user agent back and returns the tabs that had another one. */
+private fun BrowserViewModel.resetUserAgents(): List<BrowserTab> {
+    val changed = _tabs.value
+        .filter { it.userAgentPreset != UserAgentPreset.DEFAULT || it.customUserAgent.isNotEmpty() }
+        .map { it.id }
+        .toSet()
+    if (changed.isEmpty()) return emptyList()
+    _tabs.update { list ->
+        list.map {
+            if (it.id in changed) it.copy(userAgentPreset = UserAgentPreset.DEFAULT, customUserAgent = "") else it
+        }
+    }
+    persistNormalTabs()
+    return _tabs.value.filter { it.id in changed }
+}
+
+fun BrowserViewModel.setDeveloperOptionsMasterEnabled(
+    enabled: Boolean,
+    onResetUserAgents: (List<BrowserTab>) -> Unit = {}
+) {
     if (!enabled) {
+        onResetUserAgents(resetUserAgents())
         consoleBuffer.clear()
         errorBuffer.clear()
         _consoleEntries.value = emptyList()
@@ -116,16 +136,7 @@ fun BrowserViewModel.resetDeveloperSettings(onResetUserAgents: (List<BrowserTab>
     _devErrorEntries.value = emptyList()
     unlockCounter.reset()
 
-    _tabs.update { list ->
-        list.map {
-            it.copy(
-                userAgentPreset = UserAgentPreset.DEFAULT,
-                customUserAgent = ""
-            )
-        }
-    }
-    persistNormalTabs()
-    onResetUserAgents(_tabs.value)
+    onResetUserAgents(resetUserAgents())
 
     val next = settings.value.copy(
         developerModeUnlocked = false,
@@ -146,24 +157,25 @@ fun BrowserViewModel.resetDeveloperSettings(onResetUserAgents: (List<BrowserTab>
     showSnackbar(getString(R.string.dev_reset_completed_snackbar))
 }
 
-fun BrowserViewModel.onConsoleMessage(
-    tabId: String,
-    level: DeveloperModeTools.ConsoleLevel,
-    message: String,
-    sourceId: String,
-    lineNumber: Int
-) {
-    val entry = DeveloperModeTools.ConsoleEntry(
-        id = consoleIdSeq.getAndIncrement(),
-        tabId = tabId,
-        level = level,
-        message = message,
-        sourceId = sourceId,
-        lineNumber = lineNumber,
-        timestampMs = System.currentTimeMillis()
-    )
-    consoleBuffer.add(entry)
+internal fun BrowserViewModel.onConsoleMessages(tabId: String, lines: List<ArcPageBridge.ConsoleLine>) {
+    if (!settings.value.developerOptionsEnabled || lines.isEmpty()) return
+    lines.forEach { line ->
+        consoleBuffer.add(
+            DeveloperModeTools.ConsoleEntry(
+                id = consoleIdSeq.getAndIncrement(),
+                tabId = tabId,
+                level = DeveloperModeTools.ConsoleLevel.fromLevelName(line.level),
+                message = line.text,
+                sourceId = line.source,
+                lineNumber = line.line
+            )
+        )
+    }
     _consoleEntries.value = consoleBuffer.snapshot()
+}
+
+internal fun BrowserViewModel.forgetConsoleOfClosedTabs(openTabIds: Set<String>) {
+    if (consoleBuffer.removeIf { it.tabId !in openTabIds }) _consoleEntries.value = consoleBuffer.snapshot()
 }
 
 fun BrowserViewModel.clearConsole() {
@@ -175,75 +187,10 @@ fun BrowserViewModel.evaluateConsoleSnippet(snippet: String) {
     val clean = snippet.trim()
     if (clean.isEmpty()) return
     val tab = activeTab.value
-    val cmdEntry = DeveloperModeTools.ConsoleEntry(
-        id = consoleIdSeq.getAndIncrement(),
-        tabId = tab.id,
-        level = DeveloperModeTools.ConsoleLevel.LOG,
-        message = "> $clean",
-        sourceId = "console",
-        lineNumber = 1,
-        timestampMs = System.currentTimeMillis()
-    )
-    consoleBuffer.add(cmdEntry)
-    _consoleEntries.value = consoleBuffer.snapshot()
-
-    val session = GeckoSessionRegistry.getSession(tab.id)
-    if (session == null || tab.isNewTab) {
-        val errEntry = DeveloperModeTools.ConsoleEntry(
-            id = consoleIdSeq.getAndIncrement(),
-            tabId = tab.id,
-            level = DeveloperModeTools.ConsoleLevel.ERROR,
-            message = getString(R.string.dev_console_no_active_page),
-            sourceId = "console",
-            lineNumber = 1,
-            timestampMs = System.currentTimeMillis()
-        )
-        consoleBuffer.add(errEntry)
-        _consoleEntries.value = consoleBuffer.snapshot()
-        return
-    }
-
-    val wrappedJs = """
-        (function() {
-            try {
-                var __r = eval(${org.json.JSONObject.quote(clean)});
-                if (typeof console !== "undefined" && console.log) {
-                    console.log(__r);
-                }
-            } catch (__e) {
-                if (typeof console !== "undefined" && console.error) {
-                    console.error(__e && __e.stack ? __e.stack : String(__e));
-                }
-            }
-        })();
-    """.trimIndent()
-
-    runCatching {
-        session.loadUri("javascript:$wrappedJs")
-    }.onSuccess {
-        val resultEntry = DeveloperModeTools.ConsoleEntry(
-            id = consoleIdSeq.getAndIncrement(),
-            tabId = tab.id,
-            level = DeveloperModeTools.ConsoleLevel.LOG,
-            message = "< Executed in GeckoView page context",
-            sourceId = "eval",
-            lineNumber = 1,
-            timestampMs = System.currentTimeMillis()
-        )
-        consoleBuffer.add(resultEntry)
-        _consoleEntries.value = consoleBuffer.snapshot()
-    }.onFailure { err ->
-        val errEntry = DeveloperModeTools.ConsoleEntry(
-            id = consoleIdSeq.getAndIncrement(),
-            tabId = tab.id,
-            level = DeveloperModeTools.ConsoleLevel.ERROR,
-            message = err.message ?: "Unable to dispatch JS snippet to GeckoView session",
-            sourceId = "eval",
-            lineNumber = 1,
-            timestampMs = System.currentTimeMillis()
-        )
-        consoleBuffer.add(errEntry)
-        _consoleEntries.value = consoleBuffer.snapshot()
+    onConsoleMessages(tab.id, listOf(ArcPageBridge.ConsoleLine("log", "> $clean", "console", 1)))
+    if (tab.isNewTab || !ArcPageBridge.runInConsole(tab.id, clean)) {
+        val message = getString(R.string.dev_console_no_active_page)
+        onConsoleMessages(tab.id, listOf(ArcPageBridge.ConsoleLine("error", message, "console", 1)))
     }
 }
 
@@ -255,6 +202,7 @@ fun BrowserViewModel.onDevErrorLogged(
     description: String,
     isMainFrame: Boolean
 ) {
+    if (!settings.value.developerOptionsEnabled) return
     val tabTitle = _tabs.value.firstOrNull { it.id == tabId }?.title.orEmpty()
     val fullDescription = if (
         type == DeveloperModeTools.DevErrorType.CRASH &&

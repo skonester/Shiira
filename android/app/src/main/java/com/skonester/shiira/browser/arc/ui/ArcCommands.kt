@@ -37,7 +37,6 @@ import com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry
 import com.skonester.shiira.browser.data.BrowserOverlay
 import com.skonester.shiira.browser.data.BrowserTab
 import com.skonester.shiira.browser.data.SettingsSubScreen
-import com.skonester.shiira.browser.devices.DevicesActionActivity
 import com.skonester.shiira.browser.viewmodel.*
 
 /** What the address bar can offer besides pages: commands, other Spaces and the archive. */
@@ -136,14 +135,7 @@ internal fun arcCommands(
             add("capture", text(R.string.arc_capture_page), "screenshot picture image area crop easel", CommandIcon.CAPTURE) { viewModel.capturePage() }
             add("zap", text(R.string.arc_boost_zap), "zap remove element block", CommandIcon.BOOST) { viewModel.startZap() }
             add("send", text(R.string.devices_send_to_device), "share phone computer desktop", CommandIcon.DEVICE) {
-                viewModel.closeOverlay()
-                context.startActivity(
-                    Intent(context, DevicesActionActivity::class.java)
-                        .setAction(Intent.ACTION_SEND)
-                        .setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, tab.url)
-                        .putExtra(Intent.EXTRA_SUBJECT, tab.title)
-                )
+                viewModel.sendPageToDevice(tab.url)
             }
         }
         add("find", text(R.string.find_in_page), "search text", CommandIcon.PAGE) {

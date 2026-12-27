@@ -2,6 +2,7 @@ package com.skonester.shiira.browser.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -248,6 +250,8 @@ private fun DeveloperOptionsMainScreen(
 
     val isDarkDevMain = LocalIsDarkBrowserTheme.current
     val toolsEnabled = settings.developerOptionsEnabled
+    // Kept for when the tools are turned on again, but it does nothing while they are off.
+    val showInMenu = toolsEnabled && settings.showDeveloperToolsInMenu
 
     Scaffold(
         containerColor = canvasBg,
@@ -281,8 +285,8 @@ private fun DeveloperOptionsMainScreen(
                     inScrollableList = true
                 )
             }
-            // Persistent warning banner
-            item(key = "dev_warning_banner") {
+            // Warning while the tools are on
+            if (toolsEnabled) item(key = "dev_warning_banner") {
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = MaterialTheme.colorScheme.errorContainer,
@@ -319,7 +323,7 @@ private fun DeveloperOptionsMainScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { onSetMasterEnabled(!settings.developerOptionsEnabled) }
+                                .toggleable(value = toolsEnabled, role = Role.Switch) { onSetMasterEnabled(it) }
                                 .testTag("dev_master_switch")
                                 .padding(horizontal = 20.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -350,9 +354,7 @@ private fun DeveloperOptionsMainScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .alpha(if (toolsEnabled) 1f else 0.5f)
-                                .clickable(enabled = toolsEnabled) {
-                                    onSetShowDevToolsInMenu(!settings.showDeveloperToolsInMenu)
-                                }
+                                .toggleable(value = showInMenu, enabled = toolsEnabled, role = Role.Switch) { onSetShowDevToolsInMenu(it) }
                                 .testTag("dev_menu_shortcut_switch")
                                 .padding(horizontal = 20.dp, vertical = 16.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -372,12 +374,9 @@ private fun DeveloperOptionsMainScreen(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             ShiiraPillSwitch(
-                                checked = settings.showDeveloperToolsInMenu,
-                                onCheckedChange = {
-                                    if (toolsEnabled) {
-                                        onSetShowDevToolsInMenu(it)
-                                    }
-                                }
+                                checked = showInMenu,
+                                enabled = toolsEnabled,
+                                onCheckedChange = { onSetShowDevToolsInMenu(it) }
                             )
                         }
                     }

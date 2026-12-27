@@ -2,7 +2,7 @@
 // Adapted from Silver Browser (github.com/nichin-labs/silver) by Hitroo Labs — Apache License 2.0.
 // See THIRD_PARTY_NOTICES/APACHE-2.0.txt. Ghost AI agent not included.
 
-import { escapeHtml } from './utils.js';
+import { escapeHtml, plainError } from './utils.js';
 
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -23,8 +23,12 @@ export const VaultManagerMixin = {
    * Show the Safe Folder panel, prompting to unlock (or create a PIN) first.
    */
   async showVault() {
-    const authed = await this.unlockVault();
-    if (!authed) return;
+    try {
+      if (!await this.unlockVault()) return;
+    } catch (e) {
+      await this.showError?.(plainError(e), 'Safe Folder');
+      return;
+    }
 
     this.vaultPanel?.classList.remove('hidden');
     await this.renderVaultFileList();
@@ -63,9 +67,9 @@ export const VaultManagerMixin = {
     const pin = await this.promptForPin('Safe Folder Locked', 'Enter your PIN to continue:');
     if (!pin) return false;
 
-    const verified = await window.shiiraAPI.vault.verifyPin(pin);
-    if (!verified) {
-      await this.showError?.('Incorrect PIN.');
+    const { ok, wait } = await window.shiiraAPI.vault.verifyPin(pin);
+    if (!ok) {
+      await this.showError?.(wait ? `Too many wrong PINs. Try again in ${wait} seconds.` : 'Incorrect PIN.');
       return false;
     }
 
@@ -92,8 +96,12 @@ export const VaultManagerMixin = {
     try {
       this._vaultFiles = await window.shiiraAPI.vault.safeList();
     } catch (e) {
-      console.error('[Vault] Failed to list files:', e);
       this._vaultFiles = [];
+      const message = document.createElement('div');
+      message.className = 'vault-empty';
+      message.textContent = plainError(e);
+      this.vaultFileList.replaceChildren(message);
+      return;
     }
 
     if (this._vaultFiles.length === 0) {
@@ -158,7 +166,7 @@ export const VaultManagerMixin = {
       await this.renderVaultFileList();
     } catch (e) {
       console.error('[Vault] Failed to add file:', e);
-      await this.showError?.('Failed to add file to Safe Folder.');
+      await this.showError?.('Failed to add file to Safe Folder. ' + plainError(e));
     }
   },
 
@@ -198,7 +206,7 @@ export const VaultManagerMixin = {
       await window.shiiraAPI.vault.safeRemove(id);
       await this.renderVaultFileList();
     } catch (e) {
-      console.error('[Vault] Failed to remove file:', e);
+      await this.showError?.('Failed to remove file. ' + plainError(e));
     }
   }
 };

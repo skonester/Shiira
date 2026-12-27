@@ -65,7 +65,7 @@ contextBridge.exposeInMainWorld('shiiraAPI', {
     ipcRenderer.on('open-url', (event, url) => callback(url));
   },
   onOpenUrlInNewTab: (callback) => {
-    ipcRenderer.on('open-url-in-new-tab', (event, url) => callback(url));
+    ipcRenderer.on('open-url-in-new-tab', (event, url, source) => callback(url, source));
   },
   
   // Permission requests
@@ -96,20 +96,6 @@ contextBridge.exposeInMainWorld('shiiraAPI', {
     act: (id, action) => ipcRenderer.invoke('downloads-action', id, action),
     clear: () => ipcRenderer.invoke('downloads-clear'),
     onChanged: callback => ipcRenderer.on('downloads-changed', (_event, items, front) => callback(items, front))
-  },
-  devices: {
-    get: () => ipcRenderer.invoke('devices-get'),
-    enable: name => ipcRenderer.invoke('devices-enable', name),
-    disable: () => ipcRenderer.invoke('devices-disable'),
-    createInvite: () => ipcRenderer.invoke('devices-create-invite'),
-    add: link => ipcRenderer.invoke('devices-add', link),
-    remove: fp => ipcRenderer.invoke('devices-remove', fp),
-    send: (fp, url, title) => ipcRenderer.invoke('devices-send', fp, url, title),
-    pendingLinks: () => ipcRenderer.invoke('devices-pending-links'),
-    resolveLink: linkId => ipcRenderer.invoke('devices-resolve-link', linkId),
-    reconnect: () => ipcRenderer.invoke('devices-reconnect'),
-    onChanged: callback => ipcRenderer.on('devices-changed', (_event, snapshot) => callback(snapshot)),
-    onLinks: callback => ipcRenderer.on('devices-links', (_event, links, front) => callback(links, front))
   },
   showItemInFolder: (pathToShow) => ipcRenderer.invoke('show-item-in-folder', pathToShow),
   
@@ -318,8 +304,11 @@ contextBridge.exposeInMainWorld('shiiraAPI', {
 // Expose password manager API
 contextBridge.exposeInMainWorld('electronAPI', {
   passwords: {
-    getAll: () => ipcRenderer.invoke('passwords-get-all'),
-    getForUrl: (url) => ipcRenderer.invoke('passwords-get-for-url', url),
+    // The list has no passwords in it; get() reads one when it is needed.
+    list: () => ipcRenderer.invoke('passwords-list'),
+    get: (id) => ipcRenderer.invoke('passwords-get', id),
+    suggest: (webContentsId) => ipcRenderer.invoke('passwords-suggest', webContentsId),
+    fill: (webContentsId, id) => ipcRenderer.invoke('passwords-fill', webContentsId, id),
     add: (url, username, password) => ipcRenderer.invoke('passwords-add', url, username, password),
     update: (id, url, username, password) => ipcRenderer.invoke('passwords-update', id, url, username, password),
     delete: (id) => ipcRenderer.invoke('passwords-delete', id),

@@ -1,171 +1,127 @@
-// Settings > Devices end to end in real Electron: turn Devices on, pair a second
-// device (a link-share node standing in for the phone) through the pairing link
-// shown in Settings, then send pages both ways. Uses a local mailbox and a
-// disposable profile; nothing reaches the hosted PeerPayload mailbox.
-const { app, BrowserWindow } = require('electron');
+// Settings > Devices and "Send to Device…" in the real app, through the real pairdrop.net.
+// It needs internet on purpose: the last sharing service was down while its tests, which used a
+// local server, passed. A second window with its own storage stands in for the phone.
+const { app, BrowserWindow, webContents } = require('electron');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const http = require('node:http');
-const { randomBytes } = require('node:crypto');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shiira-electron-devices-'));
 const artifacts = path.resolve(__dirname, '../tmp/devices-smoke');
 fs.mkdirSync(artifacts, { recursive: true });
-app.setPath('userData', path.join(root, 'profile'));
-app.setPath('sessionData', path.join(root, 'profile'));
+fs.writeFileSync(path.join(root, 'browser-settings.json'), JSON.stringify({ autoCheckUpdates: false }));
+// Left behind by the PeerPayload sharing in 1.0 and 1.1.
+fs.mkdirSync(path.join(root, 'connect'));
+fs.writeFileSync(path.join(root, 'connect', 'key.pem'), 'old');
+app.setPath('userData', root);
+app.setPath('sessionData', root);
 app.on('browser-window-created', (_event, win) => { win.setSkipTaskbar(true); win.on('show', () => win.hide()); });
-require('../src/main/password-service').prototype.initializeEncryption = async function () { this.encryptionKey = randomBytes(32); };
 
-// Point every link-share node at the local mailbox before main.js loads it.
-const linkShare = require('../src/main/connect/link-share-node');
-const { createMailbox } = require('./fixtures/peerpayload-mailbox/server');
-const mailbox = createMailbox({ log: { warn() {}, info() {}, error() {} } });
-let mailboxUrl = null;
-const realCreateNode = linkShare.createLinkShareNode;
-linkShare.createLinkShareNode = options => realCreateNode({ ...options, mailboxUrl });
-
-const page = http.createServer((_request, response) => {
-  response.setHeader('content-type', 'text/html');
-  response.end('<!doctype html><title>Devices fixture</title><p>Page to send</p>');
-});
-
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const steps = [];
 let finished = false;
-let phone = null;
-
-async function finish(error) {
+const finish = error => {
   if (finished) return;
   finished = true;
-  clearTimeout(deadline);
-  phone?.stop();
-  await mailbox.close().catch(() => {});
-  page.close();
   fs.writeFileSync(path.join(artifacts, 'result.json'), JSON.stringify({ success: !error, steps, error: error?.stack, temporaryProfile: root }, null, 2));
   app.exit(error ? 1 : 0);
+};
+setTimeout(() => finish(new Error('Devices smoke timed out')), 110000);
+process.on('unhandledRejection', finish);
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const until = async (what, check, ms = 20000) => {
+  for (const end = Date.now() + ms; Date.now() < end; await delay(150)) { const value = await Promise.resolve().then(check).catch(() => false); if (value) return value; }
+  throw new Error(`Timed out: ${what}`);
+};
+
+require('../src/main/main');
+app.whenReady().then(run).then(() => finish(), finish);
+
+async function run() {
+  const win = await until('the browser window', async () => {
+    const w = BrowserWindow.getAllWindows().find(w => w.webContents.getLastWebPreferences().webviewTag);
+    return w && await w.webContents.executeJavaScript('Boolean(window.ShiiraBrowser?.sessionRestored && window.ShiiraBrowser.activeTabId)') && w;
+  });
+  const ui = script => win.webContents.executeJavaScript(`(async () => { const b = window.ShiiraBrowser; ${script} })()`, true);
+  await ui('b.finishWelcomeSetup(); b.closeAllPopups();');
+  assert.equal(fs.existsSync(path.join(root, 'connect')), false);
+  steps.push('old PeerPayload keys removed');
+
+  // Every request Shiira's pages make, to prove what does and does not leave the computer.
+  const requested = []; // Without the part after "#", which HTTP never transmits.
+  const { session } = require('electron');
+  session.fromPartition('persist:main').webRequest.onSendHeaders({ urls: ['*://*/*', 'ws://*/*', 'wss://*/*'] }, details => requested.push(details.url.split('#')[0]));
+
+  const pairDropTabs = () => ui('return b.tabs.filter(t => b.isPairDropTab(t)).length');
+  const shiira = async script => webContents.fromId(await ui('return b.tabs.find(t => b.isPairDropTab(t)).webview.getWebContentsId()')).executeJavaScript(script, true);
+  const code = "[...document.querySelectorAll('#pair-device-dialog .key')].map(e => e.textContent).join('').replace(/\\D/g, '')";
+
+  // Pair, starting from Settings.
+  await ui("b.showSettings('devices'); document.getElementById('devices-pair').click();");
+  const pairKey = await until('a pairing code', async () => { const key = await shiira(code); return /^\d{6}$/.test(key) && key !== '000000' && key; });
+  steps.push('pairing code shown');
+  const phone = new BrowserWindow({ show: false, webPreferences: { partition: 'phone', backgroundThrottling: false } });
+  await phone.loadURL(`https://pairdrop.net/?pair_key=${pairKey}`);
+  const onPhone = script => phone.webContents.executeJavaScript(script, true);
+  await until('the phone to be paired', () => onPhone("document.querySelectorAll('x-peer.type-secret').length === 1"));
+  const peerId = await until('Shiira to see the phone', () => shiira("document.querySelector('x-peer.type-secret')?.id"));
+  steps.push('paired through pairdrop.net');
+
+  // Only ever the paired device: other people on this network may have PairDrop open too.
+  const READY = "Boolean(document.querySelector('x-peer.type-secret input[disabled]'))";
+  const PRESS = "document.querySelector('x-peer.type-secret').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))";
+  const RECEIVED = "document.querySelector('#receive-text-dialog[show] #text')?.innerText || ''";
+
+  // Shiira -> phone.
+  const page = 'https://example.com/article?id=7';
+  const send = async () => {
+    await ui(`let t = b.tabs.find(t => b.currentTabUrl(t) === ${JSON.stringify(page)}); const id = t ? t.id : b.createTab(${JSON.stringify(page)}); await new Promise(r => setTimeout(r, 2500)); b.sendTabToDevice(id);`);
+    assert.equal(await pairDropTabs(), 1, 'the open PairDrop tab is used again');
+    await until('PairDrop ready to share', () => shiira(READY));
+    await shiira(PRESS);
+    await until('the page on the phone', async () => (await onPhone(RECEIVED)).includes(page));
+  };
+  await send();
+  steps.push('page sent to the phone');
+  await onPhone("document.querySelector('#receive-text-dialog #close').click()");
+  await until('the message to close', async () => await onPhone(RECEIVED) === '');
+  await delay(1000);
+  await send();
+  steps.push('sent again from the same tab');
+  const encoded = Buffer.from(page).toString('base64').slice(0, 20);
+  const toPairDrop = requested.filter(url => /^(https|wss):\/\/pairdrop\.net/.test(url));
+  assert.ok(toPairDrop.length > 0);
+  assert.deepEqual(toPairDrop.filter(url => decodeURIComponent(url).includes('example.com') || url.includes(encoded)), []);
+  steps.push("the page's address never went to pairdrop.net");
+
+  // Phone -> Shiira: shown with a link, never opened on its own.
+  const before = await ui('return b.tabs.length');
+  await phone.loadURL('https://pairdrop.net/?base64text=hash#' + Buffer.from('https://example.com/from-phone').toString('base64'));
+  await until('the phone ready to share', () => onPhone(READY));
+  await onPhone(PRESS);
+  await until('the page in Shiira', async () => (await shiira(RECEIVED)).includes('from-phone'));
+  assert.equal(await ui('return b.tabs.length'), before);
+  await shiira("document.querySelector('#receive-text-dialog #text a').click()");
+  await until('the link to open in a tab', () => ui("return b.tabs.some(t => (b.currentTabUrl(t) || '').includes('/from-phone'))"));
+  steps.push('page received from the phone, opened on click');
+
+  const rules = await ui(`
+    const secret = b.createTab('https://example.com/private', { privateMode: true });
+    const refused = b.sendTabToDevice(secret);
+    const drop = b.tabs.find(t => b.isPairDropTab(t));
+    return { refused, privateAllowed: b.canSendToDevice(b.tabs.find(t => t.id === secret)), itself: b.canSendToDevice(drop), commands: b.getCommandActions().map(a => a.label) };`);
+  assert.equal(rules.refused, null);
+  assert.equal(rules.privateAllowed, false);
+  assert.equal(rules.itself, false);
+  assert.ok(rules.commands.includes('Open PairDrop'));
+  steps.push('private tabs refused');
+
+  await ui(`localStorage.setItem('shiira-sleep-minutes', '1'); const t = b.tabs.find(t => b.isPairDropTab(t)); t.lastActiveAt = 1; await b.runTabMaintenance();`);
+  assert.equal(await ui('return Boolean(b.tabs.find(t => b.isPairDropTab(t))?.webview)'), true);
+  steps.push('PairDrop stays awake in the background');
+
+  await ui("b.showSettings('devices'); const i = document.getElementById('devices-server'); i.value = 'file:///C:/x'; document.getElementById('devices-save-server').click();");
+  assert.equal(await ui('return b.getPairDropServer()'), 'https://pairdrop.net/');
+  await ui("const i = document.getElementById('devices-server'); i.value = '192.168.1.5:3000'; document.getElementById('devices-save-server').click();");
+  steps.push(`server setting: ${await ui('return b.getPairDropServer()')}`);
 }
-const deadline = setTimeout(() => void finish(new Error('Devices smoke timed out')), 50000);
-
-async function waitFor(win, expression, label) {
-  for (let n = 0; n < 200; n++) {
-    if (await win.webContents.executeJavaScript(expression).catch(() => false)) return;
-    await delay(50);
-  }
-  throw new Error(`Timed out waiting for ${label}: ${expression}`);
-}
-async function until(check, label) {
-  for (let n = 0; n < 200; n++) {
-    if (await check()) return;
-    await delay(50);
-  }
-  throw new Error(`Timed out waiting for ${label}`);
-}
-async function click(win, id) {
-  const point = await win.webContents.executeJavaScript(`(() => {
-    const element = document.getElementById(${JSON.stringify(id)});
-    element.scrollIntoView({ block: 'center' });
-    const rect = element.getBoundingClientRect();
-    const x = Math.round(rect.left + rect.width / 2), y = Math.round(rect.top + rect.height / 2);
-    if (!element.contains(document.elementFromPoint(x, y))) throw new Error('Control is covered: ${id}');
-    return { x, y };
-  })()`);
-  win.webContents.sendInputEvent({ type: 'mouseDown', button: 'left', clickCount: 1, ...point });
-  win.webContents.sendInputEvent({ type: 'mouseUp', button: 'left', clickCount: 1, ...point });
-  await delay(50);
-}
-
-(async () => {
-  mailboxUrl = `http://127.0.0.1:${await mailbox.listen(0, '127.0.0.1')}`;
-  await new Promise(resolve => page.listen(0, '127.0.0.1', resolve));
-  const pageUrl = `http://127.0.0.1:${page.address().port}/article`;
-  require('../src/main/main');
-  await app.whenReady();
-  try {
-    let win;
-    for (let n = 0; n < 150; n++) {
-      win = BrowserWindow.getAllWindows().find(w => w.webContents.getLastWebPreferences().webviewTag);
-      if (win && await win.webContents.executeJavaScript('Boolean(window.ShiiraBrowser?.spacesLoaded && window.ShiiraBrowser.activeTabId)').catch(() => false)) break;
-      await delay(100);
-    }
-    assert.ok(win, 'browser window');
-    win.focus();
-
-    // Off by default: no identity files until the user turns it on.
-    await win.webContents.executeJavaScript(`(() => { const b = window.ShiiraBrowser; b.finishWelcomeSetup?.(); b.showSettings('devices'); })()`);
-    await waitFor(win, `!document.getElementById('devices-off').classList.contains('hidden')`, 'off state');
-    assert.equal(fs.existsSync(path.join(root, 'profile', 'connect', 'cert.pem')), false);
-    steps.push('off by default');
-
-    await win.webContents.executeJavaScript(`document.getElementById('devices-name').value = 'Smoke Desktop'`);
-    await click(win, 'devices-enable');
-    await waitFor(win, `document.getElementById('devices-self').textContent === 'Smoke Desktop · Connected'`, 'connected');
-    steps.push('turned on and connected');
-
-    await click(win, 'devices-invite');
-    await waitFor(win, `document.getElementById('devices-invite-link').value.startsWith('peerpayload://pair#')`, 'invite');
-    const invite = await win.webContents.executeJavaScript(`({ link: document.getElementById('devices-invite-link').value, qr: Boolean(document.querySelector('#devices-qr svg path')) })`);
-    assert.ok(invite.qr, 'QR code drawn');
-    steps.push('pairing code shown');
-
-    phone = linkShare.createLinkShareNode({ dir: path.join(root, 'phone') });
-    const phoneLinks = [];
-    phone.on('link', link => phoneLinks.push(link));
-    phone.setup('Smoke Phone');
-    await phone.addContact(invite.link);
-    await waitFor(win, `[...document.querySelectorAll('#devices-list .devices-row')].some(r => r.textContent.includes('Smoke Phone') && r.textContent.includes('Paired'))`, 'paired in settings');
-    await until(() => phone.contacts().some(c => c.status === 'paired'), 'phone paired');
-    const codes = await win.webContents.executeJavaScript(`document.querySelector('#devices-list code').textContent`);
-    assert.equal(codes, phone.contacts()[0].safetyCode, 'both sides show the same safety code');
-    steps.push('paired with matching safety codes');
-
-    // Phone -> desktop: a prompt, never an automatic open.
-    const desktopFp = phone.contacts()[0].fp;
-    const tabsBefore = await win.webContents.executeJavaScript('window.ShiiraBrowser.tabs.length');
-    await phone.sendLink(desktopFp, { url: 'https://example.com/from-phone', title: 'From the phone' });
-    await waitFor(win, `!document.getElementById('confirmation-modal').classList.contains('hidden') && document.getElementById('confirmation-modal-message').textContent.includes('https://example.com/from-phone')`, 'incoming prompt');
-    assert.equal(await win.webContents.executeJavaScript('window.ShiiraBrowser.tabs.length'), tabsBefore, 'nothing opened before the click');
-    const promptTitle = await win.webContents.executeJavaScript(`document.getElementById('confirmation-modal-title').textContent`);
-    assert.equal(promptTitle, 'Smoke Phone sent you a page');
-    await win.webContents.executeJavaScript(`document.getElementById('confirmation-modal-confirm').click()`);
-    await waitFor(win, `window.ShiiraBrowser.tabs.some(t => (t.url || '').startsWith('https://example.com/from-phone'))`, 'opened tab');
-    assert.deepEqual(await win.webContents.executeJavaScript('window.shiiraAPI.devices.pendingLinks()'), []);
-    steps.push('incoming page prompted, then opened');
-
-    // Desktop -> phone from the tab menu actions; private tabs offer no targets.
-    const sent = await win.webContents.executeJavaScript(`(async () => {
-      const b = window.ShiiraBrowser; b.hideSettings();
-      const id = b.createTab(${JSON.stringify(pageUrl)});
-      const tab = b.tabs.find(t => t.id === id);
-      for (let n = 0; n < 100 && !/^http/.test(b.currentTabUrl(tab) || ''); n++) await new Promise(r => setTimeout(r, 50));
-      const targets = b.deviceTargetsFor(tab).map(d => d.name);
-      const privateId = b.createTab(${JSON.stringify(pageUrl)}, { privateMode: true });
-      const privateTargets = b.deviceTargetsFor(b.tabs.find(t => t.id === privateId)).length;
-      await b.sendTabToDevice(b.deviceTargetsFor(tab)[0].fp, id);
-      await b.sendTabToDevice(b.devicesSnapshot.devices[0].fp, privateId);
-      return { targets, privateTargets, commands: b.getCommandActions().map(a => a.label).filter(l => /Send Tab to|Devices/.test(l)) };
-    })()`);
-    assert.deepEqual(sent.targets, ['Smoke Phone']);
-    assert.equal(sent.privateTargets, 0);
-    assert.ok(sent.commands.includes('Devices…'));
-    await until(() => phoneLinks.length === 1, 'phone receives the page');
-    await delay(500);
-    assert.equal(phoneLinks.length, 1, 'the private tab was not sent');
-    assert.equal(phoneLinks[0].url, pageUrl);
-    assert.equal(phoneLinks[0].from.name, 'Smoke Desktop');
-    steps.push('sent a page to the phone; private tab refused');
-
-    // Turning off stops the mailbox connection; the pairing is kept.
-    await win.webContents.executeJavaScript(`window.ShiiraBrowser.showSettings('devices')`);
-    await click(win, 'devices-disable');
-    await waitFor(win, `!document.getElementById('confirmation-modal').classList.contains('hidden')`, 'turn off confirmation');
-    await win.webContents.executeJavaScript(`document.getElementById('confirmation-modal-confirm').click()`);
-    await waitFor(win, `!document.getElementById('devices-off').classList.contains('hidden')`, 'off again');
-    const off = await win.webContents.executeJavaScript('window.shiiraAPI.devices.get()');
-    assert.equal(off.enabled, false);
-    assert.equal(off.connected, false);
-    steps.push('turned off');
-    await finish();
-  } catch (error) { await finish(error); }
-})().catch(finish);

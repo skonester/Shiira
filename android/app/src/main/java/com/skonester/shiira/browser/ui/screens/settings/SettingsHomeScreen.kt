@@ -148,8 +148,8 @@ fun ShiiraSettingsHome(
                 pastel = ShiiraPastelPalette.Blue,
                 artSeed = 0,
                 rows = listOf(
-                    // Shiira: PeerPayload Connect device pairing replaces Bansify Account & Sync.
-                    SettingsRow("Devices", "Send pages between Shiira on your phone and computer", SettingsSubScreen.SHIIRA_ACCOUNT, Icons.Outlined.Devices, ShiiraTokens.CardBlue, ShiiraTokens.OnCardBlue, "settings_shiira_devices")
+                    // Shiira: PairDrop replaces Bansify Account & Sync.
+                    SettingsRow("Devices", "Send pages and files to your computer or another phone", SettingsSubScreen.SHIIRA_ACCOUNT, Icons.Outlined.Devices, ShiiraTokens.CardBlue, ShiiraTokens.OnCardBlue, "settings_shiira_devices")
                 )
             ),
             SettingsSection(

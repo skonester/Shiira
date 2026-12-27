@@ -1,122 +1,105 @@
 const { app } = require('electron');
 const Database = require('better-sqlite3');
+const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const keytar = require('keytar');
+const { MasterKey } = require('./master-key');
+const { matchSite, siteLabel } = require('./site-match');
 
-// Service and account name for OS-level credential storage
-const KEYTAR_SERVICE = 'Shiira Browser';
-const KEYTAR_ACCOUNT = 'master-encryption-key';
+const UNREADABLE = 'This password can’t be read, because it was saved with a key this computer no longer has. Edit it to enter the password again, or delete it.';
 
 class PasswordService {
-    constructor() {
+    constructor({ dir, keychain, retryDelay } = {}) {
+        this.dir = dir || null;
+        this.keychain = keychain || null;
+        this.retryDelay = retryDelay;
         this.db = null;
-        this.encryptionKey = null;
+        this.keys = null;
+        this.loadingKey = null;
     }
 
     async initialize() {
-        const dbPath = path.join(app.getPath('userData'), 'passwords.db');
-        this.db = new Database(dbPath);
-        
-        // Generate or load encryption key
-        await this.initializeEncryption();
-        
-        // Create passwords table
-        this.db.exec(`
-            CREATE TABLE IF NOT EXISTS passwords (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                url TEXT NOT NULL,
-                username TEXT NOT NULL,
-                password TEXT NOT NULL,
-                created_at INTEGER NOT NULL,
-                updated_at INTEGER NOT NULL
-            );
+        if (!this.dir) this.dir = app.getPath('userData');
+        if (!this.keychain) this.keychain = require('keytar');
+        this.masterKey = new MasterKey({ keychain: this.keychain, file: path.join(this.dir, 'password.key'), retryDelay: this.retryDelay });
+        if (!this.db) {
+            this.db = new Database(path.join(this.dir, 'passwords.db'));
+            this.db.pragma('secure_delete = ON');
+            this.db.exec(`
+                CREATE TABLE IF NOT EXISTS passwords (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    url TEXT NOT NULL,
+                    username TEXT NOT NULL,
+                    password TEXT NOT NULL,
+                    created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL
+                );
             
-            CREATE INDEX IF NOT EXISTS idx_passwords_url ON passwords(url);
-        `);
+                CREATE INDEX IF NOT EXISTS idx_passwords_url ON passwords(url);
+            `);
+        }
+        await this.loadKey();
     }
 
-    async initializeEncryption() {
-        try {
-            // Try to get key from OS credential storage (keytar)
-            const storedKey = await keytar.getPassword(KEYTAR_SERVICE, KEYTAR_ACCOUNT);
-            
-            if (storedKey) {
-                // Key exists in OS storage - use it
-                this.encryptionKey = Buffer.from(storedKey, 'hex');
-                if (!app.isPackaged) {
-                    console.log('[Password Service] Loaded encryption key from OS credential storage');
-                }
-            } else {
-                // No key in OS storage - check for legacy file-based key
-                const keyPath = path.join(app.getPath('userData'), 'password.key');
-                const fs = require('fs');
-                
-                if (fs.existsSync(keyPath)) {
-                    // Migrate from file-based to OS-level storage
-                    this.encryptionKey = fs.readFileSync(keyPath);
-                    await keytar.setPassword(KEYTAR_SERVICE, KEYTAR_ACCOUNT, this.encryptionKey.toString('hex'));
-                    
-                    // Delete the old file after successful migration
-                    fs.unlinkSync(keyPath);
-                    if (!app.isPackaged) {
-                        console.log('[Password Service] Migrated encryption key from file to OS credential storage');
-                    }
-                } else {
-                    // Generate new key and store in OS credential storage
-                    this.encryptionKey = crypto.randomBytes(32);
-                    await keytar.setPassword(KEYTAR_SERVICE, KEYTAR_ACCOUNT, this.encryptionKey.toString('hex'));
-                    if (!app.isPackaged) {
-                        console.log('[Password Service] Generated new encryption key in OS credential storage');
-                    }
-                }
+    // The credential store can fail for a moment. Nothing is written until the
+    // right key is available. Until then, each later use tries again.
+    loadKey({ replaceMissing = false } = {}) {
+        if (this.keys) return Promise.resolve(this.keys);
+        this.loadingKey ||= (async () => {
+            const hasPasswords = this.db.prepare('SELECT COUNT(*) AS count FROM passwords').get().count > 0;
+            const hasFiles = fs.existsSync(path.join(this.dir, 'vault', 'safe-index.enc'));
+            this.keys = await this.masterKey.load({ hasData: hasPasswords || hasFiles, replaceMissing });
+            this.reencryptOldEntries();
+            return this.keys;
+        })().finally(() => { this.loadingKey = null; });
+        return this.loadingKey;
+    }
+
+    // Version 1.1.0 and earlier made a second key if the store failed once.
+    // Move anything saved with it back to the main key.
+    reencryptOldEntries() {
+        if (!this.keys.older.length) return;
+        const update = this.db.prepare('UPDATE passwords SET password = ? WHERE id = ?');
+        this.db.transaction(() => {
+            for (const row of this.db.prepare('SELECT id, password FROM passwords').all()) {
+                if (this.tryDecrypt(row.password, this.keys.primary) !== null) continue;
+                const text = this.keys.older.map(key => this.tryDecrypt(row.password, key)).find(value => value !== null);
+                if (text !== undefined) update.run(this.encrypt(text), row.id);
             }
-        } catch (error) {
-            // Fallback to file-based storage if keytar fails
-            console.error('[Password Service] Failed to use OS credential storage, falling back to file:', error.message);
-            const keyPath = path.join(app.getPath('userData'), 'password.key');
-            const fs = require('fs');
-            
-            if (fs.existsSync(keyPath)) {
-                this.encryptionKey = fs.readFileSync(keyPath);
-            } else {
-                this.encryptionKey = crypto.randomBytes(32);
-                fs.writeFileSync(keyPath, this.encryptionKey, { mode: 0o600 });
-            }
-        }
+        })();
+    }
+
+    requireKey() {
+        if (!this.keys) throw new Error('Saved passwords are locked. Restart Shiira and try again.');
+        return this.keys;
     }
 
     encrypt(text) {
         const iv = crypto.randomBytes(16);
-        const cipher = crypto.createCipheriv('aes-256-gcm', this.encryptionKey, iv);
+        const cipher = crypto.createCipheriv('aes-256-gcm', this.requireKey().primary, iv);
         let encrypted = cipher.update(text, 'utf8', 'hex');
         encrypted += cipher.final('hex');
         const authTag = cipher.getAuthTag().toString('hex');
         return iv.toString('hex') + ':' + encrypted + ':' + authTag;
     }
 
-    decrypt(text) {
+    tryDecrypt(text, key) {
         try {
-            const parts = text.split(':');
-            if (parts.length !== 3) {
-                // Legacy format (AES-CBC) - need to handle gracefully
-                throw new Error('Invalid encrypted format');
-            }
-            const iv = Buffer.from(parts[0], 'hex');
-            const encryptedText = parts[1];
-            const authTag = Buffer.from(parts[2], 'hex');
-            const decipher = crypto.createDecipheriv('aes-256-gcm', this.encryptionKey, iv);
-            decipher.setAuthTag(authTag);
-            let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
-            decrypted += decipher.final('utf8');
-            return decrypted;
-        } catch (e) {
-            // Security: Don't log decryption errors with sensitive data
-            if (!app.isPackaged) {
-                console.error('[Password Service] Decryption failed - data may be corrupted');
-            }
-            throw new Error('Decryption failed');
+            const [iv, encrypted, authTag, extra] = text.split(':');
+            if (authTag === undefined || extra !== undefined) return null;
+            const decipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'hex'), { authTagLength: 16 });
+            decipher.setAuthTag(Buffer.from(authTag, 'hex'));
+            return decipher.update(encrypted, 'hex', 'utf8') + decipher.final('utf8');
+        } catch { return null; }
+    }
+
+    decrypt(text) {
+        const { primary, older } = this.requireKey();
+        for (const key of [primary, ...older]) {
+            const value = this.tryDecrypt(text, key);
+            if (value !== null) return value;
         }
+        throw new Error(UNREADABLE);
     }
 
     addPassword(url, username, password) {
@@ -150,119 +133,41 @@ class PasswordService {
         stmt.run(id);
     }
 
-    /**
-     * Extract the base domain from a hostname
-     * e.g., "www.amazon.co.uk" -> "amazon"
-     * e.g., "login.amazon.com" -> "amazon"
-     */
-    extractBaseDomain(hostname) {
-        // Remove www. prefix
-        let domain = hostname.replace(/^www\./, '');
-        
-        // Known multi-part TLDs
-        const multiPartTLDs = ['.co.uk', '.co.jp', '.co.nz', '.com.au', '.com.br', '.co.in', '.org.uk'];
-        
-        // Check for multi-part TLD
-        for (const tld of multiPartTLDs) {
-            if (domain.endsWith(tld)) {
-                domain = domain.slice(0, -tld.length);
-                break;
-            }
-        }
-        
-        // Remove single TLD if not already handled
-        if (domain.includes('.')) {
-            const parts = domain.split('.');
-            // If we have subdomains, get the second-to-last part (main domain)
-            // e.g., "login.amazon" -> "amazon"
-            // e.g., "amazon" -> "amazon"
-            if (parts.length >= 2) {
-                // Check if it looks like a subdomain situation
-                const possibleDomain = parts[parts.length - 2];
-                const lastPart = parts[parts.length - 1];
-                
-                // Common TLDs
-                const commonTLDs = ['com', 'org', 'net', 'edu', 'gov', 'io', 'ai', 'app', 'dev', 'uk', 'de', 'fr', 'jp', 'cn', 'au', 'ca'];
-                
-                if (commonTLDs.includes(lastPart)) {
-                    return possibleDomain;
-                }
-            }
-            // Just return the first meaningful part
-            return parts[0];
-        }
-        
-        return domain;
+    // Deletes the passwords only. The key stays: the Safe Folder uses it too.
+    async deleteAll() {
+        this.db.prepare('DELETE FROM passwords').run();
+        // With the passwords gone, a key that no longer exists can be replaced.
+        if (!this.keys) await this.loadKey({ replaceMissing: true }).catch(() => {});
     }
 
-    getPasswordsForUrl(url) {
-        try {
-            const hostname = new URL(url).hostname;
-            const baseDomain = this.extractBaseDomain(hostname);
-            
-            // Security: Only log in development mode, never log decrypted data
-            if (!app.isPackaged) {
-                console.log('[Password Service] Looking up passwords for domain:', baseDomain);
-            }
-            
-            // Search using the base domain for broader matching
-            const stmt = this.db.prepare(`
-                SELECT id, url, username, password, created_at, updated_at
-                FROM passwords
-                WHERE url LIKE ?
-                ORDER BY updated_at DESC
-            `);
-            
-            const searchPattern = `%${baseDomain}%`;
-            const rows = stmt.all(searchPattern);
-            
-            if (!app.isPackaged) {
-                console.log('[Password Service] Found', rows.length, 'matching entries');
-            }
-            
-            const results = rows.map(row => ({
-                id: row.id,
-                url: row.url,
-                username: row.username,
-                password: this.decrypt(row.password),
-                created_at: row.created_at,
-                updated_at: row.updated_at
-            }));
-            
-            return results;
-        } catch (e) {
-            if (!app.isPackaged) {
-                console.error('[Password Service] Error getting passwords:', e.message);
-            }
-            return [];
-        }
+    // Logins for a page, without the passwords. The closest match comes first.
+    suggestionsFor(pageUrl) {
+        return this.db.prepare('SELECT id, url, username FROM passwords ORDER BY updated_at DESC').all()
+            .map(row => ({ id: row.id, username: row.username, site: siteLabel(row.url), match: matchSite(row.url, pageUrl) }))
+            .filter(row => row.match)
+            .sort((a, b) => (b.match === 'exact') - (a.match === 'exact'))
+            .map(({ match, ...row }) => row);
     }
 
-    getAllPasswords() {
-        const stmt = this.db.prepare(`
-            SELECT id, url, username, password, created_at, updated_at
-            FROM passwords
-            ORDER BY url, username
-        `);
-        
-        const rows = stmt.all();
-        
-        // Security: Never log decrypted passwords or usernames
-        if (!app.isPackaged) {
-            console.log('[Password Service] getAllPasswords called, found', rows.length, 'entries');
-        }
-        
-        return rows.map(row => ({
-            id: row.id,
-            url: row.url,
-            username: row.username,
-            password: this.decrypt(row.password),
-            created_at: row.created_at,
-            updated_at: row.updated_at
-        }));
+    // The login itself, only if it belongs to the page.
+    loginFor(id, pageUrl) {
+        const row = this.db.prepare('SELECT url, username, password FROM passwords WHERE id = ?').get(id);
+        if (!row || !matchSite(row.url, pageUrl)) return null;
+        return { username: row.username, password: this.decrypt(row.password) };
+    }
+
+    // For the password list. Entries that cannot be decrypted are still listed.
+    list() {
+        return this.db.prepare('SELECT id, url, username, created_at, updated_at FROM passwords ORDER BY url, username').all();
+    }
+
+    get(id) {
+        const row = this.db.prepare('SELECT password FROM passwords WHERE id = ?').get(id);
+        return row ? this.decrypt(row.password) : null;
     }
 
     importFromCSV(csvData) {
+        this.requireKey();
         // Security: Limit CSV size to prevent DoS (1MB max)
         const MAX_CSV_SIZE = 1024 * 1024; // 1MB
         if (csvData.length > MAX_CSV_SIZE) {
@@ -389,6 +294,7 @@ class PasswordService {
     }
 
     importSelected(entries) {
+        this.requireKey();
         let imported = 0;
         let failed = 0;
         
@@ -446,6 +352,7 @@ class PasswordService {
     close() {
         if (this.db) {
             this.db.close();
+            this.db = null;
         }
     }
 }

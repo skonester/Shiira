@@ -351,6 +351,9 @@ export const NavigationMixin = {
     const webview = this.contextMenuWebview;
     const params = this.contextMenuParams;
     if (!webview || !params) return;
+    // New tabs stay in this tab's Space and privacy mode.
+    const source = this.tabs.find(tab => tab.webview === webview);
+    const openTab = url => this.createTab(url, { spaceId: source?.spaceId || this.focusedSpaceId, privateMode: source?.privateMode === true });
 
     if (['undo', 'redo', 'cut', 'copy', 'paste', 'select-all'].includes(action)) {
       // A host click can leave this DOM element active while the guest no
@@ -389,7 +392,7 @@ export const NavigationMixin = {
         break;
       case 'search':
         if (params.selectionText) {
-          this.createTab(this.buildSearchUrl ? this.buildSearchUrl(params.selectionText) : searchUrl(params.selectionText, 'brave'));
+          openTab(this.buildSearchUrl ? this.buildSearchUrl(params.selectionText) : searchUrl(params.selectionText, 'brave'));
         }
         break;
       case 'open-link':
@@ -399,7 +402,7 @@ export const NavigationMixin = {
         break;
       case 'open-link-new-tab':
         if (params.linkURL) {
-          this.createTab(params.linkURL);
+          openTab(params.linkURL);
         }
         break;
       case 'copy-link':
@@ -414,7 +417,7 @@ export const NavigationMixin = {
         break;
       case 'open-image-new-tab':
         if (params.srcURL) {
-          this.createTab(params.srcURL);
+          openTab(params.srcURL);
         }
         break;
       case 'save-image':
@@ -443,7 +446,7 @@ export const NavigationMixin = {
       case 'view-source':
         try {
           const url = webview.getURL?.();
-          if (url && !url.startsWith('view-source:')) this.createTab(`view-source:${url}`);
+          if (url && !url.startsWith('view-source:')) openTab(`view-source:${url}`);
         } catch (e) {}
         break;
     }

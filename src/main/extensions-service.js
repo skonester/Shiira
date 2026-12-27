@@ -39,7 +39,7 @@ function describePermissions(manifest = {}) {
     ...(manifest.host_permissions || []),
     ...(manifest.content_scripts || []).flatMap((script) => script.matches || [])
   ];
-  if (hosts.some((host) => BROAD.includes(host))) {
+  if (hosts.some((host) => BROAD.includes(host) || /^(\*|https?|wss?):\/\/\*\//.test(host))) {
     out.push('Read and change everything on all websites');
   } else {
     const names = [...new Set(hosts
@@ -101,7 +101,7 @@ class ExtensionsService {
           }
           return lastWindow || this.getWindow();
         },
-        requestPermissions: async () => true
+        requestPermissions: (extension, request) => this.confirmPermissions(extension, request)
       });
 
       const events = this.session.extensions || this.session;
@@ -197,32 +197,70 @@ class ExtensionsService {
   }
 
   // "Add this extension to Shiira?" is answered in the window; the store waits for the answer.
-  confirmInstall(details) {
-    const win = this.getWindow();
-    if (!win || win.isDestroyed()) return Promise.resolve({ action: 'deny' });
-    const id = `install-${this.profileId}-${++this.counter}`;
+  async confirmInstall(details) {
     let icon = '';
     try {
       if (details.icon && !details.icon.isEmpty()) icon = details.icon.resize({ width: 48, height: 48 }).toDataURL();
     } catch {
       icon = '';
     }
+    const ok = await this.ask({
+      extensionId: details.id,
+      name: details.localizedName || details.manifest?.name || details.id,
+      icon,
+      permissions: describePermissions(details.manifest)
+    });
+    return { action: ok ? 'allow' : 'deny' };
+  }
+
+  // An installed extension wants more than it was installed with. The answer is
+  // remembered, because extensions ask again each time they start.
+  async confirmPermissions(extension, request = {}) {
+    const manifest = extension.manifest || {};
+    const allowed = this.readApproved()[extension.id] || {};
+    const held = new Set([...(manifest.permissions || []), ...(manifest.host_permissions || []), ...(allowed.permissions || []), ...(allowed.origins || [])]);
+    const permissions = (request.permissions || []).filter((name) => !held.has(name));
+    const origins = (request.origins || []).filter((name) => !held.has(name));
+    if (!permissions.length && !origins.length) return true;
+    const words = [
+      ...describePermissions({ permissions, host_permissions: origins }),
+      ...permissions.filter((name) => !PERMISSION_WORDS[name]).map((name) => `Use “${name}”`)
+    ];
+    const ok = await this.ask({ kind: 'permissions', extensionId: extension.id, name: extension.name, icon: '', permissions: words });
+    if (ok) {
+      this.changeApproved((all) => {
+        const before = all[extension.id] || {};
+        all[extension.id] = { permissions: [...(before.permissions || []), ...permissions], origins: [...(before.origins || []), ...origins] };
+      });
+    }
+    return ok;
+  }
+
+  readApproved() {
+    try { return JSON.parse(fs.readFileSync(`${this.extensionsPath}-allowed.json`, 'utf-8')) || {}; } catch { return {}; }
+  }
+
+  changeApproved(change) {
+    const all = this.readApproved();
+    change(all);
+    try { fs.writeFileSync(`${this.extensionsPath}-allowed.json`, JSON.stringify(all), 'utf-8'); } catch (error) {
+      console.error('[Extensions] Could not save an extension’s permissions:', error.message);
+    }
+  }
+
+  ask(prompt) {
+    const win = this.getWindow();
+    if (!win || win.isDestroyed()) return Promise.resolve(false);
+    const id = `install-${this.profileId}-${++this.counter}`;
     return new Promise((resolve) => {
       const finish = (ok) => {
         this.pendingInstalls.delete(id);
-        resolve({ action: ok ? 'allow' : 'deny' });
+        resolve(ok);
       };
       this.pendingInstalls.set(id, finish);
       finish.owner = win.webContents;
       win.once('closed', () => this.pendingInstalls.has(id) && finish(false));
-      win.webContents.send('extensions-install-prompt', {
-        id,
-        extensionId: details.id,
-        profileId: this.profileId,
-        name: details.localizedName || details.manifest?.name || details.id,
-        icon,
-        permissions: describePermissions(details.manifest)
-      });
+      win.webContents.send('extensions-install-prompt', { ...prompt, id, profileId: this.profileId });
     });
   }
 
@@ -251,6 +289,7 @@ class ExtensionsService {
       // Not from the store (or files already gone): unload it at least.
       source.removeExtension(id);
     }
+    this.changeApproved((all) => { delete all[id]; });
     this.notifyChanged();
     return { success: true };
   }

@@ -446,6 +446,8 @@
           handleExtractPageIconsRequest(msg);
         } else if (msg.type === "dom_video_query" || msg.type === "dom_video_command") {
           handleDomVideoRequest(msg);
+        } else if (msg.type === "update_page_console") {
+          setPageConsole(msg.enabled === true);
         } else if (msg.type === "update_userscripts") {
           applyUserscriptsUpdate(msg.scripts);
         }
@@ -491,6 +493,36 @@
   } catch (_) {}
 
   // A Boost goes in as a user style sheet: the page cannot see it, and its own rules cannot block it.
+  // The JavaScript console in Developer options. Pages only get its script while it is on.
+  let pageConsoleWanted = false;
+  let pageConsoleWork = Promise.resolve();
+  let pageConsoleScript = null;
+
+  function setPageConsole(enabled) {
+    pageConsoleWanted = enabled;
+    pageConsoleWork = pageConsoleWork.then(syncPageConsole).catch(() => {});
+  }
+
+  async function syncPageConsole() {
+    if (pageConsoleWanted === Boolean(pageConsoleScript)) return;
+    if (!pageConsoleWanted) {
+      const script = pageConsoleScript;
+      pageConsoleScript = null;
+      await script.unregister();
+      return;
+    }
+    pageConsoleScript = await browser.contentScripts.register({
+      matches: ["http://*/*", "https://*/*"],
+      js: [{ file: "page_console.js" }],
+      runAt: "document_start",
+      allFrames: false
+    });
+    // Pages that are already open.
+    for (const tab of await browser.tabs.query({})) {
+      browser.tabs.executeScript(tab.id, { file: "page_console.js", runAt: "document_start" }).catch(() => {});
+    }
+  }
+
   async function applyBoostCss(tabId, css, previous) {
     const details = (code) => ({ code: code, cssOrigin: "user", runAt: "document_start", allFrames: false });
     if (css) await browser.tabs.insertCSS(tabId, details(css)).catch(() => {});

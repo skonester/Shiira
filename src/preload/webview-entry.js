@@ -1,5 +1,6 @@
 require('./scira-search');
 require('./page-shortcuts');
+if (window.top === window) require('./login-fields').installLoginFields({ ipcRenderer: require('electron').ipcRenderer, document, window });
 const mediaController = require('./page-activity');
 const { isYouTubeUrl } = require('../shared/youtube');
 if (window.top === window && isYouTubeUrl(window.location.href)) {

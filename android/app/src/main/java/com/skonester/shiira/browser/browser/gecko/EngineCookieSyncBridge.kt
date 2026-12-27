@@ -80,6 +80,9 @@ object EngineCookieSyncBridge {
     private var passkeysDeviceSecure: Boolean = false
 
     @Volatile
+    private var pageConsoleEnabled: Boolean = false
+
+    @Volatile
     private var activeUserscriptsJson: JSONArray = JSONArray()
 
     val isPortConnected: Boolean
@@ -147,6 +150,7 @@ object EngineCookieSyncBridge {
                 pushDarkModeToPort(port)
                 pushPasskeyStateToPort(port)
                 pushUserscriptsToPort(port)
+                pushPageConsoleToPort(port)
             }
         }
         extension.setMessageDelegate(messageDelegate, NATIVE_APP_NAME)
@@ -169,6 +173,19 @@ object EngineCookieSyncBridge {
         passkeysBridgeEnabled = enabled
         passkeysDeviceSecure = deviceSecure
         activePort?.let { pushPasskeyStateToPort(it) }
+    }
+
+    /** Whether pages get the script behind the JavaScript console in Developer options. */
+    fun updatePageConsole(enabled: Boolean) {
+        if (pageConsoleEnabled == enabled) return
+        pageConsoleEnabled = enabled
+        activePort?.let { pushPageConsoleToPort(it) }
+    }
+
+    private fun pushPageConsoleToPort(port: WebExtension.Port) {
+        runCatching {
+            port.postMessage(JSONObject().put("type", "update_page_console").put("enabled", pageConsoleEnabled))
+        }
     }
 
     private fun pushPasskeyStateToPort(port: WebExtension.Port) {

@@ -57,7 +57,7 @@ Scira redirects the existing tab to Google, so its flow does not exercise the
 popup fix. Disposable-profile checks reach Google's email form without entering
 an account. Both engines expose `navigator.webdriver === false` and native
 Chromium client-hint brands. Magnetite uses `Chrome/156.0.0.0`, whereas Shiira
-uses `Chrome/156.0.8078.75`. A candidate matching
+used `Chrome/156.0.8078.75` at the time (now `156.0.8078.109`). A candidate matching
 [Chromium's UA reduction](https://www.chromium.org/updates/ua-reduction/) was
 tested against the actual Scira account login. It still received the same
 insecure-browser rejection. The candidate UA change was reverted.

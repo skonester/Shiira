@@ -14,14 +14,12 @@
     <a href="https://github.com/skonester/Shiira/releases"><strong>Download</strong></a>
     ·
     <a href="https://github.com/skonester/Shiira/issues">Report a bug</a>
-    ·
-    <a href="https://github.com/skonester/Shiira/discussions">Join the discussion</a>
   </p>
 
   <p>
     <a href="https://github.com/skonester/Shiira/releases"><img src="https://img.shields.io/github/v/release/skonester/Shiira?display_name=tag&sort=semver&color=8b5cf6&label=latest" alt="Latest release"></a>
     <a href="https://github.com/skonester/Shiira/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-22c55e" alt="GPL-3.0-only license"></a>
-    <a href="https://github.com/skonester/Shiira/stargazers"><img src="https://img.shields.io/github/stars/skonester/Shiira?style=flat&color=f59e0b" alt="GitHub stars"></a>
+    <a href="https://github.com/skonester/Shiira"><img src="https://img.shields.io/github/stars/skonester/Shiira?style=flat&color=f59e0b" alt="GitHub stars"></a>
     <a href="https://github.com/skonester/Shiira/issues"><img src="https://img.shields.io/github/issues/skonester/Shiira?color=38bdf8" alt="Open issues"></a>
     <a href="https://www.electronjs.org/"><img src="https://img.shields.io/badge/built%20with-Electron-47848f?logo=electron&logoColor=white" alt="Built with Electron"></a>
   </p>
@@ -38,7 +36,7 @@
 | | |
 | --- | --- |
 | **Engine** | Desktop: Chromium 156 via Castlabs Electron 45 ([runtime maintenance](docs/runtime.md)) · Android: GeckoView |
-| **Release** | `1.1.0` |
+| **Release** | `1.2.0` |
 | **Platforms** | Windows · macOS · Linux · Android 8.0+ and Android TV |
 | **License** | GPL-3.0-only |
 | **Best for** | Tab-heavy workflows, customization, and focused browsing |
@@ -78,20 +76,78 @@ Shiira is built for people who want a browser that feels like *their* workspace.
 - Search inside the home tab with **Brave Search API**, **Scira AI API** (Web, Reddit, X, and People), or **DuckDuckGo Quick** instant answers. Add Brave and Scira keys in **Settings → Search**; keys stay in the operating system keychain. Brave and Scira automatically search their websites in the same tab if their APIs fail. See [search setup](docs/search.md).
 - **Downloads panel** with progress, pause, resume, cancel and retry. Downloaded programs wait for your confirmation before they reach your folders.
 - **Find in page, printing and complete page saving**, plus a link preview that shows where a link goes before you click it.
+- **Send to Device** opens [PairDrop](https://github.com/schlagmichdoch/PairDrop) to send pages, files and text between Shiira on your computer, Shiira on your phone, or any other browser. PairDrop has to be open on both devices.
 - Bookmarks bar, favorites launcher, searchable history, RSS, and session restore.
 - Cache, cookies, site storage, downloads, permissions, passwords, and update controls.
 
 ### Privacy without ceremony
 
 - Network and cosmetic ad blocking powered by a bundled filtering engine, with filter lists that update daily.
-- Direct YouTube playback without YouTube's ads, using the HLS streams YouTube serves to its Apple apps, with adaptive buffering, source recovery and a built-in YouTube-player fallback. See the [playback audit](docs/litube-playback-audit.md) and [live test notes](docs/youtube-live-test-2026-11-14.md).
+- Direct YouTube playback without YouTube's ads, using the HLS streams YouTube serves to its Apple apps, with adaptive buffering, source recovery and a built-in YouTube-player fallback.
 - Private tabs that keep extensions disabled.
 - Optional clear-on-exit cache behavior and straightforward browsing-data controls.
-- Password storage backed by the operating system keychain.
+- Password storage backed by the operating system keychain. A login is offered only on its own site, and filled only when you pick it.
 
 Password Anvil and the bookmarks bar are app-wide tools. Vault autofill is enabled only in Default; other profiles do not receive its credentials automatically. Notes, Easels and shared sidebars are local to this installation, with no cloud account or cross-device sync.
 
-## Latest release — `1.1.0`
+## Latest release — `1.2.0`
+
+Version 1.2.0 fixes security holes and lost tabs in the desktop browser, and gets sending pages between devices working again. **Everyone using 1.1.0 or older should update.**
+
+> [!IMPORTANT]
+> **On a Mac, download 1.2.0 yourself.** Shiira for Mac can't install updates on its own yet. **On Android, download the new APK** from the release page.
+
+### Passwords and private tabs (desktop)
+
+- **Web pages can no longer read saved passwords.** In 1.1.0 and older, a page could get a saved login without you doing anything.
+- **Logins are offered only on their own site.** Look-alike addresses used to get them too.
+- **You pick a login before it is filled in.** A single saved login no longer fills itself in, and a login saved for a secure site isn't offered on an unencrypted page.
+- **"Delete all passwords" leaves the Safe Folder alone.** It used to make the files in it unreadable.
+- **Private tabs stay private.** Links opened from them no longer land in a normal tab, and their site names are no longer kept on disk.
+- **Shield never falls back to normal DNS**, and no longer sends sites a false referrer. If Cloudflare can't be reached, pages won't load until you turn Shield off.
+- **Extensions have to ask** before they get extra permissions.
+
+### Tabs that come back (desktop)
+
+- Quitting with more than one window open keeps the tabs of every window.
+- A crash soon after startup no longer loses your open tabs.
+
+### Devices now uses PairDrop (desktop and Android)
+
+- The PeerPayload server that Devices needed has shut down, so Devices didn't work in 1.0.0 and 1.1.0. **Settings → Devices** and **Send to Device** now open [PairDrop](https://github.com/schlagmichdoch/PairDrop), which also sends files and text.
+- PairDrop has to be open on both devices, and you need to pair them again. Private tabs are never sent.
+
+### Android
+
+- **Newer browser engine:** GeckoView 162.0.20261218144139.
+- **Developer options** turn off properly. The screen matches the switch, a changed user agent goes back to normal, and the JavaScript console shows what websites write to it.
+
+### Known problems
+
+- History shows each page with the title of the page before it.
+- Email links do nothing, and websites can't send notifications.
+- Password import reads Chrome's file format only.
+
+The full list is in [the 1.2 audit](docs/audit.md).
+
+### Release checks
+
+- On Windows, all **291 desktop unit tests** and 15 desktop app suites pass. Sending pages both ways was tested on a computer through the real pairdrop.net.
+- On Android, **356 of 357 unit tests** pass. The remaining one fails only because of how Windows writes file paths.
+- Not tested: Shiira for Android on a real phone, PairDrop between a real phone and a computer, updating from 1.1.0, macOS and Linux. Paid streaming services aren't supported.
+
+## Shiira for Android
+
+Shiira is also available for Android phones, tablets and Android TV. [Download the APK](#install-on-android) from the release page.
+
+It is a GeckoView browser based on [Bansify Browser](https://github.com/Bansify/browser) (GPL-3.0). Its source is in the [`android/`](android/) folder, and [`android/README.md`](android/README.md) explains how to build it yourself.
+
+Spaces, the archive and site search follow [Solamar](https://github.com/Bambeek/solamar) and [YARC](https://github.com/yenebeb/arc-shell) (GPL-3.0-or-later). Link Routing, Boosts and bookmark import include code adapted from Orbe (MIT). See the [credits](docs/credits.md).
+
+## Previous releases
+
+<details>
+<summary><strong><code>1.1.0</code> — Faster startup, and Spaces on Android</strong></summary>
 
 Version 1.1.0 opens the desktop browser much faster and brings Shiira's Spaces, sidebar and page tools to Android.
 
@@ -145,26 +201,20 @@ Spaces, the archive, notes and Boosts stay on your device and are not shared wit
 - **32-bit x86 is no longer listed as supported.** The 1.0.0 APK could install on those devices, but did not contain a browser engine for them. ARM and 64-bit x86 devices are not affected.
 - **Licenses in the app.** **Settings → About Shiira → Licenses** shows the license of the browser engine, libraries and fonts Shiira uses.
 
-### Shiira for Android
-
-Shiira is also available for Android phones, tablets and Android TV. [Download the APK](#install-on-android) from the release page. It pairs with the desktop app by scanning the pairing code, and can send pages with **Send to device** in the page menu or the Android share sheet.
-
-Shiira for Android is a GeckoView browser based on [Bansify Browser](https://github.com/Bansify/browser) (GPL-3.0). Its source is in the [`android/`](android/) folder, and [`android/README.md`](android/README.md) explains how to build it yourself.
-
-Spaces, the archive and site search follow [Solamar](https://github.com/Bambeek/solamar) and [YARC](https://github.com/yenebeb/arc-shell) (GPL-3.0-or-later). Link Routing, Boosts and bookmark import include code adapted from Orbe (MIT). See the [credits](credits.md).
-
 ### Release checks
 
 - On Windows, all **287 desktop unit tests** pass, along with the runtime, Arc, page tools and Devices smoke suites. Startup was timed from source with a small test profile, not with the packaged app.
 - On Android, **354 of 355 unit tests** pass. The remaining one checks file names in uploads and fails only because of how Windows writes file paths.
 - Updating from 1.0.0, the new installer images in a finished installer, macOS and Linux builds, and paid DRM streaming services were not tested.
 
-## Previous releases
+</details>
 
 <details>
 <summary><strong><code>1.0.0</code> — Send pages between your computer and phone</strong></summary>
 
 Version 1.0.0 is Shiira's first stable release. It adds **Devices**: send the page you are reading between Shiira on your computer and Shiira on your Android phone.
+
+> **Devices doesn't work in 1.0.0 and 1.1.0.** The PeerPayload server it needed has shut down. Version 1.2 replaces it with [PairDrop](https://github.com/schlagmichdoch/PairDrop).
 
 ### New
 
@@ -205,13 +255,13 @@ Version 0.6.0 adds everyday browser tools that were missing, keeps the ad blocke
 - **Copy buttons on websites work.** Reading your clipboard is still blocked for websites.
 - **Saving a page keeps the whole page** (right-click → Save Page As, or the command bar), either with its images and styles or as a single MHTML file. PDFs and images are saved as the original file.
 - **Sleeping tabs remember where you were** and return to the same scroll position.
-- **Cleaner, more readable text.** The interface now uses [Onest](https://github.com/googlefonts/onest) throughout, replacing the decorative Cinzel lettering on buttons, menus and dialogs. Fonts ship with the app, so Shiira no longer contacts Google Fonts when it starts.
+- **Cleaner, more readable text.** The interface now uses [Onest](https://fonts.google.com/specimen/Onest) throughout, replacing the decorative Cinzel lettering on buttons, menus and dialogs. Fonts ship with the app, so Shiira no longer contacts Google Fonts when it starts.
 - **Shiira Palettes has its own icon** instead of sharing the bookmark icon.
 - **Newer browser engine:** Castlabs Electron `45.5.0+wvcus` with Chromium `156.0.8078.109`, up from `45.2.1+wvcus` with Chromium `156.0.8078.75`.
 
 Find in page, Print and Downloads can be changed in **Settings → Keyboard Shortcuts**. If you had already assigned one of their keys to another command, your choice is kept. Websites with their own `Ctrl+F` or `Ctrl+P`, such as Google Docs, can still use them.
 
-The downloads panel, program confirmation and daily list updates are adapted from [Silas](https://github.com/redtied/Silas) (MIT). See the [credits](credits.md).
+The downloads panel, program confirmation and daily list updates are adapted from [Silas](https://github.com/redtied/Silas) (MIT). See the [credits](docs/credits.md).
 
 > [!IMPORTANT]
 > **Google sign-in can still be rejected** with "This browser or app may not be secure". This release does not change that. See [website sign-in compatibility](docs/site-sign-in.md).
@@ -265,8 +315,6 @@ In a signed-out live test of the same 16-minute video that failed in 0.4.0, Shii
 - A lightweight splash uses the bundled Shiira logo while the browser prepares its initial tab.
 - The UI preload sets the home screen's dark canvas before renderer initialization. Remote fonts wait until initial readiness, and the splash timeout waits for first paint.
 - Graphics selection uses Chromium's platform defaults and driver restrictions instead of forcing Vulkan on every operating system.
-
-The [Litube playback audit](docs/litube-playback-audit.md) records the remaining gaps in the adaptation.
 
 </details>
 
@@ -391,7 +439,7 @@ Build artifacts are written to `dist/`.
 
 ## How it works
 
-Shiira is a desktop browser built around Electron and Chromium:
+Shiira for desktop is built around Electron and Chromium:
 
 - **Main process** handles windows, tabs, downloads, updates, browser services, filtering, and persistence.
 - **Preload bridge** exposes a constrained IPC API to the renderer.
@@ -408,12 +456,14 @@ src/renderer/modules/     Browser feature modules
 assets/                   App artwork, UI icons, and site logos
 filter-lists/             Ad-blocking rules
 build/                    Build hooks and installer assets
-installer/                Installer UI
+installer/                Older installer UI, not used by releases
+android/                  Shiira for Android
+docs/                     Audit, credits and technical notes
 ```
 
 ## Status and roadmap
 
-Shiira is usable today as a secondary desktop browser and is still evolving. The classic Shiira-inspired feature set is being rebuilt incrementally around the modern sidebar workflow.
+Shiira is usable today as a secondary browser on desktop and Android, and is still evolving. The classic Shiira-inspired feature set is being rebuilt incrementally around the modern sidebar workflow.
 
 **Implemented:** tabbed windows, bookmarks, history, palettes, bookmarks bar, themes, favicons, cache controls, session restore, ad blocking, spaces, extensions, split view, Peek, tab sleep, Arc import, password storage, a downloads panel, find in page, printing, and page saving.
 
@@ -424,8 +474,8 @@ Shiira is usable today as a secondary desktop browser and is still evolving. The
 Bug reports, feature ideas, and pull requests are welcome. Before opening an issue, please search existing issues and include your operating system, Shiira version, steps to reproduce, and relevant logs or screenshots.
 
 - **[Open an issue](https://github.com/skonester/Shiira/issues/new/choose)**
-- **[Browse discussions](https://github.com/skonester/Shiira/discussions)**
-- **[Read the credits and attributions](credits.md)**
+- **[See the known bugs and what still needs testing](docs/audit.md)**
+- **[Read the credits and attributions](docs/credits.md)**
 
 For code changes, start with a focused issue or pull request description and include screenshots when changing browser chrome or user-facing behavior. Run the test suite before submitting:
 
@@ -437,7 +487,7 @@ npm test
 
 Shiira Browser is licensed under **[GPL-3.0-only](LICENSE)**.
 
-This project is an independent Electron implementation and homage to the classic Shiira browser. It does not include original Shiira source code. For copyright attributions and dependency licensing details, see [credits.md](credits.md) and [`THIRD_PARTY_NOTICES/`](THIRD_PARTY_NOTICES/).
+This project is an independent Electron implementation and homage to the classic Shiira browser. It does not include original Shiira source code. For copyright attributions and dependency licensing details, see [docs/credits.md](docs/credits.md) and [`THIRD_PARTY_NOTICES/`](THIRD_PARTY_NOTICES/).
 
 <div align="center">
 

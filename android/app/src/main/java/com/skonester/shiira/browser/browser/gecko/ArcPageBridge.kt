@@ -6,7 +6,7 @@ import org.mozilla.geckoview.WebExtension
 
 /**
  * Connects the app to `arc_page.js` in each open page, for Boosts, Zap and links that open in
- * Peek. Every page has its own port, and GeckoView says which session it belongs to, so a page
+ * Peek, and for the JavaScript console in Developer options. Every page has its own port, and GeckoView says which session it belongs to, so a page
  * can only ever speak for its own tab. Used on the main thread, where GeckoView calls back.
  */
 object ArcPageBridge {
@@ -19,8 +19,13 @@ object ArcPageBridge {
         /** Whether the tab is a pinned tab or favorite. */
         val pinned: Boolean = false,
         /** The Boost's style sheet, or empty. */
-        val css: String = ""
+        val css: String = "",
+        /** Whether to pass on what the page writes to its console. */
+        val console: Boolean = false
     )
+
+    /** Something a page wrote to its console. */
+    data class ConsoleLine(val level: String, val text: String, val source: String, val line: Int)
 
     /** What Zap would hide now. */
     data class ZapMark(val marked: Boolean, val label: String, val canWiden: Boolean, val canNarrow: Boolean)
@@ -30,6 +35,7 @@ object ArcPageBridge {
         fun onPeekLink(tabId: String, url: String)
         fun onZapMarked(tabId: String, mark: ZapMark)
         fun onZapTaken(tabId: String, url: String, selector: String)
+        fun onConsole(tabId: String, lines: List<ConsoleLine>)
         /** The page is gone, and Zap with it. */
         fun onPageLeft(tabId: String)
     }
@@ -76,9 +82,12 @@ object ArcPageBridge {
     fun narrowZap(tabId: String) = send(tabId, "zap_narrow")
     fun takeZap(tabId: String) = send(tabId, "zap_take")
 
-    private fun send(tabId: String, type: String): Boolean {
+    /** Runs what the user typed in the console. The answer comes back as a console line. */
+    fun runInConsole(tabId: String, code: String): Boolean = send(tabId, "console_run") { put("code", code) }
+
+    private fun send(tabId: String, type: String, fill: JSONObject.() -> Unit = {}): Boolean {
         val page = pages[tabId] ?: return false
-        return runCatching { page.port.postMessage(JSONObject().put("type", type)) }.isSuccess
+        return runCatching { page.port.postMessage(JSONObject().put("type", type).apply(fill)) }.isSuccess
     }
 
     private fun sendOptions(host: Host, tabId: String, page: Page) {
@@ -92,6 +101,7 @@ object ArcPageBridge {
                     .put("peekEnabled", options.peekEnabled)
                     .put("pinned", options.pinned)
                     .put("css", options.css)
+                    .put("console", options.console)
             )
         }
     }
@@ -121,6 +131,19 @@ object ArcPageBridge {
         }
     }
 
+    /** Pages can send anything, so the size is limited here too. */
+    internal fun consoleLines(message: JSONObject): List<ConsoleLine> {
+        val entries = message.optJSONArray("entries") ?: return emptyList()
+        return (0 until minOf(entries.length(), 250)).mapNotNull { entries.optJSONObject(it) }.map {
+            ConsoleLine(
+                level = it.optString("level"),
+                text = it.optString("text").take(4_100),
+                source = it.optString("source").take(500),
+                line = it.optInt("line")
+            )
+        }
+    }
+
     private fun receive(tabId: String, page: Page, message: JSONObject) {
         val current = host ?: return
         when (message.optString("type")) {
@@ -134,6 +157,7 @@ object ArcPageBridge {
                     canNarrow = message.optBoolean("canNarrow")
                 )
             )
+            "console" -> current.onConsole(tabId, consoleLines(message))
             "zap_taken" -> current.onZapTaken(tabId, page.url, message.optString("selector"))
         }
     }

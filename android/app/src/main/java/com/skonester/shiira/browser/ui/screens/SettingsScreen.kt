@@ -109,7 +109,8 @@ fun SettingsScreen(
     onOpenExtensionPopupById: (String) -> Unit = {},
     hasSyncPassphrase: Boolean = false,
     onSetSyncPassphrase: (String?) -> Unit = {},
-    onOpenUrl: (String) -> Unit = {}
+    onOpenUrl: (String) -> Unit = {},
+    onOpenPairDrop: (String?) -> Unit = {}
 ) {
     BackHandler { onBack() }
 
@@ -126,14 +127,14 @@ fun SettingsScreen(
             )
         }
 
-        // Shiira: the account route opens Devices (PeerPayload Connect pairing);
+        // Shiira: the account route opens Devices (sending with PairDrop);
         // Bansify Account, Sync and services are not part of Shiira.
         SettingsSubScreen.SHIIRA_ACCOUNT, SettingsSubScreen.SHIIRA_SERVICES -> {
             ShiiraDevicesScreen(
                 activeTabUrl = activeTab.url,
-                activeTabTitle = activeTab.title,
                 activeTabIsIncognito = activeTab.isIncognito,
                 onBack = onBack,
+                onOpenPairDrop = onOpenPairDrop,
                 onShowSnackbar = onShowSnackbar
             )
         }

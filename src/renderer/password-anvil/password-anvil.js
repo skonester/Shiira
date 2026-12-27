@@ -34,7 +34,7 @@ function setupEventListeners() {
 }
 
 async function loadPasswords() {
-    const result = await window.electronAPI.passwords.getAll();
+    const result = await window.electronAPI.passwords.list();
     passwords = result;
     renderPasswords(passwords);
 }
@@ -99,6 +99,7 @@ function openModal(password = null) {
 
 function closeModal() {
     document.getElementById('password-modal').classList.remove('show');
+    document.getElementById('password-input').value = '';
     editingId = null;
 }
 
@@ -146,10 +147,11 @@ async function savePassword() {
 }
 
 async function editPassword(id) {
-    const password = passwords.find(p => p.id === id);
-    if (password) {
-        openModal(password);
-    }
+    const entry = passwords.find(p => p.id === id);
+    if (!entry) return;
+    let password = '';
+    try { password = await window.electronAPI.passwords.get(id); } catch (error) { alert(plainError(error)); }
+    openModal({ ...entry, password });
 }
 
 async function deletePassword(id) {
@@ -162,7 +164,9 @@ async function deletePassword(id) {
 async function copyPassword(id, button) {
     const password = passwords.find(p => p.id === id);
     if (password) {
-        await window.shiiraAPI.clipboard.writeText(password.password);
+        try {
+            await window.shiiraAPI.clipboard.writeText(await window.electronAPI.passwords.get(id));
+        } catch (error) { alert(plainError(error)); return; }
         
         // Show feedback
         const btn = button;
@@ -200,6 +204,11 @@ async function importCSV(file) {
     
     // Reset file input
     document.getElementById('file-input').value = '';
+}
+
+// Electron puts its own text in front of errors from the main process.
+function plainError(error) {
+    return String(error?.message || error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, '');
 }
 
 function escapeHtml(text) {

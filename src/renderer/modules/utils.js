@@ -76,3 +76,8 @@ export function isInternalUrl(url) {
 export function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).substr(2);
 }
+
+// Electron puts its own text in front of errors from the main process.
+export function plainError(error) {
+  return String(error?.message || error).replace(/^Error invoking remote method '[^']*': (?:\w*Error: )?/, '');
+}

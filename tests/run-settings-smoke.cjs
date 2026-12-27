@@ -9,7 +9,7 @@ const artifacts = path.resolve(__dirname, '../tmp/settings-smoke');
 fs.mkdirSync(artifacts, { recursive: true });
 const results = [];
 function run(phase) {
-  return spawnSync(require('electron'), [path.join(__dirname, 'electron-settings-smoke.cjs')], {
+  return spawnSync(require('electron'), ['-r', path.join(__dirname, 'fake-keychain.cjs'), path.join(__dirname, 'electron-settings-smoke.cjs')], {
     env: { ...env, SHIIRA_SETTINGS_SMOKE_PHASE: phase }, stdio: 'inherit', windowsHide: true, timeout: 45000
   });
 }

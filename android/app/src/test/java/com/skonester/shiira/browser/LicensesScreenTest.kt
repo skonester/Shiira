@@ -62,9 +62,9 @@ class LicensesScreenTest {
         var left = 0
         compose.setContent { MaterialTheme { LicensesScreen(onBack = { left++ }) } }
 
-        compose.onNodeWithTag("licenses_list").performScrollToNode(hasTestTag("license_trove-LGPL-2.1.txt"))
-        compose.onNodeWithTag("license_trove-LGPL-2.1.txt", useUnmergedTree = true).performClick()
-        compose.onNodeWithTag("license_text").performScrollToNode(hasText("GNU LESSER GENERAL PUBLIC LICENSE", substring = true))
+        compose.onNodeWithTag("licenses_list").performScrollToNode(hasTestTag("license_GPL-3.0.txt"))
+        compose.onNodeWithTag("license_GPL-3.0.txt", useUnmergedTree = true).performClick()
+        compose.onNodeWithTag("license_text").performScrollToNode(hasText("GNU GENERAL PUBLIC LICENSE", substring = true))
         compose.onNodeWithText("Preamble", substring = true).assertExists()
 
         compose.onNodeWithTag("licenses_back").performClick()

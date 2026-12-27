@@ -25,7 +25,7 @@ android {
     targetSdk = 36
     // CI passes -PversionCode / -PversionName; local builds keep the defaults.
     versionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull() ?: 1
-    versionName = (project.findProperty("versionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.1.0"
+    versionName = (project.findProperty("versionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.2.0"
     buildConfigField("boolean", "SELF_UPDATE_ENABLED", selfUpdateEnabled.toString())
     buildConfigField("String", "ENGINE_VARIANT", "\"geckoview\"")
 
@@ -288,11 +288,6 @@ dependencies {
   // implementation(platform(libs.firebase.bom))
   // implementation(libs.accompanist.permissions)
   implementation(libs.androidx.activity.compose)
-  // CameraX: camera preview with tap-to-focus and pinch-zoom for the pairing-code scanner.
-  implementation(libs.androidx.camera.camera2)
-  implementation(libs.androidx.camera.core)
-  implementation(libs.androidx.camera.lifecycle)
-  implementation(libs.androidx.camera.view)
   implementation(libs.androidx.compose.material.icons.core)
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3)
@@ -311,11 +306,6 @@ dependencies {
   // geckoview-prefs.js for arm64-v8a, armeabi-v7a, and x86_64 (+34 KB only). Per-ABI splits and
   // abiFilters strip unused native .so files from every APK/AAB automatically.
   implementation(libs.geckoview)
-  // PeerPayload Connect: device pairing and encrypted page sharing with Shiira desktop.
-  implementation(project(":peerpayload"))
-  // QR codes for pairing, read from the camera and drawn: BoofCV (Apache-2.0). Pure Java, so it
-  // runs on every ABI the app ships for. Pulls in trove4j (LGPL-2.1, GPL-3.0 compatible).
-  implementation(libs.boofcv.recognition)
   // implementation(libs.coil.compose) // disabled: it pulled okhttp 4.12 into a minified release and broke startup
   // implementation(libs.converter.moshi)
   // implementation(libs.firebase.ai)

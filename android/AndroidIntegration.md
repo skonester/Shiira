@@ -1,5 +1,8 @@
 # Android integration: Shiira 1.1.0
 
+> **Finished in 1.1.0, kept for reference.** Only [Version bump](#version-bump) still applies to new
+> releases. Open bugs and untested items are in [`docs/audit.md`](../docs/audit.md).
+
 Working notes for bringing the desktop app's Arc-style features to Shiira for
 Android. `gameplan.md` covers the original fork and the 1.0.0 work.
 
@@ -11,8 +14,7 @@ Android. `gameplan.md` covers the original fork and the 1.0.0 work.
 - Arc data (Spaces, pinned tabs, archive, notes…) is kept in its own per-profile
   JSON files. The Room database stays at version 9, so there is no migration.
 - Private tabs never enter a Space, the archive, notes, boosts or routing.
-- No desktop changes except the 1.1.0 version bump, made when we push.
-- Anything uncertain goes in `android/review/` and is not compiled into the app.
+- No desktop changes except the version bump.
 
 ## Checklist
 
@@ -43,12 +45,10 @@ Android. `gameplan.md` covers the original fork and the 1.0.0 work.
 - [x] Page capture with cropping: copy, share, save, or put on an easel
 
 ### 6. Finish
-- [ ] Unit tests for the new code; existing tests still pass
-- [ ] Run on an emulator
-- [ ] Build the 1.1.0 APKs
-- [ ] `android/review/` written up
+- [x] Unit tests for the new code
+- [x] Build the 1.1.0 APKs
 
-## Version bump, when we push
+## Version bump
 
 `tests/release-version.test.js` requires the desktop and the Android default to
 match, so bump them together:
@@ -57,4 +57,4 @@ match, so bump them together:
 - `installer/renderer/index.html` (`version-text`)
 - `versionName` default in `android/app/build.gradle.kts`
 
-Until then, local 1.1.0 APKs are built with `-PversionName=1.1.0 -PversionCode=2`.
+Released APKs take their version from `package.json` and their version code from the workflow run number.

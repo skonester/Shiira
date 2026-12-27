@@ -7,16 +7,16 @@ const env = { ...process.env };
 // test needs Electron's browser process rather than its Node-only mode.
 delete env.ELECTRON_RUN_AS_NODE;
 const kind = process.argv[2] || 'arc';
-if (!['runtime', 'auth', 'clipboard', 'pages', 'orbe', 'orbe-next', 'orbe-shared', 'arc', 'search', 'scira-website', 'youtube', 'youtube-live', 'devices'].includes(kind)) throw new Error('Unknown smoke test');
+if (!['runtime', 'auth', 'clipboard', 'pages', 'orbe', 'orbe-next', 'orbe-shared', 'arc', 'search', 'scira-website', 'youtube', 'youtube-live', 'devices', 'security'].includes(kind)) throw new Error('Unknown smoke test');
 const resultFile = path.resolve(__dirname, `../tmp/${kind}-smoke/result.json`);
 fs.rmSync(resultFile, { force: true });
-let child = spawnSync(require('electron'), [path.join(__dirname, kind === 'youtube-live' ? 'electron-youtube-live.cjs' : `electron-${kind}-smoke.cjs`),
+let child = spawnSync(require('electron'), ['-r', path.join(__dirname, 'fake-keychain.cjs'), path.join(__dirname, kind === 'youtube-live' ? 'electron-youtube-live.cjs' : `electron-${kind}-smoke.cjs`),
   ...(kind === 'youtube-live' ? process.argv.slice(3) : [])], {
-  env, stdio: 'inherit', windowsHide: true, timeout: kind === 'youtube-live' ? 300000 : kind === 'pages' ? 120000 : kind.startsWith('orbe') ? 90000 : kind === 'youtube' && env.SHIIRA_YOUTUBE_LIVE === '1' ? 120000 : 60000
+  env, stdio: 'inherit', windowsHide: true, timeout: kind === 'youtube-live' ? 300000 : ['pages', 'security', 'devices'].includes(kind) ? 120000 : kind.startsWith('orbe') ? 90000 : kind === 'youtube' && env.SHIIRA_YOUTUBE_LIVE === '1' ? 120000 : 60000
 });
 if (kind === 'orbe-shared' && child.status === 0 && fs.existsSync(resultFile)) {
   const written = JSON.parse(fs.readFileSync(resultFile, 'utf8'));
-  if (written.success) child = spawnSync(require('electron'), [path.join(__dirname, 'electron-orbe-shared-smoke.cjs')], {
+  if (written.success) child = spawnSync(require('electron'), ['-r', path.join(__dirname, 'fake-keychain.cjs'), path.join(__dirname, 'electron-orbe-shared-smoke.cjs')], {
     env: { ...env, SHIIRA_SHARED_PROFILE: written.temporaryProfile, SHIIRA_SHARED_PHASE: 'read' },
     stdio: 'inherit', windowsHide: true, timeout: 60000
   });

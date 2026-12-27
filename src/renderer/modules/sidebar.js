@@ -872,7 +872,7 @@ export const SidebarMixin = {
       isWeb && { label: 'Duplicate', action: () => this.duplicateTab(tabId) },
       tab.webview && { label: tab.isMuted ? 'Unmute Tab' : 'Mute Tab', action: () => this.toggleTabMute(tabId) },
       isWeb && { label: 'Copy Link', hint: tabId === this.activeTabId ? 'Ctrl+Shift+C' : '', action: () => this.copyTabUrl(tabId) },
-      ...(this.deviceTargetsFor?.(tab) || []).map(device => ({ label: `Send to ${device.name}`, action: () => this.sendTabToDevice(device.fp, tabId) })),
+      this.canSendToDevice?.(tab) && { label: 'Send to Device…', action: () => this.sendTabToDevice(tabId) },
       { separator: true },
       tab.section === 'today' && pinnable && { label: 'Pin Tab', hint: 'Ctrl+D', action: () => this.togglePin(tabId) },
       tab.section === 'pinned' && { label: 'Unpin Tab', hint: 'Ctrl+D', action: () => this.togglePin(tabId) },
@@ -1025,7 +1025,8 @@ export const SidebarMixin = {
     const minutes = this.getSleepMinutes();
     let archived = 0;
     for (const tab of [...this.tabs]) {
-      if (tab.element?.classList.contains('closing')) continue;
+      // PairDrop only receives while its page is running.
+      if (tab.element?.classList.contains('closing') || this.isPairDropTab?.(tab)) continue;
       const archive = shouldArchive(tab, { now, hours, activeIds });
       const sleep = shouldSleep(tab, { now, minutes, activeIds });
       let scroll = null;
@@ -1294,6 +1295,7 @@ export const SidebarMixin = {
     if (!this.spacesLoaded || this.spacesReadOnly) return;
     clearTimeout(this.saveSpacesTimer);
     this.saveSpacesTimer = setTimeout(() => void this.saveSpacesNow(), 500);
+    this.saveTabsSoon?.();
   },
 
   async saveSpacesNow() {
@@ -1367,8 +1369,9 @@ export const SidebarMixin = {
   activateInitialTab({ legacyActiveItemId = null } = {}) {
     if (this.isLittle) { if (!this.activeTabId) this.createHomeTab(); return; }
     const visible = this.getVisibleTabOrder();
-    const wanted = this.savedActiveItems?.[this.focusedSpaceId] || legacyActiveItemId;
-    const remembered = wanted && visible.find(t => t.itemId === wanted);
+    // The remembered tab of a space can belong to another window; then use this window's own.
+    const remembered = [this.savedActiveItems?.[this.focusedSpaceId], legacyActiveItemId]
+      .map(wanted => wanted && visible.find(t => t.itemId === wanted)).find(Boolean);
     if (remembered && localStorage.getItem('shiira-restore-session') !== 'false') {
       this.switchTab(remembered.id);
     } else {

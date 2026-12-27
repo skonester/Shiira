@@ -22,10 +22,10 @@ class DnsShield {
   enable() {
     this.enabled = true;
 
-    // DNS-over-HTTPS via Cloudflare.
-    // 'automatic' = try DoH first, fall back to system DNS for CDN/deep links.
+    // 'secure' never falls back to the network's own DNS. If Cloudflare can't be
+    // reached, pages don't load until Shield is turned off.
     app.configureHostResolver({
-      secureDnsMode: 'automatic',
+      secureDnsMode: 'secure',
       secureDnsServers: DOH_SERVERS
     });
 
@@ -58,15 +58,15 @@ class DnsShield {
     delete headers['x-chrome-uma-enabled'];
     delete headers['x-chrome-variations'];
 
-    if (details.referrer && details.url) {
+    // Tell other sites which site the visitor came from, but not which page.
+    // Never add a Referer the page left out, or name a site that isn't the real one.
+    const name = Object.keys(headers).find(key => key.toLowerCase() === 'referer');
+    if (name) {
       try {
-        const refOrigin = new URL(details.referrer).origin;
-        const reqOrigin = new URL(details.url).origin;
-        if (refOrigin !== reqOrigin) {
-          headers['Referer'] = reqOrigin + '/';
-        }
+        const from = new URL(headers[name]).origin;
+        if (from !== new URL(details.url).origin) headers[name] = from + '/';
       } catch (e) {
-        // Malformed referrer/url - leave headers untouched
+        delete headers[name];
       }
     }
 

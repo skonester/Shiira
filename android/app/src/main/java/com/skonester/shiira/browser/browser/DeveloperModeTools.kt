@@ -103,6 +103,9 @@ object DeveloperModeTools {
         }
 
         @Synchronized
+        fun removeIf(unwanted: (T) -> Boolean): Boolean = deque.removeAll(unwanted)
+
+        @Synchronized
         fun size(): Int = deque.size
     }
 

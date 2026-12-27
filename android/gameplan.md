@@ -1,5 +1,9 @@
 # Shiira Android + cross-device plan
 
+> **Finished plan, kept for reference.** It describes the work on 0.6.0 to 1.0.0. PeerPayload, which it
+> is built around, was removed in 1.2.0 and replaced with PairDrop. For what is true now, see
+> [`README.md`](README.md) and [`docs/audit.md`](../docs/audit.md).
+
 ## Goal
 
 Build **Shiira for Android** from Bansify Browser (a GPL-3.0 Kotlin/Compose

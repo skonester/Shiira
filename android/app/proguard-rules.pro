@@ -70,7 +70,3 @@
 -dontwarn org.yaml.snakeyaml.**
 -dontwarn java.beans.**
 
-# BoofCV (pairing QR codes) is annotated with lombok.Generated, a compile-time-only annotation.
--dontwarn lombok.**
-# BoofCV creates image buffers reflectively from their class.
--keep class boofcv.struct.image.** { <init>(...); }

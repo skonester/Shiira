@@ -11,6 +11,7 @@ import com.skonester.shiira.browser.data.ClosedTab
 import com.skonester.shiira.browser.data.FindInPageState
 import com.skonester.shiira.browser.data.SitePermission
 import com.skonester.shiira.browser.data.UserAgentPreset
+import com.skonester.shiira.browser.devices.PairDrop
 import com.skonester.shiira.browser.feedback.ShiiraFeedback
 import com.skonester.shiira.browser.feedback.SoundEvent
 import kotlinx.coroutines.Dispatchers
@@ -466,6 +467,26 @@ fun BrowserViewModel.createNewTab(
         emitLoadUrl(newTab.id, resolved)
     }
     persistNormalTabs()
+}
+
+/** Opens PairDrop, in the tab that already has it if there is one. */
+fun BrowserViewModel.openPairDrop(url: String? = null) {
+    val server = PairDrop.server(getApplication())
+    val open = _tabs.value.firstOrNull { !it.isIncognito && PairDrop.isPairDropUrl(it.url, server) }
+    if (open == null) {
+        createNewTab(url = url ?: server, initialTitle = "PairDrop")
+        return
+    }
+    selectTab(open.id)
+    _overlay.value = BrowserOverlay.None
+    if (url != null) emitLoadUrl(open.id, url)
+}
+
+/** Opens PairDrop with this page ready to send. */
+fun BrowserViewModel.sendPageToDevice(pageUrl: String?) {
+    val server = PairDrop.server(getApplication())
+    val page = PairDrop.sendableUrl(pageUrl)?.takeUnless { PairDrop.isPairDropUrl(it, server) }
+    if (page == null) showSnackbar("Only web pages can be sent") else openPairDrop(PairDrop.sendUrl(server, page))
 }
 
 fun BrowserViewModel.reorderTab(fromTabId: String, toTabId: String) {

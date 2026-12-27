@@ -167,13 +167,11 @@ class ShiiraBrowser {
     });
     
     // Listen for open-url-in-new-tab message (when webview tries to open a new window)
-    window.shiiraAPI.onOpenUrlInNewTab((url) => {
-      console.log('[Shiira] Opening URL in new tab:', url);
-      if (this.openLinkInTabOnce) {
-        this.openLinkInTabOnce(url);
-      } else {
-        this.createTab(url);
-      }
+    window.shiiraAPI.onOpenUrlInNewTab((url, source) => {
+      const tab = this.findTabByWebContentsId(source?.id);
+      // A private Peek page or popup may have no tab of its own.
+      if (!tab && source?.isPrivate) this.createTab(url, { privateMode: true });
+      else this.openLinkInTabOnce(url, tab?.id);
     });
     
     // Defer slow startup work until after the first paint.
@@ -832,8 +830,12 @@ class ShiiraBrowser {
     try {
       const saved = localStorage.getItem('shiira-favicon-cache');
       if (saved) {
-        const parsed = JSON.parse(saved);
-        this.faviconCache = new Map(Object.entries(parsed));
+        // Forget old entries, so sites do not stay on disk forever. 1.1.0 also
+        // saved Google addresses here that name sites with a saved login.
+        const kept = Object.entries(JSON.parse(saved)).filter(([, icon]) =>
+          Date.now() - icon?.timestamp < 7 * 24 * 60 * 60 * 1000 && !/^https:\/\/www\.google\.com\/s2\/favicons/.test(icon.url));
+        this.faviconCache = new Map(kept);
+        this.saveFaviconCache();
       }
     } catch (e) {
       this.faviconCache = new Map();
@@ -862,6 +864,11 @@ class ShiiraBrowser {
   // Spaces, pinned tabs and favorites always come back (spaces.json).
   // Today tabs come back only with "Continue where you left off" (session.dat). All of them start asleep.
   async restoreSession() {
+    // Until the old tabs are back, saving would replace them with a half-filled window.
+    try { return await this.restoreTabs(); } finally { this.sessionRestored = true; }
+  }
+
+  async restoreTabs() {
     if (this.isLittle) { await this.loadProfiles(); this.spacesLoaded = true; this.spacesReadOnly = true; return null; }
     await this.loadSpaces();
     try {
@@ -899,9 +906,6 @@ class ShiiraBrowser {
         }
       });
 
-      // Clear the session file after successful restore
-      await window.shiiraAPI.session.clear();
-
       console.log('[Session] Restore complete');
       return { legacyActiveItemId };
     } catch (e) {
@@ -916,13 +920,19 @@ class ShiiraBrowser {
     try {
       // Spaces and pinned tabs are saved whatever the restore setting is.
       await this.saveSpacesNow?.();
-      if (localStorage.getItem('shiira-restore-session') === 'false') return true;
-      // Only save if this is the last window
-      const windowCount = await window.shiiraAPI.session.getWindowCount();
-      if (windowCount > 1) {
-        console.log('[Session] Multiple windows open, not saving session');
-        return false;
-      }
+      return await this.saveTabs();
+    } catch (e) {
+      console.error('[Session] Save failed:', e);
+      return false;
+    }
+  }
+
+  // This window's Today tabs. The other windows save their own.
+  async saveTabs() {
+    clearTimeout(this.saveTabsTimer);
+    if (this.isLittle) return false;
+    if (localStorage.getItem('shiira-restore-session') === 'false' || !this.sessionRestored) return true;
+    try {
 
       // Today tabs only; pinned tabs and favorites live in spaces.json.
       const tabsForSession = this.tabs.filter(tab => !tab.privateMode && (!tab.isHome || tab.searchState) && tab.section === 'today'
@@ -940,7 +950,13 @@ class ShiiraBrowser {
       })).filter(tab => tab.url && tab.url !== 'about:blank');
 
       // Find active tab index
-      const activeTabIndex = tabsForSession.findIndex(t => t.id === this.activeTabId);
+      let activeTab = this.tabs.find(t => t.id === this.activeTabId);
+      // A private tab is never saved; come back to the last normal tab instead.
+      if (activeTab?.privateMode) {
+        activeTab = tabsForSession.filter(t => t.spaceId === this.focusedSpaceId)
+          .sort((x, y) => (y.lastActiveAt || 0) - (x.lastActiveAt || 0))[0];
+      }
+      const activeTabIndex = tabsData.findIndex(t => t.itemId === activeTab?.itemId);
 
       const sessionData = {
         tabs: tabsData,
@@ -948,13 +964,19 @@ class ShiiraBrowser {
         timestamp: Date.now()
       };
       
-      await window.shiiraAPI.session.save(sessionData);
+      if (!await window.shiiraAPI.session.save(sessionData)) return false;
       console.log('[Session] Saved', tabsData.length, 'tabs');
       return true;
     } catch (e) {
       console.error('[Session] Save failed:', e);
       return false;
     }
+  }
+
+  // After a tab opens, closes or moves, so a crash costs a second of changes and not half a minute.
+  saveTabsSoon() {
+    clearTimeout(this.saveTabsTimer);
+    this.saveTabsTimer = setTimeout(() => void this.saveTabs(), 1000);
   }
 
   setupSessionPersistence() {
@@ -1035,7 +1057,7 @@ applyMixin(ShiiraBrowser, PageToolsMixin);         // Capture, developer mode an
 applyMixin(ShiiraBrowser, BoostsMixin);            // Site CSS and Zap
 applyMixin(ShiiraBrowser, MiniPlayerMixin);        // Background transport controls
 applyMixin(ShiiraBrowser, ShortcutSettingsMixin);  // Remappable browser commands
-applyMixin(ShiiraBrowser, DevicesMixin);           // Send pages to and from paired devices
+applyMixin(ShiiraBrowser, DevicesMixin);           // Send pages and files to other devices (PairDrop)
 applyMixin(ShiiraBrowser, ExternalLinksMixin);     // External routing and transient windows
 applyMixin(ShiiraBrowser, SidebarSyncMixin);
 applyMixin(ShiiraBrowser, ProfilesMixin);

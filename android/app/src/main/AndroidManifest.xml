@@ -292,7 +292,7 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
             tools:targetApi="34" />
 
-        <!-- Devices: pairing links and "Send to device" from the share sheet. Always asks first. -->
+        <!-- "Send to device" in the share sheet: opens PairDrop with the page ready to send. -->
         <activity
             android:name=".devices.DevicesActionActivity"
             android:exported="true"
@@ -300,12 +300,6 @@
             android:taskAffinity=""
             android:label="@string/devices_send_to_device"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="peerpayload" android:host="pair" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

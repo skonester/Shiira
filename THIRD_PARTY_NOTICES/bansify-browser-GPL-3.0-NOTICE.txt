@@ -24,10 +24,9 @@ Main changes made for Shiira:
 - Bansify Account sign-in, Bansify Sync, the report/feedback servers, avatars
   and the Bansify services dock are disabled: every inherited request to
   bansify.com fails closed (data/UpstreamServices.kt), the self-updater is off,
-  and those screens are replaced by Settings > Devices (PeerPayload Connect
-  page sharing) and a link to Shiira's GitHub issues.
-- Added the :peerpayload module and the Devices screen and incoming-page
-  dialog.
+  and those screens are replaced by Settings > Devices (page sharing with
+  PairDrop) and a link to Shiira's GitHub issues.
+- Added the Devices screen.
 
 Per Bansify Browser's README, the Bansify name, the Bansify Browser logo and the
 app icon are not covered by the GPL; Shiira uses its own name and icon. The

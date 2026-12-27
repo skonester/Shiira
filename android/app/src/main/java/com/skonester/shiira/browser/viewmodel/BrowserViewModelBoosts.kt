@@ -8,11 +8,13 @@ import com.skonester.shiira.browser.arc.boostOrigin
 import com.skonester.shiira.browser.arc.isTooBroad
 import com.skonester.shiira.browser.arc.isValidSelector
 import com.skonester.shiira.browser.browser.gecko.ArcPageBridge
+import com.skonester.shiira.browser.browser.gecko.EngineCookieSyncBridge
 import com.skonester.shiira.browser.data.BrowserOverlay
 import com.skonester.shiira.browser.data.BrowserTab
 import com.skonester.shiira.browser.data.FindInPageState
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // --- Boosts, Zap and links that open in Peek ---
@@ -28,9 +30,12 @@ internal class PageHost(private val viewModel: BrowserViewModel) : ArcPageBridge
         return ArcPageBridge.PageOptions(
             peekEnabled = !isPeek && viewModel.arcState.value.options.peekLinks,
             pinned = !isPrivate && viewModel.arcState.value.pinForTab(tabId) != null,
-            css = if (isPrivate) "" else boostOrigin(url)?.let { viewModel.boosts.value[it] }?.styleSheet().orEmpty()
+            css = if (isPrivate) "" else boostOrigin(url)?.let { viewModel.boosts.value[it] }?.styleSheet().orEmpty(),
+            console = viewModel.settings.value.developerOptionsEnabled
         )
     }
+
+    override fun onConsole(tabId: String, lines: List<ArcPageBridge.ConsoleLine>) = viewModel.onConsoleMessages(tabId, lines)
 
     override fun onPeekLink(tabId: String, url: String) {
         if (tabId == viewModel.activeTabId.value) viewModel.openPeek(url)
@@ -47,6 +52,16 @@ internal fun BrowserViewModel.watchPages() {
         combine(arcState, boosts) { state, boosts ->
             Triple(state.pins.mapNotNull { it.tabId }.toSet(), state.options.peekLinks, boosts)
         }.distinctUntilChanged().collect { ArcPageBridge.refresh() }
+    }
+    viewModelScope.launch {
+        settings.map { it.developerOptionsEnabled }.distinctUntilChanged().collect { enabled ->
+            EngineCookieSyncBridge.updatePageConsole(enabled)
+            ArcPageBridge.refresh()
+        }
+    }
+    // What a tab wrote to the console goes when the tab does.
+    viewModelScope.launch {
+        tabs.map { list -> list.map { it.id }.toSet() }.distinctUntilChanged().collect { open -> forgetConsoleOfClosedTabs(open) }
     }
 }
 

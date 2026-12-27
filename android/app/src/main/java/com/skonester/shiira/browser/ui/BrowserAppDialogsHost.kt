@@ -47,9 +47,6 @@ internal fun BrowserAppDialogsAndSheetsHost(
 ) {
     val context = LocalContext.current
 
-    // Shiira: pages sent from paired devices (PeerPayload Connect), opened only on request.
-    IncomingLinkDialogHost(onOpen = { url, title -> viewModel.createNewTab(url = url, initialTitle = title) })
-
     pendingPermission?.let { pending ->
         SitePermissionDialog(
             pending = pending,

@@ -13,6 +13,7 @@
         <exclude domain="file" path="datastore/shiira_sync_state.preferences_pb" />
         <exclude domain="file" path="datastore/browser_sync_store.preferences_pb" />
         <exclude domain="file" path="mozilla" />
+        <exclude domain="file" path="connect" />
         <exclude domain="sharedpref" path="shiira_profiles_store.xml" />
         <exclude domain="sharedpref" path="shiira_addresses_store.xml" />
         <exclude domain="sharedpref" path="shiira_installed_webapps.xml" />
@@ -30,6 +31,7 @@
         <exclude domain="file" path="datastore/shiira_sync_state.preferences_pb" />
         <exclude domain="file" path="datastore/browser_sync_store.preferences_pb" />
         <exclude domain="file" path="mozilla" />
+        <exclude domain="file" path="connect" />
         <exclude domain="sharedpref" path="shiira_profiles_store.xml" />
         <exclude domain="sharedpref" path="shiira_addresses_store.xml" />
         <exclude domain="sharedpref" path="shiira_installed_webapps.xml" />

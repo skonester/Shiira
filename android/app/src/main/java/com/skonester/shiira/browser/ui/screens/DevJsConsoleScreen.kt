@@ -72,12 +72,13 @@ internal fun DevJsConsoleScreen(
     var filter by remember { mutableStateOf(ConsoleFilter.ALL) }
     var inputCode by remember { mutableStateOf("") }
 
-    val filteredEntries = remember(consoleEntries, filter) {
+    val filteredEntries = remember(consoleEntries, filter, activeTab.id) {
+        val tabEntries = consoleEntries.filter { it.tabId == activeTab.id }
         when (filter) {
-            ConsoleFilter.ALL -> consoleEntries
-            ConsoleFilter.LOG -> consoleEntries.filter { it.level == DeveloperModeTools.ConsoleLevel.LOG }
-            ConsoleFilter.WARN -> consoleEntries.filter { it.level == DeveloperModeTools.ConsoleLevel.WARN }
-            ConsoleFilter.ERROR -> consoleEntries.filter { it.level == DeveloperModeTools.ConsoleLevel.ERROR }
+            ConsoleFilter.ALL -> tabEntries
+            ConsoleFilter.LOG -> tabEntries.filter { it.level == DeveloperModeTools.ConsoleLevel.LOG }
+            ConsoleFilter.WARN -> tabEntries.filter { it.level == DeveloperModeTools.ConsoleLevel.WARN }
+            ConsoleFilter.ERROR -> tabEntries.filter { it.level == DeveloperModeTools.ConsoleLevel.ERROR }
         }
     }
 

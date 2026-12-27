@@ -186,14 +186,7 @@ export const SplitPeekMixin = {
       this.injectCosmeticCSS?.(webview, event.url);
       this.injectForcedDarkMode?.(webview, event.url);
     });
-    webview.addEventListener('dom-ready', () => {
-      try {
-        const current = webview.getURL();
-        this.injectPasswordAutofill?.(webview, current);
-      } catch (error) {
-        // Not attached yet.
-      }
-    });
+    this.setupPasswordAutofill?.(webview);
     webview.src = url;
     this.peekHost.replaceChildren(webview);
     this.peekWebview = webview;
@@ -229,6 +222,7 @@ export const SplitPeekMixin = {
   closePeek() {
     if (!this.peekOverlay || this.peekOverlay.classList.contains('hidden')) return;
     this.peekOverlay.classList.add('hidden');
+    this.hideAutofillPopup?.(this.peekWebview);
     this.peekHost.replaceChildren();
     this.peekWebview = null;
     this.peekSource = null;

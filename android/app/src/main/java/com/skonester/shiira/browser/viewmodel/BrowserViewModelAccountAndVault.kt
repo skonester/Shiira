@@ -34,7 +34,7 @@ fun BrowserViewModel.dismissSignInError() {
 }
 
 // Shiira: there is no Shiira account. Every "sign in" entry point opens
-// Settings > Devices, where devices pair through PeerPayload Connect.
+// Settings > Devices, which sends pages with PairDrop.
 fun BrowserViewModel.startShiiraSignIn() {
     openOverlay(BrowserOverlay.Settings(SettingsSubScreen.SHIIRA_ACCOUNT))
 }

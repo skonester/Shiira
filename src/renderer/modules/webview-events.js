@@ -7,6 +7,7 @@ import { linkRoutingScript } from './link-routing.js';
 export const WebviewEventsMixin = {
   setupWebviewEvents(webview, tabId) {
     const self = this;
+    self.setupPasswordAutofill(webview);
     
     // Close bookmark context menus when webview receives focus (user clicked inside)
     webview.addEventListener('focus', () => {
@@ -97,7 +98,6 @@ export const WebviewEventsMixin = {
       console.log('[Webview] did-navigate event for:', e.url);
       self.injectCosmeticCSS(webview, e.url);
       self.injectAdBlockScript(webview, e.url);
-      self.injectPasswordAutofill(webview, e.url);
       self.injectLinkRouting(webview, e.url);
       self.injectForcedDarkMode?.(webview, e.url);
     });
@@ -110,7 +110,6 @@ export const WebviewEventsMixin = {
           self.restoreTabScroll?.(self.tabs.find(t => t.id === tabId), webview, url);
           self.injectAdBlockScript(webview, url);
           self.injectCosmeticCSS(webview, url);
-          self.injectPasswordAutofill(webview, url);
           self.injectLinkRouting(webview, url);
           self.injectForcedDarkMode?.(webview, url);
           if (tabId === self.activeTabId) self.updateDeveloperMode?.();
@@ -195,7 +194,8 @@ export const WebviewEventsMixin = {
       console.log('[Webview] Page became responsive again:', tabId);
     });
     
-    // Console message handling for ad blocking and passwords
+    // Console messages come from the page itself, so they may only do what a page
+    // could do anyway. Never answer one with private data.
     webview.addEventListener('console-message', (e) => {
       if (e.message && e.message.startsWith('[SHIIRA_PEEK_LINK] ')) {
         const url = e.message.slice('[SHIIRA_PEEK_LINK] '.length).trim();
@@ -207,7 +207,7 @@ export const WebviewEventsMixin = {
 
       if (e.message && e.message.startsWith('[SHIIRA_OPEN_LINK] ')) {
         const url = e.message.slice('[SHIIRA_OPEN_LINK] '.length).trim();
-        if (url && url !== 'about:blank') {
+        if (/^https?:\/\//i.test(url)) {
           self.openLinkInTabOnce(url, tabId);
         }
         return;

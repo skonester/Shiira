@@ -120,7 +120,10 @@ export const ExtensionsMixin = {
       return;
     }
     const profileName = this.profiles?.find(p => p.id === prompt.profileId)?.name || 'Default';
-    document.getElementById('extension-install-title').textContent = `Add “${prompt.name}” to the ${profileName} profile?`;
+    const more = prompt.kind === 'permissions';
+    document.getElementById('extension-install-title').textContent = more
+      ? `Give “${prompt.name}” more access in the ${profileName} profile?` : `Add “${prompt.name}” to the ${profileName} profile?`;
+    document.getElementById('extension-install-allow').textContent = more ? 'Allow' : 'Add Extension';
     const icon = document.getElementById('extension-install-icon');
     if (prompt.icon) {
       icon.src = prompt.icon;
@@ -131,7 +134,7 @@ export const ExtensionsMixin = {
     const list = document.getElementById('extension-install-permissions');
     const intro = document.getElementById('extension-install-intro');
     if (prompt.permissions?.length) {
-      intro.textContent = 'It will be able to:';
+      intro.textContent = more ? 'It is asking to:' : 'It will be able to:';
       list.replaceChildren(...prompt.permissions.map((text) => {
         const item = document.createElement('li');
         item.textContent = text;
@@ -153,7 +156,7 @@ export const ExtensionsMixin = {
     this.extensionDialog?.classList.add('hidden');
     if (!prompt) return;
     window.shiiraAPI.extensions.decideInstall(prompt.id, ok);
-    if (ok) this.setStatus?.(`Adding ${prompt.name}…`, 3000);
+    if (ok && prompt.kind !== 'permissions') this.setStatus?.(`Adding ${prompt.name}…`, 3000);
   },
 
   renderExtensionSettings() {

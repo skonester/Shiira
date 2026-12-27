@@ -6,8 +6,8 @@ import java.net.URI
 /**
  * Shiira for Android is a fork of Bansify Browser. Bansify's own servers
  * (account sign-in, sync, reports, notifications, avatars on *.bansify.com)
- * belong to that project and are never contacted by Shiira; PeerPayload
- * Connect is Shiira's only cross-device channel. The inherited self-updater is
+ * belong to that project and are never contacted by Shiira; PairDrop, in
+ * a normal tab, is Shiira's only cross-device channel. The inherited self-updater is
  * off too until Shiira publishes its own Android release feed.
  *
  * Every inherited network call that could reach those services passes through

@@ -16,8 +16,7 @@ class ShiiraApplication : Application() {
             runCatching { com.skonester.shiira.browser.browser.ExitDataCleaner.runColdStartCleanupIfNeeded(this) }
             // Shiira: report replies lived on Bansify's servers; keep the job unscheduled.
             runCatching { com.skonester.shiira.browser.browser.ReportReplyCheckJobService.syncSchedule(this, false) }
-            // Reconnect to paired devices only if the user turned device sharing on.
-            runCatching { com.skonester.shiira.browser.devices.ShiiraDevices.startIfEnabled(this) }
+            runCatching { com.skonester.shiira.browser.devices.PairDrop.removeOldDeviceSharing(this) }
         }
     }
 

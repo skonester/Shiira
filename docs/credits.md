@@ -9,7 +9,7 @@ This document credits the contributors, historical creators, and underlying libr
 The modern **Shiira Browser** is a fully Electron-based web browser reimagining and homage to the classic Mac OS X Shiira web browser.
 
 * **Core Shell & Execution Engine**: Developed on top of **Electron**, **Chromium**, and **Node.js**.
-* **Modern Codebase License**: The reimagined Electron repository and all its modern, functional browser modules are released under the **GNU General Public License v3 (GPL-3.0-only)**.
+* **Modern Codebase License**: The reimagined Electron repository and all its modern, functional browser modules are released under the **GNU General Public License v3 (GPL-3.0-only)**. The full text is in [`LICENSE`](../LICENSE).
 
 ---
 
@@ -45,27 +45,27 @@ SOFTWARE.
 
 ## Silver Browser Attribution (Apache License 2.0)
 
-Shiira's **Shield** (encrypted DNS / DNS-over-HTTPS) feature and the **Safe Folder** and PIN/Touch ID unlock gate of the **Vault** are adapted from [Silver Browser](https://github.com/nichin-labs/silver) by **Hitroo Labs**, released under the Apache License 2.0. The adapted code was reworked to fit Shiira's existing architecture (plain JS/CommonJS instead of TypeScript, Shiira's own OS-keychain-backed encryption key instead of Silver's machine-fingerprint key, Shiira's own UI panel/menu conventions). Silver Browser's "Ghost" AI agent and everything that supports it were **not** used anywhere in Shiira.
+Shiira's **Shield** (encrypted DNS / DNS-over-HTTPS) feature and the **Safe Folder** and PIN/Touch ID unlock gate of the **Vault** are adapted from Silver Browser by **Hitroo Labs**, released under the Apache License 2.0. The adapted code was reworked to fit Shiira's existing architecture (plain JS/CommonJS instead of TypeScript, Shiira's own OS-keychain-backed encryption key instead of Silver's machine-fingerprint key, Shiira's own UI panel/menu conventions). Silver Browser's "Ghost" AI agent and everything that supports it were **not** used anywhere in Shiira.
 
-A verbatim copy of the Apache License 2.0 is included at [`THIRD_PARTY_NOTICES/APACHE-2.0.txt`](THIRD_PARTY_NOTICES/APACHE-2.0.txt), as required by the license.
+A verbatim copy of the Apache License 2.0 is included at [`THIRD_PARTY_NOTICES/APACHE-2.0.txt`](../THIRD_PARTY_NOTICES/APACHE-2.0.txt), as required by the license.
 
 ---
 
 ## Zenium Attribution (Apache License 2.0)
 
-Shiira's first-run setup, settings layout, and custom color wheel were adapted from the corresponding Zenium browser features by Bennett Buhner. The implementation was rewritten for Shiira's plain JavaScript renderer and existing browser preferences. Zenium is licensed under the Apache License 2.0; its license and copyright notice are included at [`THIRD_PARTY_NOTICES/zenium-APACHE-2.0.txt`](THIRD_PARTY_NOTICES/zenium-APACHE-2.0.txt).
+Shiira's first-run setup, settings layout, and custom color wheel were adapted from the corresponding Zenium browser features by Bennett Buhner. The implementation was rewritten for Shiira's plain JavaScript renderer and existing browser preferences. Zenium is licensed under the Apache License 2.0; its license and copyright notice are included at [`THIRD_PARTY_NOTICES/zenium-APACHE-2.0.txt`](../THIRD_PARTY_NOTICES/zenium-APACHE-2.0.txt).
 
 ## Bansify Browser Attribution (GPL-3.0-only)
 
-Shiira for Android (the `android/` folder) is a modified version of [Bansify Browser](https://github.com/Bansify/browser), a GeckoView browser by **BansifyOfficial**, **Pawan Kumar Meena** and contributors, under the GNU General Public License v3 (GPL-3.0-only). It is renamed and re-iconed as Shiira, as Bansify's trademark terms require of forks. Bansify Account, Sync, report servers and the self-updater are disabled, and device pairing uses PeerPayload Connect instead. See [the Bansify Browser notice](THIRD_PARTY_NOTICES/bansify-browser-GPL-3.0-NOTICE.txt) and [the full license](THIRD_PARTY_NOTICES/GPL-3.0.txt).
+Shiira for Android (the `android/` folder) is a modified version of [Bansify Browser](https://github.com/Bansify/browser), a GeckoView browser by **BansifyOfficial**, **Pawan Kumar Meena** and contributors, under the GNU General Public License v3 (GPL-3.0-only). It is renamed and re-iconed as Shiira, as Bansify's trademark terms require of forks. Bansify Account, Sync, report servers and the self-updater are disabled, and pages are sent to other devices with PairDrop instead. See [the Bansify Browser notice](../THIRD_PARTY_NOTICES/bansify-browser-GPL-3.0-NOTICE.txt) and [the full license](../THIRD_PARTY_NOTICES/GPL-3.0.txt).
 
-## PeerPayload Attribution (Apache License 2.0)
+## PairDrop
 
-Device pairing, contact cards, end-to-end encrypted envelopes and the mailbox client used to send pages between Shiira devices (desktop and Android) come from [PeerPayload](https://github.com/Aditya-Karn234/PeerPayload) Connect, copyright 2026 **Aditya Karn**, under the Apache License 2.0. Shiira vendors the protocol and part of Connect's client core in `src/main/connect/peerpayload/`, replaces the native key generator with a JavaScript one, and adds its own link message; the changes are listed in that folder's `README.md`. On Android, its Kotlin protocol and mailbox client are in `android/peerpayload/`, with the same changes listed in that folder's `README.md`. The license and NOTICE are included at [`THIRD_PARTY_NOTICES/peerpayload-APACHE-2.0.txt`](THIRD_PARTY_NOTICES/peerpayload-APACHE-2.0.txt).
+Settings → Devices opens [PairDrop](https://github.com/schlagmichdoch/PairDrop) by **schlagmichdoch** and contributors (GPL-3.0), by default at [pairdrop.net](https://pairdrop.net). Shiira doesn't include its code.
 
 ## Orbe Attribution (MIT License)
 
-Browser bookmark readers, the Netscape HTML parser, clean-link copying, Zap selector validation, keep-alive site rules, and synthetic bookmark fixtures are adapted from [Orbe](https://github.com/amadoubaui/orbe), copyright (c) 2026 **Amadou Ba (PIXEWORK)**, under the MIT License. The MRU switcher, Boosts editor, split layouts, capture tools and background media workflows were adapted to Shiira's existing renderer and session architecture. The complete license is included in [`THIRD_PARTY_NOTICES/orbe-MIT.txt`](THIRD_PARTY_NOTICES/orbe-MIT.txt).
+Browser bookmark readers, the Netscape HTML parser, clean-link copying, Zap selector validation, keep-alive site rules, and synthetic bookmark fixtures are adapted from [Orbe](https://github.com/amadoubaui/orbe), copyright (c) 2026 **Amadou Ba (PIXEWORK)**, under the MIT License. The MRU switcher, Boosts editor, split layouts, capture tools and background media workflows were adapted to Shiira's existing renderer and session architecture. The complete license is included in [`THIRD_PARTY_NOTICES/orbe-MIT.txt`](../THIRD_PARTY_NOTICES/orbe-MIT.txt).
 
 The shortcut canonicalizer and defaults/override/conflict workflow, host/path routing rules, and Little-window promotion workflow also follow Orbe's `shortcuts.js`, `prefs.js` and `little.js`. Little Shiira reuses Shiira's existing sandboxed webviews and player, with its own English UI and main-process delivery acknowledgements.
 
@@ -75,15 +75,15 @@ Profiles per Space follow Orbe's persistent Chromium session model. Notes text b
 
 ## Silas Attribution (MIT License)
 
-The downloads panel, the confirmation step for downloaded programs, and the one-day lifetime of the ad-block lists are adapted from [Silas](https://github.com/redtied/Silas), copyright (c) 2026 **Silas**, under the MIT License. Find in page, the link preview, load error pages, and restoring the scroll position of sleeping tabs follow Silas's behavior and were written for Shiira's `<webview>` renderer. Silas's AI agent, wallet, chat and licensing were **not** used. The complete license is included in [`THIRD_PARTY_NOTICES/silas-MIT.txt`](THIRD_PARTY_NOTICES/silas-MIT.txt).
+The downloads panel, the confirmation step for downloaded programs, and the one-day lifetime of the ad-block lists are adapted from [Silas](https://github.com/redtied/Silas), copyright (c) 2026 **Silas**, under the MIT License. Find in page, the link preview, load error pages, and restoring the scroll position of sleeping tabs follow Silas's behavior and were written for Shiira's `<webview>` renderer. Silas's AI agent, wallet, chat and licensing were **not** used. The complete license is included in [`THIRD_PARTY_NOTICES/silas-MIT.txt`](../THIRD_PARTY_NOTICES/silas-MIT.txt).
 
 ---
 
 ## Bundled fonts (SIL Open Font License 1.1)
 
-- [Onest](https://github.com/googlefonts/onest), copyright 2021 The Onest Project Authors, is the interface font. License: [`THIRD_PARTY_NOTICES/onest-OFL.txt`](THIRD_PARTY_NOTICES/onest-OFL.txt).
-- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), copyright 2020 The JetBrains Mono Project Authors, is used for code and shortcut keys. License: [`THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt`](THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt).
-- Shiira for Android includes DM Sans, Inter, JetBrains Mono, Lora, Manrope, Outfit, Plus Jakarta Sans and Space Grotesk. Copyrights and license: [`THIRD_PARTY_NOTICES/android-fonts-OFL.txt`](THIRD_PARTY_NOTICES/android-fonts-OFL.txt).
+- [Onest](https://fonts.google.com/specimen/Onest), copyright 2021 The Onest Project Authors, is the interface font. License: [`THIRD_PARTY_NOTICES/onest-OFL.txt`](../THIRD_PARTY_NOTICES/onest-OFL.txt).
+- [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), copyright 2020 The JetBrains Mono Project Authors, is used for code and shortcut keys. License: [`THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt`](../THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt).
+- Shiira for Android includes DM Sans, Inter, JetBrains Mono, Lora, Manrope, Outfit, Plus Jakarta Sans and Space Grotesk. Copyrights and license: [`THIRD_PARTY_NOTICES/android-fonts-OFL.txt`](../THIRD_PARTY_NOTICES/android-fonts-OFL.txt).
 
 ---
 
@@ -91,7 +91,7 @@ The downloads panel, the confirmation step for downloaded programs, and the one-
 
 Shiira's Arc-style sidebar follows [Solamar](https://github.com/Bambeek/solamar) by **Bambeek**: spaces, favorites shared by every space, pinned tabs with folders, today tabs that archive themselves, tab sleep, the command bar, split view, Peek, the Arc importer, and Chrome extension support. The Arc sidebar parser (`src/main/arc-importer.js`) and its tests are adapted from Solamar's `arc-parse.ts`, and the extension service (`src/main/extensions-service.js`) from Solamar's `extensions.ts`; the rest was written for Shiira's plain JavaScript `<webview>` renderer. Solamar is licensed GPL-3.0-or-later and is used here under GPL-3.0, Shiira's own license. Solamar's AI agent and Claude Code server are **not** included.
 
-Chrome extensions use [electron-chrome-extensions](https://github.com/samuelmaddock/electron-browser-shell) and [electron-chrome-web-store](https://github.com/samuelmaddock/electron-browser-shell) by Samuel Maddock, both under the MIT License. See [`THIRD_PARTY_NOTICES/solamar-GPL-3.0-NOTICE.txt`](THIRD_PARTY_NOTICES/solamar-GPL-3.0-NOTICE.txt).
+Chrome extensions use [electron-chrome-extensions](https://github.com/samuelmaddock/electron-browser-shell) and [electron-chrome-web-store](https://github.com/samuelmaddock/electron-browser-shell) by Samuel Maddock, both under the MIT License. See [`THIRD_PARTY_NOTICES/solamar-GPL-3.0-NOTICE.txt`](../THIRD_PARTY_NOTICES/solamar-GPL-3.0-NOTICE.txt).
 
 ---
 
@@ -99,7 +99,7 @@ Chrome extensions use [electron-chrome-extensions](https://github.com/samuelmadd
 
 Shiira's expanded Arc migration and command-bar site search are adapted from [YARC / Arc Shell](https://github.com/yenebeb/arc-shell) by **YARC contributors**, using the local `yarc-main` source snapshot. This includes modern and legacy sidebar layouts, all profiles' favorites, archives, copied Arc folders, cached PNG icons, and history read from temporary SQLite copies. The sanitized Arc sample used in tests also comes from YARC. Matching-tab priority, archive search, Shift+Enter split view, and pinned-link Peek follow YARC's behavior and are implemented for Shiira's renderer.
 
-YARC is GPL-3.0-or-later; these adaptations are used under GPL-3.0. See [the YARC notice](THIRD_PARTY_NOTICES/yarc-GPL-3.0-NOTICE.txt) and [the full license](THIRD_PARTY_NOTICES/GPL-3.0.txt).
+YARC is GPL-3.0-or-later; these adaptations are used under GPL-3.0. See [the YARC notice](../THIRD_PARTY_NOTICES/yarc-GPL-3.0-NOTICE.txt) and [the full license](../THIRD_PARTY_NOTICES/GPL-3.0.txt).
 
 ---
 
@@ -118,7 +118,7 @@ The original Shiira web browser was created and primarily developed by **Makoto 
   * **Tailored Aesthetics**: Comprehensive window themes and custom appearances, allowing users to style the frame.
 
 ### Original Shiira Project License (BSD-3-Clause)
-The historical Shiira browser was released under the **3-Clause BSD License**. We preserve and acknowledge their licensing terms here for historical continuity and legal integrity:
+The historical Shiira browser was released under the **3-Clause BSD License**. This does not change the license of this repository's own code, which is GPL-3.0-only. We preserve and acknowledge their licensing terms here for historical continuity and legal integrity:
 
 ```text
 Copyright © Shiira Project. All rights reserved.
@@ -142,18 +142,18 @@ stream selection, shared extraction and bounded recovery to Electron. The
 JavaScript stream resolver uses [YouTube.js](https://github.com/LuanRT/YouTube.js)
 (MIT), and the adaptive player uses [Shaka Player](https://github.com/shaka-project/shaka-player)
 (Apache 2.0 and included component licenses). See
-[`THIRD_PARTY_NOTICES/litube-GPL-3.0-NOTICE.txt`](THIRD_PARTY_NOTICES/litube-GPL-3.0-NOTICE.txt).
+[`THIRD_PARTY_NOTICES/litube-GPL-3.0-NOTICE.txt`](../THIRD_PARTY_NOTICES/litube-GPL-3.0-NOTICE.txt).
 
 HLS-only playback for the visionOS and iOS clients, server-issued visitor IDs
 and iOS visitor rotation follow [Stream Tube](https://github.com/Avaneesh-Inamdar/Stream-Tube-Desktop)'s
 `src/api/streams.rs` (MIT, Copyright (c) 2026 Avaneesh Inamdar). See
-[`THIRD_PARTY_NOTICES/stream-tube-MIT.txt`](THIRD_PARTY_NOTICES/stream-tube-MIT.txt).
+[`THIRD_PARTY_NOTICES/stream-tube-MIT.txt`](../THIRD_PARTY_NOTICES/stream-tube-MIT.txt).
 
 Playback diagnostics use FastPix, Inc's MIT-licensed Shaka analytics adapter
 1.0.7 from the supplied `shaka-player-analytics-main` project, adapted to use
 Shiira's local collector. The FastPix cloud core is not bundled. See the
-[adapter notes](src/preload/vendor/shaka-player-analytics/README.md) and
-[retained MIT license](THIRD_PARTY_NOTICES/fastpix-shaka-analytics-MIT.txt).
+[adapter notes](../src/preload/vendor/shaka-player-analytics/README.md) and
+[retained MIT license](../THIRD_PARTY_NOTICES/fastpix-shaka-analytics-MIT.txt).
 
 Our modern browser shell utilizes the following open-source frameworks and dependencies:
 
@@ -165,16 +165,10 @@ Our modern browser shell utilizes the following open-source frameworks and depen
 | [better-sqlite3](https://github.com/WiseLibs/better-sqlite3) | High-speed SQLite3 bindings for historical/settings storage | MIT |
 | [darkreader](https://github.com/darkreader/darkreader) | Real-time dark mode styles for web content | MIT |
 | [electron-log](https://github.com/megahertz/electron-log) | Diagnostic logging utility | MIT |
-| [electron-updater](https://github.com/develar/electron-updater) | Seamless over-the-air app updates | MIT |
-| [electron-widevinecdm](https://github.com/castlabs/electron-widevinecdm) | Widevine DRM helper for streaming media | MIT |
+| [electron-updater](https://github.com/electron-userland/electron-builder) | Seamless over-the-air app updates | MIT |
+| [electron-widevinecdm](https://www.npmjs.com/package/electron-widevinecdm) | Widevine DRM helper for streaming media | MIT |
 | [keytar](https://github.com/atom/node-keytar) | Integration with native credential storage (Keychain, Credential Manager) | MIT |
-| [ws](https://github.com/websockets/ws) | WebSocket client for the Devices mailbox connection | MIT |
-| [qrcode](https://github.com/soldair/node-qrcode) | Draws the Devices pairing QR code | MIT |
-| [BoofCV](https://github.com/lessthanoptimal/BoofCV) | Reads pairing QR codes from the camera, and draws them, in Shiira for Android | Apache 2.0 |
-| [Trove](https://bitbucket.org/trove4j/trove) (trove4j) | Collections library used by BoofCV | [LGPL 2.1](THIRD_PARTY_NOTICES/trove-LGPL-2.1.txt) |
-| [GeckoView](https://geckoview.dev) | Browser engine of Shiira for Android | [MPL 2.0](THIRD_PARTY_NOTICES/geckoview-MPL-2.0.txt) |
-| [Bouncy Castle](https://www.bouncycastle.org) | Encryption for paired devices in Shiira for Android | [MIT](THIRD_PARTY_NOTICES/android-libraries.txt) |
-| [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) | Camera preview, autofocus and zoom for the pairing-code scanner | Apache 2.0 |
+| [GeckoView](https://geckoview.dev) | Browser engine of Shiira for Android | [MPL 2.0](../THIRD_PARTY_NOTICES/geckoview-MPL-2.0.txt) |
 | [three](https://github.com/mrdoob/three.js) | Three.js WebGL library for aesthetic background visual effects | MIT |
 | [jimp](https://github.com/jimp-dev/jimp) | Image manipulation utility for processing custom icons | MIT |
 | [rcedit](https://github.com/electron/rcedit) | Native executable modification utility for Windows | MIT |

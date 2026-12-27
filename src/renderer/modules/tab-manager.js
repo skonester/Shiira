@@ -336,6 +336,7 @@ export const TabManagerMixin = {
   },
 
   closeTab(tabId, skipAnimation = false) {
+    this.hideAutofillPopup?.();
     const tabIndex = this.tabs.findIndex(t => t.id === tabId);
     if (tabIndex === -1) return;
 
@@ -403,6 +404,7 @@ export const TabManagerMixin = {
   },
 
   switchTab(tabId) {
+    if (tabId !== this.activeTabId) this.hideAutofillPopup?.();
     const previousId = this.activeTabId;
     const tab = this.tabs.find(t => t.id === tabId);
     if (!tab) return;
@@ -743,14 +745,14 @@ export const TabManagerMixin = {
       // Cache favicon
       try {
         const domain = getDomain(tab.url || tab.webview?.getURL());
-        if (domain) {
+        if (domain && !tab.privateMode) {
           this.faviconCache.set(domain, { url: faviconUrl, timestamp: Date.now() });
           this.saveFaviconCache();
         }
       } catch (e) {}
 
       // Update history
-      if (tab.url) {
+      if (tab.url && !tab.privateMode) {
         this.updateHistoryFavicon(tab.url, faviconUrl);
       }
       if (tab.section !== 'today') this.saveSpacesSoon?.();

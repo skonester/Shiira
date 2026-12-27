@@ -72,6 +72,7 @@ require('./workspace-service').installWorkspaces({ app, ipcMain, BrowserWindow, 
   isTrusted: isBrowserChromeSender, hasProfile: id => profilesService.has(id) });
 let configurePageSession = () => {};
 const { encryptSession, decryptSession } = require('./session-crypto');
+const { SessionStore } = require('./session-store');
 const permissionSessions = new WeakSet();
 const { PageShortcuts } = require('./page-shortcuts');
 const pageShortcuts = new PageShortcuts(ipcMain);
@@ -112,8 +113,28 @@ require('./page-tools-service').installPageTools({ ipcMain, webContents: require
 // Initialize Shield (encrypted DNS / DNS-over-HTTPS)
 const dnsShield = new DnsShield();
 
-// Vault (Safe Folder) is created once PasswordService's encryption key is ready - see app.whenReady()
+// The Safe Folder uses the password service's key, so it opens after it. If the
+// credential store fails, the next use tries again.
 let vaultService = null;
+let passwordStart = null;
+async function openPasswords({ needsKey = true } = {}) {
+  passwordStart ||= passwordService.initialize();
+  try { await passwordStart; } catch (error) {
+    passwordStart = null;
+    if (needsKey || !passwordService.db) throw error;
+  }
+  return passwordService;
+}
+async function openVault() {
+  await openPasswords();
+  if (vaultService) return vaultService;
+  vaultService = new VaultService(passwordService.keys, app.getPath('userData'));
+  try {
+    vaultService.reencryptOldFiles();
+    if (passwordService.keys.complete) passwordService.masterKey.removeFile();
+  } catch (error) { log.error('[Safe Folder] Could not finish moving files to the main key:', error.message); }
+  return vaultService;
+}
 
 // Initialize Ad Blocker (network blocking)
 const adBlocker = getAdBlocker();
@@ -232,26 +253,8 @@ let mainWindow = null;
 
 // Track all open browser windows for session management
 const browserWindows = new Set();
-// Devices: page sharing with the user's other Shiira browsers. Off until turned on in Settings.
-const devicesService = (() => {
-  const { DevicesService, installDevices } = require('./connect/devices-service');
-  const toWindows = (channel, payload) => {
-    const windows = [...browserWindows].filter(win => !win.isDestroyed());
-    const focused = BrowserWindow.getFocusedWindow();
-    const front = windows.includes(focused) ? focused : windows[0];
-    for (const win of windows) win.webContents.send(channel, payload, win === front);
-  };
-  const service = new DevicesService({
-    dir: path.join(app.getPath('userData'), 'connect'),
-    onChange: snapshot => toWindows('devices-changed', snapshot),
-    onLinks: links => toWindows('devices-links', links),
-    log: message => log.info('[Devices]', message)
-  });
-  installDevices({ ipcMain, isTrusted: isBrowserChromeSender, service,
-    qrSvg: text => require('qrcode').toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }) });
-  return service;
-})();
 const sitePopupOwners = new WeakMap();
+const sitePopupSources = new WeakMap(); // Popup -> the id of the tab it came from
 let externalLinks = null;
 externalLinks = new (require('./external-links-service').ExternalLinksService)({ app, ipcMain, BrowserWindow, isTrusted: isBrowserChromeSender,
   getSpaces: () => spacesService.load()?.spaces || [],
@@ -264,60 +267,17 @@ externalLinks = new (require('./external-links-service').ExternalLinksService)({
     return mainWindow;
   } });
 
-// Session file path for tab persistence
-function getSessionFilePath() {
-  return path.join(app.getPath('userData'), 'session.dat'); // Changed to .dat to indicate encrypted
-}
+// Open tabs of every window, encrypted in session.dat
+const sessionStore = new SessionStore({ encrypt: encryptSession, decrypt: decryptSession });
 
-// Save session data (encrypted)
-function saveSession(sessionData) {
-  try {
-    fs.writeFileSync(getSessionFilePath(), encryptSession(sessionData), 'utf8');
-    console.log('[Session] Saved', sessionData.tabs?.length || 0, 'tabs (encrypted)');
-  } catch (e) {
-    console.error('[Session] Failed to save:', e);
-  }
-}
-
-// Load session data (decrypt)
-function loadSession() {
-  try {
-    const sessionPath = getSessionFilePath();
-    if (fs.existsSync(sessionPath)) {
-      const encryptedData = fs.readFileSync(sessionPath, 'utf8');
-      const data = decryptSession(encryptedData);
-      if (data) {
-        console.log('[Session] Loaded', data.tabs?.length || 0, 'tabs (decrypted)');
-        return data;
-      }
-    }
-    
-    // Try legacy unencrypted session.json for migration
-    const legacyPath = path.join(app.getPath('userData'), 'session.json');
-    if (fs.existsSync(legacyPath)) {
-      console.log('[Session] Migrating from legacy unencrypted session');
-      const data = JSON.parse(fs.readFileSync(legacyPath, 'utf8'));
-      // Delete legacy file after successful read
-      fs.unlinkSync(legacyPath);
-      return data;
-    }
-  } catch (e) {
-    console.error('[Session] Failed to load:', e);
-  }
-  return null;
-}
-
-// Clear session (called after successful restore)
-function clearSession() {
-  try {
-    const sessionPath = getSessionFilePath();
-    if (fs.existsSync(sessionPath)) {
-      fs.unlinkSync(sessionPath);
-      console.log('[Session] Cleared');
-    }
-  } catch (e) {
-    console.error('[Session] Failed to clear:', e);
-  }
+// Opens the other windows from last time once the first one is on screen.
+function reopenOtherWindows(firstWindow) {
+  if (!sessionStore.hasWaiting()) return;
+  const open = () => {
+    while (sessionStore.hasWaiting()) openExtraWindow({ restored: true });
+  };
+  if (firstWindow.isVisible()) open();
+  else firstWindow.once('show', open);
 }
 
 // Handle keyboard shortcuts globally
@@ -373,7 +333,10 @@ function routeWindowOpen(contents, details = {}) {
   }
 
   console.log('[WebContents] Link routed to Shiira tab');
-  parentWindow.webContents.send('open-url-in-new-tab', url);
+  // The new tab must stay in the page's own Space and privacy mode.
+  parentWindow.webContents.send('open-url-in-new-tab', url, {
+    id: sitePopupSources.get(contents) ?? contents.id, isPrivate: !contents.session.isPersistent()
+  });
   return { action: 'deny' };
 }
 
@@ -427,6 +390,7 @@ app.on('web-contents-created', (event, contents) => {
     if (!owner || owner.isDestroyed()) { popup.destroy(); return; }
     const popupContents = popup.webContents;
     sitePopupOwners.set(popupContents, owner);
+    sitePopupSources.set(popupContents, sitePopupSources.get(contents) ?? contents.id);
     configurePageSession(popup.webContents.session);
     popup.setMenu(null);
     // The native title is controlled by browser code so the current address
@@ -758,6 +722,9 @@ function createWindow(startupSplash) {
     adBlocker.attachPageSession(activeSession);
   };
 
+  const windowId = mainWindow.webContents.id;
+  if (browserWindows.size === 0) sessionStore.startFirstWindow(windowId);
+
   // Load the browser UI
   mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
@@ -774,6 +741,7 @@ function createWindow(startupSplash) {
 
   mainWindow.on('closed', () => {
     browserWindows.delete(mainWindow);
+    sessionStore.windowClosed(windowId);
     console.log('[Session] Window closed. Remaining windows:', browserWindows.size);
     mainWindow = null;
   });
@@ -803,10 +771,12 @@ app.whenReady().then(async () => {
   const startupSplash = createStartupSplash({ app, BrowserWindow, ipcMain });
   browserSettings.initialize(path.join(app.getPath('userData'), 'browser-settings.json'));
   spacesService.initialize(path.join(app.getPath('userData'), 'spaces.json'));
+  sessionStore.initialize(path.join(app.getPath('userData'), 'session.dat'), path.join(app.getPath('userData'), 'session.json'));
   profilesService.initialize(path.join(app.getPath('userData'), 'profiles.json'));
   shortcutsService.initialize(path.join(app.getPath('userData'), 'shortcuts.json'));
   downloadsService.initialize(path.join(app.getPath('userData'), 'downloads.json'), path.join(app.getPath('userData'), 'unconfirmed-downloads'));
-  try { devicesService.startIfEnabled(); } catch (error) { log.warn('[Devices] could not start:', error.message); }
+  // Keys and pairings of the PeerPayload device sharing that 1.0 and 1.1 had.
+  fs.rm(path.join(app.getPath('userData'), 'connect'), { recursive: true, force: true }, () => {});
   // Install/update Widevine without holding offline browser startup on a download.
   if (components) {
     components.whenReady().then(() => {
@@ -860,12 +830,7 @@ app.whenReady().then(async () => {
     dnsShield.enable();
   }
 
-  passwordService.initialize().then(() => {
-    // Vault (Safe Folder) reuses the same OS-keychain-backed key as the password manager.
-    vaultService = new VaultService(passwordService.encryptionKey, app.getPath('userData'));
-  }).catch((error) => {
-    console.error('[Password Service] Failed to initialize:', error.message);
-  });
+  openVault().catch((error) => log.error('[Passwords]', error.message));
 
   // Initialize ad-blocker with bundled filter lists
   const rulesDir = app.isPackaged
@@ -928,7 +893,9 @@ app.whenReady().then(async () => {
   });
 });
 
-app.on('will-quit', () => { downloadsService.flush(); devicesService.stop(); });
+app.on('before-quit', () => sessionStore.quitRequested());
+
+app.on('will-quit', () => { downloadsService.flush(); });
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
@@ -964,18 +931,20 @@ ipcMain.handle('window-is-maximized', (event) => {
 // Session management IPC handlers
 ipcMain.handle('session-save', (event, sessionData) => {
   if (externalLinks.isLittleSender(event)) return false;
-  saveSession(sessionData);
-  return true;
+  return sessionStore.save(event.sender.id, sessionData);
 });
 
 ipcMain.handle('session-load', event => {
   if (externalLinks.isLittleSender(event)) return null;
-  return loadSession();
+  const saved = sessionStore.load(event.sender.id);
+  const window = BrowserWindow.fromWebContents(event.sender);
+  if (window) reopenOtherWindows(window);
+  return saved;
 });
 
 ipcMain.handle('session-clear', event => {
   if (externalLinks.isLittleSender(event)) return false;
-  clearSession();
+  sessionStore.clear();
   return true;
 });
 
@@ -1001,7 +970,9 @@ ipcMain.handle('get-asset-path', (event, relativePath) => {
 });
 
 // IPC Handler for creating new window
-ipcMain.handle('create-new-window', (event, url) => {
+ipcMain.handle('create-new-window', (event, url) => openExtraWindow({ url }));
+
+function openExtraWindow({ url, restored = false } = {}) {
   const newWindow = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -1026,7 +997,10 @@ ipcMain.handle('create-new-window', (event, url) => {
 
   installWebviewPreload(newWindow);
   newWindow.webContents.on('before-input-event', (event, input) => handleKeyboardShortcut(event, input, newWindow));
-  newWindow.once('ready-to-show', () => newWindow.show());
+  const windowId = newWindow.webContents.id;
+  if (restored) sessionStore.giveWaiting(windowId);
+  // A window that comes back at startup must not take the keyboard from the first one.
+  newWindow.once('ready-to-show', () => restored ? newWindow.showInactive() : newWindow.show());
   
   session.defaultSession.setUserAgent(SHIIRA_CONFIG.userAgent);
   
@@ -1039,6 +1013,7 @@ ipcMain.handle('create-new-window', (event, url) => {
   
   newWindow.on('closed', () => {
     browserWindows.delete(newWindow);
+    sessionStore.windowClosed(windowId);
     console.log('[Session] Window closed. Remaining windows:', browserWindows.size);
   });
   
@@ -1048,7 +1023,7 @@ ipcMain.handle('create-new-window', (event, url) => {
   }
   
   return newWindow.id;
-});
+}
 
 // Future: Ad-blocker will be implemented here
 // Ad-blocker IPC Handlers
@@ -1526,119 +1501,53 @@ ipcMain.handle('get-url-suggestions', async (event, query, provider) => {
   return searchService.suggest(query, provider);
 });
 
-// Password Manager IPC Handlers
-ipcMain.handle('passwords-get-all', () => {
-  return passwordService.getAllPasswords();
+// Password Manager IPC Handlers. Only Shiira's own windows may use these.
+const handlePasswords = (channel, action, options) => ipcMain.handle(channel, async (event, ...args) => {
+  if (!isBrowserChromeSender(event)) throw new Error('Unavailable.');
+  return action(await openPasswords(options), ...args);
 });
-
-ipcMain.handle('passwords-get-for-url', (event, url) => {
-  return passwordService.getPasswordsForUrl(url);
-});
-
-ipcMain.handle('passwords-add', (event, url, username, password) => {
-  return passwordService.addPassword(url, username, password);
-});
-
-ipcMain.handle('passwords-update', (event, id, url, username, password) => {
-  passwordService.updatePassword(id, url, username, password);
+handlePasswords('passwords-list', service => service.list(), { needsKey: false });
+handlePasswords('passwords-get', (service, id) => service.get(id));
+handlePasswords('passwords-add', (service, url, username, password) => service.addPassword(url, username, password));
+handlePasswords('passwords-update', (service, id, url, username, password) => {
+  service.updatePassword(id, url, username, password);
   return { success: true };
 });
-
-ipcMain.handle('passwords-delete', (event, id) => {
-  passwordService.deletePassword(id);
+handlePasswords('passwords-delete', (service, id) => {
+  service.deletePassword(id);
   return { success: true };
-});
-
-ipcMain.handle('passwords-import-csv', (event, csvData) => {
-  return passwordService.importFromCSV(csvData);
-});
-
-ipcMain.handle('passwords-import-selected', (event, entries) => {
-  return passwordService.importSelected(entries);
-});
-
-ipcMain.handle('passwords-delete-all', async () => {
-  try {
-    const fs = require('fs');
-    const dbPath = path.join(app.getPath('userData'), 'passwords.db');
-    const keyPath = path.join(app.getPath('userData'), 'password.key');
-    
-    // Close the database connection first to release the lock
-    passwordService.close();
-    
-    // Delete both files if they exist
-    if (fs.existsSync(dbPath)) {
-      fs.unlinkSync(dbPath);
-    }
-    if (fs.existsSync(keyPath)) {
-      fs.unlinkSync(keyPath);
-    }
-    
-    // Also delete key from OS credential storage
-    const keytar = require('keytar');
-    try {
-      await keytar.deletePassword('Shiira Browser', 'master-encryption-key');
-    } catch (e) {
-      // Key might not exist, ignore error
-    }
-    
-    // Reinitialize the password service with fresh database
-    await passwordService.initialize();
-    
-    return { success: true };
-  } catch (err) {
-    console.error('Error deleting passwords:', err);
-    
-    // Try to reinitialize even if deletion failed partially
-    try {
-      await passwordService.initialize();
-    } catch (reinitErr) {
-      console.error('Error reinitializing password service:', reinitErr);
-    }
-    
-    return { success: false, error: err.message };
-  }
-});
-
-// Vault (Safe Folder) IPC Handlers
-ipcMain.handle('vault-has-pin', () => {
-  return vaultService ? vaultService.hasPIN() : false;
-});
-
-ipcMain.handle('vault-setup-pin', (event, pin) => {
-  if (!vaultService) return { success: false, error: 'Vault not ready' };
-  vaultService.setupPIN(pin);
+}, { needsKey: false });
+handlePasswords('passwords-import-csv', (service, csvData) => service.importFromCSV(csvData));
+handlePasswords('passwords-import-selected', (service, entries) => service.importSelected(entries));
+handlePasswords('passwords-delete-all', async service => {
+  await service.deleteAll();
   return { success: true };
-});
+}, { needsKey: false });
+require('./password-autofill').installPasswordAutofill({ ipcMain, webContents, isTrusted: isBrowserChromeSender,
+  getSession: () => session.fromPartition('persist:main'), passwords: openPasswords });
 
-ipcMain.handle('vault-verify-pin', (event, pin) => {
-  return vaultService ? vaultService.verifyPIN(pin) : false;
+// Safe Folder IPC Handlers. The file handlers need the PIN first.
+const handleVault = (channel, action, { locked = false } = {}) => ipcMain.handle(channel, async (event, ...args) => {
+  if (!isBrowserChromeSender(event)) throw new Error('Unavailable.');
+  const vault = await openVault();
+  if (!locked) vault.requireUnlocked(event.sender);
+  return action(vault, event.sender, ...args);
 });
-
-ipcMain.handle('vault-try-biometric', (event, reason) => {
-  return vaultService ? vaultService.tryBiometric(reason) : Promise.resolve(false);
+handleVault('vault-has-pin', vault => vault.hasPIN(), { locked: true });
+handleVault('vault-setup-pin', (vault, owner, pin) => {
+  vault.setupPIN(pin, owner);
+  return { success: true };
+}, { locked: true });
+handleVault('vault-verify-pin', (vault, owner, pin) => vault.unlockWithPIN(pin, owner), { locked: true });
+handleVault('vault-try-biometric', (vault, owner, reason) => vault.tryBiometric(reason, owner), { locked: true });
+handleVault('vault-safe-list', vault => vault.list());
+handleVault('vault-safe-add', (vault, _owner, name, base64Data, mimeType) => vault.addFile(name, Buffer.from(base64Data, 'base64'), mimeType));
+handleVault('vault-safe-get', (vault, _owner, id) => {
+  const result = vault.getFile(id);
+  return result && { file: result.file, data: result.data.toString('base64') };
 });
-
-ipcMain.handle('vault-safe-list', () => {
-  return vaultService ? vaultService.list() : [];
-});
-
-ipcMain.handle('vault-safe-add', (event, name, base64Data, mimeType) => {
-  if (!vaultService) return { success: false, error: 'Vault not ready' };
-  const data = Buffer.from(base64Data, 'base64');
-  return vaultService.addFile(name, data, mimeType);
-});
-
-ipcMain.handle('vault-safe-get', (event, id) => {
-  if (!vaultService) return null;
-  const result = vaultService.getFile(id);
-  if (!result) return null;
-  return { file: result.file, data: result.data.toString('base64') };
-});
-
-ipcMain.handle('vault-safe-remove', (event, id) => {
-  if (!vaultService) return { success: false, error: 'Vault not ready' };
-  vaultService.removeFile(id);
+handleVault('vault-safe-remove', (vault, _owner, id) => {
+  vault.removeFile(id);
   return { success: true };
 });
 

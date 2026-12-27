@@ -190,8 +190,8 @@ app.whenReady().then(async () => {
 
     const panelCopy = await win.webContents.executeJavaScript(`(async () => {
       const browser = window.ShiiraBrowser;
-      browser._passwords = [{ id: 1001, url: 'https://runtime.example/', username: 'fixture-user', password: 'panel-fixture' }];
-      browser.renderPasswords(browser._passwords);
+      await window.electronAPI.passwords.add('https://runtime.example/', 'fixture-user', 'panel-fixture');
+      await browser.loadPasswords();
       const button = browser.passwordList.querySelector('.password-action-btn.copy');
       button.click();
       for (let attempt = 0; attempt < 50 && !button.classList.contains('copied'); attempt++) {
@@ -223,8 +223,8 @@ app.whenReady().then(async () => {
       open();
       await handleTextContextAction('paste');
       const pasted = input.value;
-      passwords = [{ id: 1002, url: 'https://runtime.example/', username: 'fixture-user', password: 'button-fixture' }];
-      renderPasswords(passwords);
+      await window.electronAPI.passwords.add('https://a.runtime.example/', 'fixture-user', 'button-fixture');
+      await loadPasswords();
       const button = document.querySelector('#passwords-list .password-actions .icon-btn');
       button.click();
       for (let attempt = 0; attempt < 50 && button.textContent !== 'Copied!'; attempt++) {
@@ -241,6 +241,7 @@ app.whenReady().then(async () => {
     const PasswordService = loadApp('src/main/password-service');
     const passwords = new PasswordService();
     await passwords.initialize();
+    await passwords.deleteAll();
     const id = passwords.addPassword('https://runtime.example/', 'fixture-user', 'fixture-password');
     const stored = passwords.db.prepare('SELECT * FROM passwords WHERE id = ?').get(id);
     assert.notEqual(stored.password, 'fixture-password');

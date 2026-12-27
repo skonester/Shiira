@@ -66,7 +66,7 @@ bounded retention, sanitization and source/frame/window ownership.
 `npm run test:youtube:electron` checks production preload/IPC/Shaka reports while
 decoding and seeking fixture media, and saves `tmp/youtube-smoke/playback-analytics.json`.
 
-`npm run test:youtube:live:electron` also saves the production collector's report
+`npm run test:youtube:live:electron` (it does not start at the moment; see [the audit](audit.md#still-to-fix)) also saves the production collector's report
 to `tmp/youtube-live-smoke/playback-analytics.json`, alongside its independent
 test samples and seek assertions. It returns failure when real playback or seek
 checks fail, even when analytics capture succeeds.

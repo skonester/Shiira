@@ -1,6 +1,6 @@
 # Shiira Browser Privacy Policy
 
-**Effective date: December 20, 2026**
+**Effective date: December 27, 2026**
 
 This policy describes how the Shiira desktop browser (“Shiira”) handles
 information. Shiira is maintained by the Shiira Project. Questions about this
@@ -63,16 +63,16 @@ Shiira makes network requests for certain features:
 - **Application updates:** When Shiira checks for or downloads an update, it
   contacts the configured release/update service. Update downloads are
   initiated by Shiira's update controls.
-- **Devices (optional, off by default):** If you turn on Devices in
-  Settings, Shiira creates a device key on your computer and connects to the
-  PeerPayload Connect hosted mailbox (`peerpayload-connect-mailbox.onrender.com`,
-  not operated by the Shiira Project) to exchange messages with the
-  devices you pair. Pages you choose to send (their address and title) and
-  pairing messages are end-to-end encrypted before they leave your device, so
-  the mailbox cannot read them. It does see your network address, your
-  device's public key, message sizes and when messages are sent. The device
-  name you choose is shown to devices you pair with. Private tabs are never
-  sent. Turning Devices off disconnects from the mailbox.
+- **Devices (PairDrop, only when you open it):** Settings > Devices and Send
+  to Device open [PairDrop](https://pairdrop.net), a website not operated by
+  the Shiira Project, or another PairDrop server you choose. The server sees
+  your network address and browser type, and helps your devices find each
+  other. Devices on the same network appear to each other by a random name.
+  What you send is encrypted between the two devices and goes directly between
+  them where possible; otherwise a relay passes on the encrypted data. The
+  address of a page you send isn't shown to the server. Private tabs are
+  never sent. To find your network address, PairDrop may contact other
+  servers. Close its tab to disconnect.
 - **Extensions:** Extensions you install may access information or contact
   services according to the permissions you grant and their own functionality.
   Their developers' privacy policies apply to their handling of information.

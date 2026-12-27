@@ -20,8 +20,19 @@
 
   function post(message) {
     try {
-      if (port) port.postMessage(message);
-    } catch (_) {}
+      if (!port) return false;
+      port.postMessage(message);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  // For page_console.js, which waits until the app has answered.
+  globalThis.shiiraPagePost = (message) => answered && post(message);
+
+  /** Calls page_console.js, which is only here while developer options are on. */
+  function pageConsole(name, value) {
+    if (globalThis.shiiraConsole) globalThis.shiiraConsole[name](value);
   }
 
   // ---------- Boost style sheet ----------
@@ -168,7 +179,9 @@
       case "options":
         options = { peekEnabled: message.peekEnabled === true, pinned: message.pinned === true };
         applyCss(message.css);
+        pageConsole("set", message.console === true);
         break;
+      case "console_run": pageConsole("run", message.code); break;
       case "zap_start": startZap(); break;
       case "zap_stop": stopZap(); break;
       case "zap_widen": widenZap(); break;

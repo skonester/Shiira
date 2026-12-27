@@ -36,4 +36,3 @@ dependencyResolutionManagement {
 rootProject.name = "Shiira"
 
 include(":app")
-include(":peerpayload")

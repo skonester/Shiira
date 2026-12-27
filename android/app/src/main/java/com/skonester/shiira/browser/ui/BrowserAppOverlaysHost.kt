@@ -106,13 +106,7 @@ internal fun BrowserAppOverflowMenuHost(
             when {
                 activeTab.isIncognito -> viewModel.showSnackbar("Private tabs are never sent")
                 activeTab.isNewTab -> Unit
-                else -> context.startActivity(
-                    android.content.Intent(context, com.skonester.shiira.browser.devices.DevicesActionActivity::class.java)
-                        .setAction(android.content.Intent.ACTION_SEND)
-                        .setType("text/plain")
-                        .putExtra(android.content.Intent.EXTRA_TEXT, activeTab.url)
-                        .putExtra(android.content.Intent.EXTRA_SUBJECT, activeTab.title)
-                )
+                else -> viewModel.sendPageToDevice(activeTab.url)
             }
         },
         onFindInPage = { viewModel.setFindInPageActive(true) },
@@ -200,6 +194,16 @@ internal fun BrowserAppOverlaysHost(
     onAddCurrentPageToReadingList: () -> Unit
 ) {
     val context = LocalContext.current
+
+    val reloadWithUserAgent: (List<BrowserTab>) -> Unit = { changedTabs ->
+        changedTabs.forEach { tab ->
+            com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry.applyUserAgentForTab(
+                tab = tab,
+                settings = settings,
+                reloadIfOpen = true
+            )
+        }
+    }
 
     when (val currentOverlay = overlay) {
         BrowserOverlay.None -> Unit
@@ -469,22 +473,13 @@ internal fun BrowserAppOverlaysHost(
                 devErrorEntries = devErrorEntries,
                 onApplicationVersionClick = { viewModel.onApplicationVersionTapped() },
                 onSetDeveloperOptionsMasterEnabled = { enabled ->
-                    viewModel.setDeveloperOptionsMasterEnabled(enabled)
+                    viewModel.setDeveloperOptionsMasterEnabled(enabled, onResetUserAgents = reloadWithUserAgent)
                 },
                 onSetRemoteDebuggingEnabled = { enabled ->
                     viewModel.setRemoteDebuggingEnabled(enabled)
                 },
                 onResetDeveloperSettings = {
-                    viewModel.resetDeveloperSettings()
-                    val resetTab = activeTab.copy(
-                        userAgentPreset = com.skonester.shiira.browser.data.UserAgentPreset.DEFAULT,
-                        customUserAgent = ""
-                    )
-                    com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry.applyUserAgentForTab(
-                        tab = resetTab,
-                        settings = settings,
-                        reloadIfOpen = false
-                    )
+                    viewModel.resetDeveloperSettings(onResetUserAgents = reloadWithUserAgent)
                 },
                 onEvaluateConsoleSnippet = { snippet ->
                     viewModel.evaluateConsoleSnippet(snippet = snippet)
@@ -493,11 +488,7 @@ internal fun BrowserAppOverlaysHost(
                 onClearDevErrors = { viewModel.clearDevErrors() },
                 onApplyUserAgent = { preset, customUa ->
                     viewModel.applyUserAgentToActiveTab(preset, customUa) { updatedTab ->
-                        com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry.applyUserAgentForTab(
-                            tab = updatedTab,
-                            settings = settings,
-                            reloadIfOpen = true
-                        )
+                        reloadWithUserAgent(listOf(updatedTab))
                     }
                 },
                 onShowSnackbar = { msg -> viewModel.showSnackbar(msg) },
@@ -544,7 +535,8 @@ internal fun BrowserAppOverlaysHost(
                 },
                 hasSyncPassphrase = hasSyncPassphrase,
                 onSetSyncPassphrase = { phrase -> viewModel.setSyncPassphrase(phrase) },
-                onOpenUrl = { url -> viewModel.openUrlInActiveTab(url) }
+                onOpenUrl = { url -> viewModel.openUrlInActiveTab(url) },
+                onOpenPairDrop = { url -> viewModel.openPairDrop(url) }
             )
         }
 

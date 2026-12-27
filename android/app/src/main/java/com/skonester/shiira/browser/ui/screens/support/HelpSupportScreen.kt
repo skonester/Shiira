@@ -133,8 +133,8 @@ fun HelpSupportScreen(
             FaqGuideTopic(
                 id = "faq_sync",
                 title = "Sending pages between devices",
-                summary = "How Shiira pairs your phone and computer, and what it sends",
-                details = "Turn on Device sharing in Settings > Devices, then pair with Shiira on another device using a one-time pairing link. You can then send the current page to a paired device; it asks before opening anything. Pages are end-to-end encrypted with PeerPayload Connect and pass through a mailbox server that cannot read them. History, passwords and private tabs are never shared.",
+                summary = "How to send pages and files with PairDrop",
+                details = "Settings > Devices opens PairDrop. Open it on both devices: devices on the same Wi-Fi find each other, and paired ones find each other anywhere. Tap a device to send the page. PairDrop has to stay open to receive. What you send is encrypted between the two devices, and private tabs are never sent.",
                 pastel = ShiiraPastelPalette.Blue,
                 relatedScreen = SettingsSubScreen.SHIIRA_ACCOUNT,
                 relatedLabel = "Open Devices"
