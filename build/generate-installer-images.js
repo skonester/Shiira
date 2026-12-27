@@ -30,6 +30,15 @@ function intToRgba(int) {
     };
 }
 
+const LOGO_PATH = path.join(__dirname, '..', 'assets', 'shiira.png');
+
+// Draws the Shiira logo as a size x size square centered on (centerX, centerY).
+async function drawLogo(image, size, centerX, centerY) {
+    const logo = await Jimp.read(LOGO_PATH);
+    logo.resize({ w: size, h: size });
+    image.composite(logo, Math.round(centerX - size / 2), Math.round(centerY - size / 2));
+}
+
 async function createSidebarImage() {
     // NSIS sidebar dimensions: 164x314
     const width = 164;
@@ -82,9 +91,9 @@ async function createSidebarImage() {
         }
     }
     
-    // Add glow effect in top section (where logo would be)
-    const glowStartY = 40;
-    const glowHeight = 60;
+    // Add glow effect in top section, behind the logo
+    const glowStartY = 12;
+    const glowHeight = 170;
     const glowCenterX = width / 2 + stripeWidth / 2;
     
     for (let y = glowStartY; y < glowStartY + glowHeight; y++) {
@@ -154,6 +163,8 @@ async function createSidebarImage() {
         }
     }
     
+    await drawLogo(image, 124, glowCenterX, glowStartY + glowHeight / 2);
+    
     const outputPath = path.join(__dirname, 'installer', 'installer-sidebar.bmp');
     await image.write(outputPath);
     console.log(`✓ Created sidebar image: ${outputPath}`);
@@ -188,6 +199,9 @@ async function createHeaderImage() {
         image.setPixelColor(rgbaToInt(r, g, b, 255), x, height - 1);
         image.setPixelColor(rgbaToInt(r, g, b, 255), x, height - 2);
     }
+    
+    // Logo on the right, clear of the accent line
+    await drawLogo(image, 47, width - 32, (height - 2) / 2);
     
     const outputPath = path.join(__dirname, 'installer', 'installer-header.bmp');
     await image.write(outputPath);

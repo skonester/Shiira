@@ -168,13 +168,7 @@ private fun OnboardingCustomizeStep(
     settings: BrowserSettings,
     onUpdateSettings: ((BrowserSettings) -> BrowserSettings) -> Unit
 ) {
-    val searchOptions = listOf(
-        SearchEngine.GOOGLE,
-        SearchEngine.DUCKDUCKGO,
-        SearchEngine.BRAVE,
-        SearchEngine.BING,
-        SearchEngine.ECOSIA
-    )
+    val searchOptions = SearchEngine.OFFERED
 
     Column(
         modifier = Modifier.fillMaxWidth(),

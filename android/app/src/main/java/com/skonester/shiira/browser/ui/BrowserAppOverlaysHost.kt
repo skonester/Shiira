@@ -2,9 +2,16 @@ package com.skonester.shiira.browser.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.skonester.shiira.browser.R
+import com.skonester.shiira.browser.arc.ui.ArchiveScreen
+import com.skonester.shiira.browser.arc.ui.BoostsHost
+import com.skonester.shiira.browser.arc.ui.LinkRoutingHost
+import com.skonester.shiira.browser.arc.ui.NotesHost
+import com.skonester.shiira.browser.arc.ui.SpacesSettingsHost
+import com.skonester.shiira.browser.arc.ui.commandBarContent
 import com.skonester.shiira.browser.browser.*
 import com.skonester.shiira.browser.data.ShiiraAccountState
 import com.skonester.shiira.browser.data.BookmarkEntity
@@ -25,6 +32,7 @@ import com.skonester.shiira.browser.ui.screens.BookmarksScreen
 import com.skonester.shiira.browser.ui.screens.DeleteBrowsingDataScreen
 import com.skonester.shiira.browser.ui.screens.DownloadsScreen
 import com.skonester.shiira.browser.ui.screens.HistoryScreen
+import com.skonester.shiira.browser.ui.screens.LicensesScreen
 import com.skonester.shiira.browser.ui.screens.OmniboxOverlay
 import com.skonester.shiira.browser.ui.screens.ReadingListScreen
 import com.skonester.shiira.browser.ui.screens.RecentTabsScreen
@@ -120,6 +128,8 @@ internal fun BrowserAppOverflowMenuHost(
         onReadingMode = onOpenReadingModeForCurrentTab,
         onAddToReadingList = onAddCurrentPageToReadingList,
         onAddToHomeScreen = onPinCurrentPageToHomeScreen,
+        pageBrightness = viewModel.arcState.collectAsState().value.options.pageBrightness,
+        onBrightnessChange = { viewModel.setPageBrightness(it) },
         zoomPercent = settings.textZoomPercent,
         onZoomChange = { newZoom ->
             val clamped = newZoom.coerceIn(50, 200)
@@ -152,7 +162,12 @@ internal fun BrowserAppOverflowMenuHost(
         },
         onHelpAndFeedback = {
             viewModel.openOverlay(BrowserOverlay.Settings(SettingsSubScreen.HELP_SUPPORT))
-        }
+        },
+        onOpenSidebar = { viewModel.openOverlay(BrowserOverlay.Sidebar) },
+        onBoost = { viewModel.openBoostEditor() },
+        onCapture = { viewModel.capturePage() },
+        onSplit = { viewModel.showSplitMenu() },
+        onOpenLittle = { viewModel.openLittle() }
     )
 }
 
@@ -189,8 +204,31 @@ internal fun BrowserAppOverlaysHost(
     when (val currentOverlay = overlay) {
         BrowserOverlay.None -> Unit
 
+        // Drawn by ArcSidebarHost, which animates it in and out.
+        BrowserOverlay.Sidebar -> Unit
+
+        BrowserOverlay.Archive -> {
+            ArchiveScreen(
+                state = viewModel.arcState.collectAsState().value,
+                onClose = { viewModel.closeOverlay() },
+                onRestore = { id -> viewModel.restoreArchivedTab(id) },
+                onRemove = { id -> viewModel.removeArchivedTab(id) },
+                onClear = { viewModel.clearArchive() },
+                onOpenSettings = {
+                    viewModel.openOverlay(BrowserOverlay.Settings(SettingsSubScreen.SPACES, closeOnBack = true))
+                }
+            )
+        }
+
+        BrowserOverlay.Notes -> NotesHost(viewModel)
+
         is BrowserOverlay.Omnibox -> {
+            val arcState = viewModel.arcState.collectAsState().value
             OmniboxOverlay(
+                isCommandBar = currentOverlay.asCommandBar,
+                commandBar = remember(arcState, activeTab.id, activeTab.url, activeTab.title) {
+                    commandBarContent(context, viewModel, arcState, activeTab)
+                },
                 activeTab = activeTab,
                 openTabs = tabs,
                 bookmarks = bookmarks,
@@ -199,7 +237,10 @@ internal fun BrowserAppOverlaysHost(
                 recentSearches = recentSearches,
                 settings = settings,
                 onDismiss = { viewModel.closeOverlay() },
-                onSubmitUrl = { input -> viewModel.openUrlInActiveTab(input) },
+                onSubmitUrl = { input ->
+                    if (currentOverlay.asCommandBar) viewModel.openFromCommandBar(input)
+                    else viewModel.openUrlInActiveTab(input)
+                },
                 onVoiceSearchClick = onLaunchVoiceSearch,
                 onNewTabClick = { viewModel.createNewTab(isIncognito = false) },
                 onSwitchToTab = { tabId -> viewModel.selectTab(tabId) },
@@ -288,7 +329,8 @@ internal fun BrowserAppOverlaysHost(
                 },
                 onRenameFolder = { oldFolder, newFolder ->
                     viewModel.renameBookmarkFolder(oldFolder, newFolder)
-                }
+                },
+                onImport = { viewModel.showArcMenu(com.skonester.shiira.browser.arc.SidebarMenu.PickBookmarks) }
             )
         }
 
@@ -360,7 +402,15 @@ internal fun BrowserAppOverlaysHost(
             )
         }
 
-        is BrowserOverlay.Settings -> {
+        is BrowserOverlay.Settings -> if (currentOverlay.subScreen == SettingsSubScreen.SPACES) {
+            SpacesSettingsHost(viewModel)
+        } else if (currentOverlay.subScreen == SettingsSubScreen.LINK_ROUTING) {
+            LinkRoutingHost(viewModel)
+        } else if (currentOverlay.subScreen == SettingsSubScreen.BOOSTS) {
+            BoostsHost(viewModel)
+        } else if (currentOverlay.subScreen == SettingsSubScreen.LICENSES) {
+            LicensesScreen(onBack = { viewModel.navigateSettingsBack() })
+        } else {
             val hasSyncPassphrase = viewModel.hasSyncPassphrase.collectAsState().value
             val savedAddresses = viewModel.savedAddresses.collectAsState().value
             SettingsScreen(

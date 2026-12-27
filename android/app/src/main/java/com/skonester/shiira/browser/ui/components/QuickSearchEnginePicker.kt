@@ -55,6 +55,7 @@ fun searchEnginePastel(engine: SearchEngine): ShiiraPastelPair = when (engine) {
     SearchEngine.YAHOO -> ShiiraPastelPalette.Purple
     SearchEngine.BRAVE -> ShiiraPastelPalette.Rose
     SearchEngine.ECOSIA -> ShiiraPastelPalette.Mint
+    SearchEngine.SCIRA -> ShiiraPastelPalette.Purple
     SearchEngine.CUSTOM -> ShiiraPastelPalette.Purple
 }
 
@@ -65,6 +66,7 @@ fun searchEngineShortBadge(engine: SearchEngine): String = when (engine) {
     SearchEngine.YAHOO -> "Y!"
     SearchEngine.BRAVE -> "B"
     SearchEngine.ECOSIA -> "E"
+    SearchEngine.SCIRA -> "S"
     SearchEngine.CUSTOM -> "★"
 }
 
@@ -76,6 +78,7 @@ fun searchEngineShortBadge(engine: SearchEngine): String = when (engine) {
  * - Yahoo: Purple badge with crisp white 'Y!' mark
  * - Brave: Orange/red lion shield emblem
  * - Ecosia: Emerald green twin-leaf sprout emblem
+ * - Scira: Dark badge with two white sparkles
  * - Custom: Indigo compass star emblem
  */
 @Composable
@@ -282,6 +285,24 @@ fun SearchEngineLogoIcon(
                     strokeWidth = w * 0.07f,
                     cap = StrokeCap.Round
                 )
+            }
+
+            SearchEngine.SCIRA -> {
+                drawCircle(
+                    color = Color(0xFF17171F),
+                    radius = w * 0.48f,
+                    center = Offset(cx, cy)
+                )
+                fun sparkle(x: Float, y: Float, r: Float) = Path().apply {
+                    moveTo(x, y - r)
+                    quadraticTo(x, y, x + r, y)
+                    quadraticTo(x, y, x, y + r)
+                    quadraticTo(x, y, x - r, y)
+                    quadraticTo(x, y, x, y - r)
+                    close()
+                }
+                drawPath(path = sparkle(w * 0.42f, h * 0.56f, w * 0.30f), color = Color.White)
+                drawPath(path = sparkle(w * 0.70f, h * 0.30f, w * 0.16f), color = Color.White)
             }
 
             SearchEngine.CUSTOM -> {
@@ -495,7 +516,13 @@ private fun SearchEngineDropdownMenu(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
         )
-        SearchEngine.entries.forEach { engine ->
+        // A custom engine is set up in Settings, so it is listed here only while in use.
+        val engines = if (currentEngine == SearchEngine.CUSTOM) {
+            SearchEngine.OFFERED + SearchEngine.CUSTOM
+        } else {
+            SearchEngine.OFFERED
+        }
+        engines.forEach { engine ->
             val itemPastel = searchEnginePastel(engine)
             val isSelected = engine == currentEngine
             val itemBg = if (isDark) itemPastel.container.copy(alpha = 0.20f) else itemPastel.container.copy(alpha = 0.75f)

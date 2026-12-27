@@ -150,6 +150,7 @@ object EngineCookieSyncBridge {
             }
         }
         extension.setMessageDelegate(messageDelegate, NATIVE_APP_NAME)
+        ArcPageBridge.bind(extension)
     }
 
     fun updatePageZoomPercent(zoomPercent: Int) {

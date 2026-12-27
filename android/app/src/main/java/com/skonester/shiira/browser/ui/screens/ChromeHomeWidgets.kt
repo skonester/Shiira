@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -40,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -173,27 +176,23 @@ internal fun HomeCardSectionHeader(
 }
 
 /**
- * Clean, card-free hero brand header on the Home Page:
- * - Renders **"Shiira"** in crisp larger Title Case (`SpaceGroteskFontFamily`)
- *   with generous vertical breathing space above and below (no container card or border).
- * - Preserves the **"Quiet by default"** tagline directly underneath.
+ * Brand header on the Home Page, laid out like the desktop home page: the floating Shiira logo,
+ * the "Quiet by default" tagline, "Shiira" in the theme's glowing accent, and the desktop's
+ * short description when the screen is tall enough for it.
  */
 @Suppress("UNUSED_PARAMETER")
 @Composable
 internal fun Wordmark(
     isIncognito: Boolean,
-    currentSearchEngine: SearchEngine = SearchEngine.GOOGLE,
+    currentSearchEngine: SearchEngine = SearchEngine.BRAVE,
     onSelectSearchEngine: (SearchEngine) -> Unit = {},
     onVoiceSearchClick: () -> Unit = {}
 ) {
     val isDark = LocalIsDarkBrowserTheme.current
     val isSimple = LocalIsSimpleTheme.current
-    val titleColor = when {
-        isIncognito -> Color.White
-        isSimple -> MaterialTheme.colorScheme.onSurface
-        isDark -> Color.White
-        else -> ShiiraTokens.LightOnSurface
-    }
+    val accent = if (isIncognito) Color(0xFFC2C0FF) else MaterialTheme.colorScheme.primary
+    val accentSecondary = if (isIncognito) accent else MaterialTheme.colorScheme.secondary
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
     val taglineColor = when {
         isIncognito -> Color.White.copy(alpha = 0.74f)
         isSimple -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -208,14 +207,19 @@ internal fun Wordmark(
             .testTag("ntp_brand_big_pill")
     ) {
         val brandFontSize = when {
-            maxWidth < 330.dp -> 26.sp
-            maxWidth < 380.dp -> 29.5.sp
-            else -> 33.sp
+            maxWidth < 330.dp -> 38.sp
+            maxWidth < 380.dp -> 43.sp
+            else -> 48.sp
         }
         val topGap = when {
-            maxWidth < 340.dp -> 24.dp
-            maxWidth < 420.dp -> 30.dp
-            else -> 36.dp
+            screenHeightDp < 480 -> 12.dp
+            maxWidth < 420.dp -> 24.dp
+            else -> 32.dp
+        }
+        val logoSize = when {
+            screenHeightDp < 480 -> 60.dp
+            screenHeightDp < 680 -> 80.dp
+            else -> 104.dp
         }
         val bottomGap = when {
             maxWidth < 340.dp -> 18.dp
@@ -229,31 +233,57 @@ internal fun Wordmark(
                 .padding(top = topGap, bottom = bottomGap),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "Shiira",
-                fontFamily = resolveHeroBrandFontFamily(LocalAppFontStyle.current),
-                fontWeight = FontWeight.Bold,
-                fontSize = brandFontSize,
-                letterSpacing = (-0.6).sp,
-                color = titleColor,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+            ShiiraFloatingLogo(
+                size = logoSize,
+                glow = accent,
+                glowSecondary = accentSecondary
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Text(
                 text = stringResource(R.string.home_tagline),
                 fontFamily = resolveDisplayFontFamily(LocalAppFontStyle.current),
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 12.5.sp,
-                letterSpacing = 0.35.sp,
+                fontWeight = FontWeight.Medium,
+                fontSize = 14.sp,
                 color = taglineColor,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 modifier = Modifier.testTag("ntp_tagline")
             )
+
+            Text(
+                text = "Shiira",
+                style = MaterialTheme.typography.displayMedium.copy(
+                    fontFamily = resolveHeroBrandFontFamily(LocalAppFontStyle.current),
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = brandFontSize,
+                    lineHeight = brandFontSize * 1.15f,
+                    letterSpacing = (-0.6).sp,
+                    shadow = Shadow(
+                        color = accent.copy(alpha = if (isDark || isIncognito) 0.55f else 0.22f),
+                        blurRadius = 28f
+                    )
+                ),
+                color = accent,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            if (!isIncognito && screenHeightDp >= 700) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.home_description),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 20.sp),
+                    color = taglineColor,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .widthIn(max = 420.dp)
+                        .padding(horizontal = 16.dp)
+                        .testTag("ntp_description")
+                )
+            }
         }
     }
 }
@@ -268,7 +298,7 @@ internal fun Wordmark(
 @Composable
 internal fun SearchPill(
     isIncognito: Boolean,
-    currentSearchEngine: SearchEngine = SearchEngine.GOOGLE,
+    currentSearchEngine: SearchEngine = SearchEngine.BRAVE,
     onSelectSearchEngine: (SearchEngine) -> Unit = {},
     onSearchClick: () -> Unit,
     onVoiceSearchClick: () -> Unit,
@@ -348,8 +378,10 @@ internal fun SearchPill(
         Text(
             text = if (isIncognito) {
                 stringResource(R.string.home_search_incognito)
-            } else {
+            } else if (currentSearchEngine == SearchEngine.CUSTOM) {
                 stringResource(R.string.home_search_with_shiira)
+            } else {
+                stringResource(R.string.home_search_engine_fmt, homeEngineLabel(currentSearchEngine))
             },
             style = MaterialTheme.typography.bodyLarge.copy(
                 fontSize = 14.sp,

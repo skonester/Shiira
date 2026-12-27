@@ -490,8 +490,22 @@
     }
   } catch (_) {}
 
+  // A Boost goes in as a user style sheet: the page cannot see it, and its own rules cannot block it.
+  async function applyBoostCss(tabId, css, previous) {
+    const details = (code) => ({ code: code, cssOrigin: "user", runAt: "document_start", allFrames: false });
+    if (css) await browser.tabs.insertCSS(tabId, details(css)).catch(() => {});
+    if (previous) await browser.tabs.removeCSS(tabId, details(previous)).catch(() => {});
+  }
+
   browser.runtime.onMessage.addListener((msg, sender) => {
     if (!msg || typeof msg !== "object") return undefined;
+    if (msg.type === "arc_apply_css") {
+      const boostTab = sender && sender.tab;
+      if (boostTab && typeof boostTab.id === "number" && sender.frameId === 0 && !boostTab.incognito) {
+        applyBoostCss(boostTab.id, String(msg.css || ""), String(msg.previous || ""));
+      }
+      return undefined;
+    }
     if (msg.type === "get_zoom_percent") {
       return Promise.resolve({ zoomPercent: pageZoomPercent });
     }

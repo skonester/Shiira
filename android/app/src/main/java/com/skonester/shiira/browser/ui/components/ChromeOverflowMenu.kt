@@ -34,6 +34,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.AddBox
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.BrightnessMedium
+import androidx.compose.material.icons.outlined.Crop
+import androidx.compose.material.icons.outlined.Splitscreen
 import androidx.compose.material.icons.outlined.ChromeReaderMode
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DashboardCustomize
@@ -46,12 +50,14 @@ import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.FindInPage
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.PictureInPicture
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ViewSidebar
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -125,7 +131,14 @@ fun ChromeOverflowMenu(
     onSwitchProfile: () -> Unit = {},
     onDeveloperTools: () -> Unit = {},
     onSettings: () -> Unit,
-    onHelpAndFeedback: () -> Unit
+    onHelpAndFeedback: () -> Unit,
+    onOpenSidebar: () -> Unit = {},
+    onBoost: () -> Unit = {},
+    onCapture: () -> Unit = {},
+    onSplit: () -> Unit = {},
+    onOpenLittle: () -> Unit = {},
+    pageBrightness: Int = 100,
+    onBrightnessChange: (Int) -> Unit = {}
 ) {
     BackHandler(enabled = expanded) {
         onDismiss()
@@ -272,6 +285,32 @@ fun ChromeOverflowMenu(
                         onClick = { onDismiss(); onRecentTabs() }
                     )
 
+                    UnifiedMenuRow(
+                        icon = Icons.Outlined.ViewSidebar,
+                        label = stringResource(R.string.arc_sidebar),
+                        pastel = ShiiraPastelPalette.Mint,
+                        expressivePastel = expressivePastel,
+                        testTag = "menu_sidebar",
+                        onClick = { onDismiss(); onOpenSidebar() }
+                    )
+                    UnifiedMenuRow(
+                        icon = Icons.Outlined.PictureInPicture,
+                        label = stringResource(R.string.arc_little),
+                        pastel = ShiiraPastelPalette.Purple,
+                        expressivePastel = expressivePastel,
+                        testTag = "menu_little",
+                        onClick = { onDismiss(); onOpenLittle() }
+                    )
+                    UnifiedMenuRow(
+                        icon = Icons.Outlined.Splitscreen,
+                        label = stringResource(R.string.arc_split),
+                        pastel = ShiiraPastelPalette.Cyan,
+                        expressivePastel = expressivePastel,
+                        enabled = isWebPage,
+                        testTag = "menu_split",
+                        onClick = { onDismiss(); onSplit() }
+                    )
+
                     MenuHairlineDivider(dividerColor)
 
                     // Library
@@ -339,6 +378,24 @@ fun ChromeOverflowMenu(
                         onClick = { onDismiss(); onFindInPage() }
                     )
                     UnifiedMenuRow(
+                        icon = Icons.Outlined.Bolt,
+                        label = stringResource(R.string.arc_boost_site),
+                        pastel = ShiiraPastelPalette.Mint,
+                        expressivePastel = expressivePastel,
+                        enabled = isWebPage && !activeTab.isIncognito,
+                        testTag = "menu_boost",
+                        onClick = { onDismiss(); onBoost() }
+                    )
+                    UnifiedMenuRow(
+                        icon = Icons.Outlined.Crop,
+                        label = stringResource(R.string.arc_capture_page),
+                        pastel = ShiiraPastelPalette.Blue,
+                        expressivePastel = expressivePastel,
+                        enabled = isWebPage && !activeTab.isIncognito,
+                        testTag = "menu_capture",
+                        onClick = { onDismiss(); onCapture() }
+                    )
+                    UnifiedMenuRow(
                         icon = Icons.Outlined.ChromeReaderMode,
                         label = stringResource(R.string.reading_mode_title),
                         pastel = ShiiraPastelPalette.Peach,
@@ -370,6 +427,18 @@ fun ChromeOverflowMenu(
                         pastel = ShiiraPastelPalette.Mint,
                         expressivePastel = expressivePastel,
                         onZoomChange = onZoomChange
+                    )
+                    UnifiedMenuPercentRow(
+                        icon = Icons.Outlined.BrightnessMedium,
+                        label = stringResource(R.string.arc_brightness_short),
+                        percent = pageBrightness,
+                        range = com.skonester.shiira.browser.arc.MIN_PAGE_BRIGHTNESS..100,
+                        decreaseLabel = stringResource(R.string.arc_brightness_down),
+                        increaseLabel = stringResource(R.string.arc_brightness_up),
+                        testTag = "menu_brightness",
+                        pastel = ShiiraPastelPalette.Cyan,
+                        expressivePastel = expressivePastel,
+                        onChange = onBrightnessChange
                     )
                     UnifiedMenuRow(
                         icon = Icons.AutoMirrored.Outlined.AddToHomeScreen,

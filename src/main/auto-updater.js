@@ -1,17 +1,11 @@
-const { autoUpdater } = require('electron-updater');
-const { ipcMain, dialog, BrowserWindow } = require('electron');
+const { ipcMain } = require('electron');
 const log = require('electron-log');
 
-// Configure logging
-autoUpdater.logger = log;
-autoUpdater.logger.transports.file.level = 'info';
-
-// Disable auto-download so user can decide
-autoUpdater.autoDownload = false;
-autoUpdater.autoInstallOnAppQuit = true;
+log.transports.file.level = 'info';
 
 class AutoUpdaterService {
     constructor() {
+        this.autoUpdater = null;
         this.mainWindow = null;
         this.updateAvailable = false;
         this.updateDownloaded = false;
@@ -20,11 +14,24 @@ class AutoUpdaterService {
 
     initialize(mainWindow) {
         this.mainWindow = mainWindow;
-        this.setupEventListeners();
         this.setupIpcHandlers();
     }
 
-    setupEventListeners() {
+    // electron-updater is slow to load, so it waits for the first update check instead of
+    // holding up startup. Its settings and listeners are set once, together.
+    getUpdater() {
+        if (this.autoUpdater) return this.autoUpdater;
+        const { autoUpdater } = require('electron-updater');
+        autoUpdater.logger = log;
+        // Disable auto-download so user can decide
+        autoUpdater.autoDownload = false;
+        autoUpdater.autoInstallOnAppQuit = true;
+        this.setupEventListeners(autoUpdater);
+        this.autoUpdater = autoUpdater;
+        return autoUpdater;
+    }
+
+    setupEventListeners(autoUpdater) {
         // Checking for updates
         autoUpdater.on('checking-for-update', () => {
             log.info('Checking for updates...');
@@ -84,7 +91,7 @@ class AutoUpdaterService {
         // Check for updates manually
         ipcMain.handle('check-for-updates', async () => {
             try {
-                const result = await autoUpdater.checkForUpdates();
+                const result = await this.getUpdater().checkForUpdates();
                 return { success: true, result };
             } catch (error) {
                 log.error('Check for updates failed:', error);
@@ -95,7 +102,7 @@ class AutoUpdaterService {
         // Start downloading update
         ipcMain.handle('download-update', async () => {
             try {
-                await autoUpdater.downloadUpdate();
+                await this.getUpdater().downloadUpdate();
                 return { success: true };
             } catch (error) {
                 log.error('Download update failed:', error);
@@ -110,7 +117,7 @@ class AutoUpdaterService {
             // This works because our NSIS installer handles /S flag for silent mode
             // and /relaunch flag to restart the app after installation
             log.info('Installing update silently with auto-relaunch...');
-            autoUpdater.quitAndInstall(true, true);
+            this.getUpdater().quitAndInstall(true, true);
         });
 
         // Get current update status
@@ -132,7 +139,7 @@ class AutoUpdaterService {
     // Check for updates (call this on app start or manually)
     async checkForUpdates() {
         try {
-            return await autoUpdater.checkForUpdates();
+            return await this.getUpdater().checkForUpdates();
         } catch (error) {
             log.error('Error checking for updates:', error);
             throw error;

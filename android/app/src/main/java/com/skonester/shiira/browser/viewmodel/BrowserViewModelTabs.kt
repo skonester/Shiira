@@ -53,7 +53,7 @@ fun BrowserViewModel.openUrlInActiveTab(rawInput: String) {
             rawInput = trimmed,
             searchEngine = currentSettings.searchEngine,
             httpsFirst = currentSettings.httpsFirstEnabled && !currentSettings.geckoHttpsOnlyMode,
-            customTemplate = currentSettings.customSearchTemplate
+            customTemplate = currentSettings.effectiveSearchTemplate
         )
     }
     updateTab(tab.id) {
@@ -338,6 +338,8 @@ fun BrowserViewModel.adoptPopupTab(
     initialTitle: String? = null,
     selectTab: Boolean = true
 ) {
+    // A peeked page that opens a window becomes a tab first, so the two stay connected.
+    if (openerTabId != null && openerTabId == _peek.value?.tab?.id) keepPeek(select = false)
     if (_tabs.value.any { it.id == tabId }) {
         if (selectTab) {
             _activeTabId.value = tabId
@@ -369,6 +371,7 @@ fun BrowserViewModel.adoptPopupTab(
 }
 
 fun BrowserViewModel.closePopupTab(tabId: String) {
+    if (_peek.value?.tab?.id == tabId) closePeek()
     if (_tabs.value.any { it.id == tabId }) {
         closeTab(tabId, allowUndo = false)
     }
@@ -432,7 +435,7 @@ fun BrowserViewModel.createNewTab(
             url,
             currentSettings.searchEngine,
             currentSettings.httpsFirstEnabled && !currentSettings.geckoHttpsOnlyMode,
-            currentSettings.customSearchTemplate
+            currentSettings.effectiveSearchTemplate
         )
     }
     val newTab = BrowserTab(
@@ -540,7 +543,7 @@ fun BrowserViewModel.pruneInactiveTabsIfEnabled() {
 
 fun BrowserViewModel.switchAdjacentTab(direction: Int) {
     val current = activeTab.value
-    val sameModeTabs = _tabs.value.filter { it.isIncognito == current.isIncognito }
+    val sameModeTabs = tabsForSwiping(current)
     if (sameModeTabs.size <= 1) return
     val currentIndex = sameModeTabs.indexOfFirst { it.id == current.id }.coerceAtLeast(0)
     val nextIndex = (currentIndex + direction + sameModeTabs.size) % sameModeTabs.size
@@ -608,6 +611,8 @@ fun BrowserViewModel.closeTab(tabId: String, allowUndo: Boolean = true) {
 
     cleanupClosedTabState(tabId, target.isIncognito)
 
+    // Read first: the split ends as soon as the tab is gone.
+    val splitPartner = _split.value?.partnerIn(remaining, target)
     if (remaining.isEmpty()) {
         val replacement = BrowserTab(
             isIncognito = false,
@@ -618,11 +623,14 @@ fun BrowserViewModel.closeTab(tabId: String, allowUndo: Boolean = true) {
     } else {
         _tabs.value = remaining
         if (_activeTabId.value == tabId) {
+            // The other page of a split stays on screen. Otherwise, with more than one Space,
+            // closing a tab stays in the Space on screen.
+            val inSameSpace = splitPartner ?: nextTabInSameSpace(target, remaining)
             val opener = target.openerTabId?.let { openerId ->
                 remaining.firstOrNull { it.id == openerId }
             }
             val sameMode = remaining.lastOrNull { it.isIncognito == target.isIncognito }
-            _activeTabId.value = (opener ?: sameMode ?: remaining.last()).id
+            _activeTabId.value = (inSameSpace ?: opener ?: sameMode ?: remaining.last()).id
         }
     }
 
@@ -638,6 +646,7 @@ fun BrowserViewModel.closeTab(tabId: String, allowUndo: Boolean = true) {
                     progress = 10,
                     lastAccessedAt = System.currentTimeMillis()
                 )
+                arc.relinkReopenedTab(closedTabId = target.id, newTabId = restoredTab.id)
                 _tabs.update { it + restoredTab }
                 _activeTabId.value = restoredTab.id
                 emitLoadUrl(restoredTab.id, restoredTab.url)

@@ -442,6 +442,7 @@ fun BrowserViewModel.checkForUpdatesOnLaunch() {
  */
 fun BrowserViewModel.onActivityResumed() {
     runCatching { pruneInactiveTabsIfEnabled() }
+    runCatching { archiveIdleTabs() }
     val app = getApplication<Application>()
     if (pendingInstallAfterPermissionGrant && _updateState.value is UpdateState.ReadyToInstall) {
         if (UpdateInstaller.canInstallPackages(app)) {

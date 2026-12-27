@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ViewSidebar
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.skonester.shiira.browser.R
@@ -79,6 +81,25 @@ sealed interface ToolbarDownloadChipState {
     data object Hidden : ToolbarDownloadChipState
     data class Active(val progress: Float, val activeCount: Int) : ToolbarDownloadChipState
     data object Saved : ToolbarDownloadChipState
+}
+
+/** Opens Spaces, favorites and pinned tabs, like the sidebar button on the desktop. */
+@Composable
+private fun SidebarToolbarButton(onClick: () -> Unit, size: Dp, iconSize: Dp) {
+    HomeFlowerToolbarButton(
+        pastel = ShiiraPastelPalette.Blue,
+        onClick = onClick,
+        testTag = "toolbar_sidebar_button",
+        size = size
+    ) { tint ->
+        Icon(
+            imageVector = Icons.Outlined.ViewSidebar,
+            contentDescription = stringResource(R.string.arc_open_sidebar),
+            tint = tint,
+            // The symbol has its panel on the right; Shiira's is on the left.
+            modifier = Modifier.size(iconSize).graphicsLayer { scaleX = -1f }
+        )
+    }
 }
 
 /**
@@ -148,6 +169,8 @@ fun ChromeToolbar(
     onShowSnackbar: (String) -> Unit = {},
     onOpenBrowserAlerts: () -> Unit = {},
     hasUnreadBrowserAlerts: Boolean = false,
+    onOpenSidebar: () -> Unit = {},
+    showSidebarButtonOnPages: Boolean = true,
     overflowMenuContent: @Composable () -> Unit
 ) {
     var tabQuickMenuExpanded by remember { mutableStateOf(false) }
@@ -308,10 +331,15 @@ fun ChromeToolbar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            // Without room for all six buttons, a long press on Home opens it.
+                            if (availableWidthDp >= 340 || !settings.homepageEnabled) {
+                                SidebarToolbarButton(onClick = onOpenSidebar, size = 44.dp, iconSize = 20.dp)
+                            }
                             if (settings.homepageEnabled) {
                                 HomeFlowerToolbarButton(
                                     pastel = ShiiraPastelPalette.Purple,
                                     onClick = onHomeClick,
+                                    onLongClick = onOpenSidebar,
                                     testTag = "toolbar_home_button",
                                     size = 44.dp
                                 ) { tint ->
@@ -471,10 +499,15 @@ fun ChromeToolbar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(rowSpacing)
                         ) {
+                            // Narrow screens keep the room for the address; Home still opens it on a long press.
+                            if (showSidebarButtonOnPages && availableWidthDp >= 380) {
+                                SidebarToolbarButton(onClick = onOpenSidebar, size = navBtnSize, iconSize = navIconSize)
+                            }
                             if (settings.homepageEnabled) {
                                 HomeFlowerToolbarButton(
                                     pastel = ShiiraPastelPalette.Purple,
                                     onClick = onHomeClick,
+                                    onLongClick = onOpenSidebar,
                                     testTag = "toolbar_home_button",
                                     size = navBtnSize
                                 ) { tint ->

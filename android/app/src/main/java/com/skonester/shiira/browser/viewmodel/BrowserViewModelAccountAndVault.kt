@@ -1053,6 +1053,8 @@ fun BrowserViewModel.deleteBrowserProfile(profileId: String) {
     }
 
     val fallback = profileStore.deleteProfile(profileId)
+    notes.forget(profileId)
+    arc.deleteProfile(profileId)
     if (wasActive) {
         com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry.activeProfileId = fallback.id
         repository.setActiveProfile(fallback.id)

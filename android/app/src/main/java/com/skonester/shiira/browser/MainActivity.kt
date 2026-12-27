@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -12,6 +14,7 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.skonester.shiira.browser.arc.ui.keyboardShortcutGroups
 import com.skonester.shiira.browser.browser.ShiiraCrashGuardian
 import com.skonester.shiira.browser.browser.gecko.GeckoActivityDelegateBridge
 import com.skonester.shiira.browser.browser.gecko.PasskeyErrorKind
@@ -84,6 +87,12 @@ class MainActivity : ComponentActivity(), GeckoActivityDelegateBridge.Host {
             return true
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    /** What Android lists when the user presses Meta + / on a keyboard. */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += keyboardShortcutGroups(this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -230,6 +239,7 @@ class MainActivity : ComponentActivity(), GeckoActivityDelegateBridge.Host {
             runCatching { com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry.onActivityStopped() }
             runCatching { com.skonester.shiira.browser.browser.ExitDataCleaner.markSessionBackgrounded() }
             runCatching { viewModel.lockIncognitoTabsIfEnabled() }
+            runCatching { viewModel.saveArcNow() }
         }
     }
 
@@ -338,6 +348,7 @@ class MainActivity : ComponentActivity(), GeckoActivityDelegateBridge.Host {
                     )
                 }.getOrDefault(false)
                 viewModel.setStandaloneWebAppMode(isStandaloneApp)
+                if (!isStandaloneApp && viewModel.routeIncomingLink(rawUrl)) return
                 if (viewModel.settings.value.openExternalLinksInNewTab) {
                     viewModel.createNewTab(url = rawUrl, isIncognito = false)
                 } else {

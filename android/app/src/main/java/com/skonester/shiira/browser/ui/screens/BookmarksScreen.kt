@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.CloudDone
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.DriveFileMove
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.StarOutline
@@ -126,7 +127,8 @@ fun BookmarksScreen(
     onOpenReadingList: () -> Unit = {},
     onMoveBookmarkToFolder: (bookmarkId: Long, targetFolder: String) -> Unit = { _, _ -> },
     onCreateFolderFromBookmarks: (firstId: Long, secondId: Long, folderName: String) -> Unit = { _, _, _ -> },
-    onRenameFolder: (oldFolder: String, newFolder: String) -> Unit = { _, _ -> }
+    onRenameFolder: (oldFolder: String, newFolder: String) -> Unit = { _, _ -> },
+    onImport: (() -> Unit)? = null
 ) {
     BackHandler { onClose() }
 
@@ -297,6 +299,14 @@ fun BookmarksScreen(
                 title = stringResource(R.string.bookmarks),
                 onBack = onClose,
                 actions = {
+                    if (onImport != null) {
+                        com.skonester.shiira.browser.ui.components.ExpressiveHeaderScallopAction(
+                            icon = Icons.Outlined.FileOpen,
+                            contentDescription = stringResource(R.string.arc_import_title),
+                            onClick = onImport,
+                            pastel = ShiiraPastelPalette.Mint
+                        )
+                    }
                     com.skonester.shiira.browser.ui.components.ExpressiveHeaderScallopAction(
                         icon = Icons.Outlined.CreateNewFolder,
                         contentDescription = stringResource(R.string.bookmark_add_title),

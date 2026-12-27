@@ -10,9 +10,11 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.browserDataStore: DataStore<Preferences> by preferencesDataStore(
@@ -91,6 +93,7 @@ class BrowserPreferences(private val context: Context) {
                 .putBoolean("show_ntp_discover", settings.showNtpDiscover)
                 .putBoolean("ntp_defaults_v2_migrated", true)
                 .putString("search_engine", settings.searchEngine.name)
+                .putString("scira_scope", settings.sciraScope.name)
                 .putBoolean("search_suggestions_enabled", settings.searchSuggestionsEnabled)
                 .putString("custom_search_name", settings.customSearchName)
                 .putString("custom_search_template", settings.customSearchTemplate)
@@ -188,9 +191,12 @@ class BrowserPreferences(private val context: Context) {
         val autoCloseTabsDays = runCatching { bootCache.getInt("auto_close_tabs_days", 0) }.getOrDefault(0)
         val expressivePastel = runCatching { bootCache.getBoolean("expressive_pastel_cards", true) }.getOrDefault(true)
         val compact = runCatching { bootCache.getBoolean("compact_density", false) }.getOrDefault(false)
-        val searchEngine = runCatching { bootCache.getString("search_engine", null) }.getOrNull()
-            ?.let { runCatching { SearchEngine.valueOf(it) }.getOrNull() }
-            ?: SearchEngine.GOOGLE
+        val searchEngine = SearchEngine.fromSaved(
+            runCatching { bootCache.getString("search_engine", null) }.getOrNull()
+        )
+        val sciraScope = runCatching { bootCache.getString("scira_scope", null) }.getOrNull()
+            ?.let { runCatching { SciraScope.valueOf(it) }.getOrNull() }
+            ?: SciraScope.WEB
         val searchSuggestionsEnabled = runCatching { bootCache.getBoolean("search_suggestions_enabled", true) }.getOrDefault(true)
         val customSearchName = runCatching { bootCache.getString("custom_search_name", null) }.getOrNull() ?: ""
         val customSearchTemplate = runCatching { bootCache.getString("custom_search_template", null) }.getOrNull() ?: ""
@@ -287,6 +293,7 @@ class BrowserPreferences(private val context: Context) {
             expressivePastelCards = expressivePastel,
             compactDensity = compact,
             searchEngine = searchEngine,
+            sciraScope = sciraScope,
             searchSuggestionsEnabled = searchSuggestionsEnabled,
             customSearchName = customSearchName,
             customSearchTemplate = customSearchTemplate,
@@ -344,6 +351,7 @@ class BrowserPreferences(private val context: Context) {
         val GECKO_HTTPS_ONLY_MODE = booleanPreferencesKey("gecko_https_only_mode")
         val GECKO_RESIST_FINGERPRINTING = booleanPreferencesKey("gecko_resist_fingerprinting")
         val SEARCH_ENGINE = stringPreferencesKey("search_engine")
+        val SCIRA_SCOPE = stringPreferencesKey("scira_scope")
         val SEARCH_SUGGESTIONS_ENABLED = booleanPreferencesKey("search_suggestions_enabled")
         val ADDRESS_BAR_POSITION = stringPreferencesKey("address_bar_position")
         val HOME_TOOLBAR_POSITION = stringPreferencesKey("home_toolbar_position")
@@ -443,6 +451,7 @@ class BrowserPreferences(private val context: Context) {
         val TV_FORCE_DESKTOP_SITE = booleanPreferencesKey("tv_force_desktop_site")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val SHORTCUTS_SEEDED = booleanPreferencesKey("shortcuts_seeded")
+        val SHORTCUTS_SEEDED_PROFILES = stringSetPreferencesKey("shortcuts_seeded_profiles")
     }
 
     internal fun readSettings(prefs: Preferences): BrowserSettings = runCatching {
@@ -453,9 +462,10 @@ class BrowserPreferences(private val context: Context) {
             geckoTotalCookieProtection = prefs[Keys.GECKO_TOTAL_COOKIE_PROTECTION] ?: true,
             geckoHttpsOnlyMode = prefs[Keys.GECKO_HTTPS_ONLY_MODE] ?: false,
             geckoResistFingerprinting = prefs[Keys.GECKO_RESIST_FINGERPRINTING] ?: false,
-            searchEngine = prefs[Keys.SEARCH_ENGINE]
-                ?.let { runCatching { SearchEngine.valueOf(it) }.getOrNull() }
-                ?: SearchEngine.GOOGLE,
+            searchEngine = SearchEngine.fromSaved(prefs[Keys.SEARCH_ENGINE]),
+            sciraScope = prefs[Keys.SCIRA_SCOPE]
+                ?.let { runCatching { SciraScope.valueOf(it) }.getOrNull() }
+                ?: SciraScope.WEB,
             searchSuggestionsEnabled = prefs[Keys.SEARCH_SUGGESTIONS_ENABLED] ?: true,
             addressBarPosition = prefs[Keys.ADDRESS_BAR_POSITION]
                 ?.let { runCatching { AddressBarPosition.valueOf(it) }.getOrNull() }
@@ -560,7 +570,7 @@ class BrowserPreferences(private val context: Context) {
             developerOptionsEnabled = prefs[Keys.DEVELOPER_OPTIONS_ENABLED] ?: false,
             showDeveloperToolsInMenu = prefs[Keys.SHOW_DEV_TOOLS_IN_MENU] ?: false,
             remoteDebuggingEnabled = prefs[Keys.REMOTE_DEBUGGING_ENABLED] ?: false,
-            soundEnabled = prefs[Keys.SOUND_ENABLED] ?: true,
+            soundEnabled = prefs[Keys.SOUND_ENABLED] ?: false,
             soundVolume = (prefs[Keys.SOUND_VOLUME] ?: 0.1f).coerceIn(0f, 1f),
             hapticEnabled = prefs[Keys.HAPTIC_ENABLED] ?: true,
             hapticIntensity = (prefs[Keys.HAPTIC_INTENSITY] ?: 0.8f).coerceIn(0.15f, 1f),
@@ -610,14 +620,29 @@ class BrowserPreferences(private val context: Context) {
         .map(::readSettings)
         .catch { emit(readFastBootSettings()) }
 
-    val shortcutsSeededFlow: Flow<Boolean> = context.browserDataStore.data
+    /** Whether [profileId] already got its default home shortcuts, so deleted ones stay deleted. */
+    suspend fun areShortcutsSeeded(profileId: String): Boolean = context.browserDataStore.data
         .catch { emit(emptyPreferences()) }
-        .map { prefs -> runCatching { prefs[Keys.SHORTCUTS_SEEDED] ?: false }.getOrDefault(false) }
-        .catch { emit(false) }
+        .map { prefs ->
+            // The default profile has its own older key, which existing installs already have set.
+            if (profileId == BrowserProfileStore.DEFAULT_PROFILE_ID) {
+                prefs[Keys.SHORTCUTS_SEEDED] ?: false
+            } else {
+                profileId in prefs[Keys.SHORTCUTS_SEEDED_PROFILES].orEmpty()
+            }
+        }
+        .first()
 
-    suspend fun markShortcutsSeeded() {
+    suspend fun markShortcutsSeeded(profileId: String) {
         runCatching {
-            context.browserDataStore.edit { it[Keys.SHORTCUTS_SEEDED] = true }
+            context.browserDataStore.edit { prefs ->
+                if (profileId == BrowserProfileStore.DEFAULT_PROFILE_ID) {
+                    prefs[Keys.SHORTCUTS_SEEDED] = true
+                } else {
+                    prefs[Keys.SHORTCUTS_SEEDED_PROFILES] =
+                        prefs[Keys.SHORTCUTS_SEEDED_PROFILES].orEmpty() + profileId
+                }
+            }
         }
     }
 
@@ -644,6 +669,7 @@ class BrowserPreferences(private val context: Context) {
         prefs[Keys.GECKO_HTTPS_ONLY_MODE] = updated.geckoHttpsOnlyMode
         prefs[Keys.GECKO_RESIST_FINGERPRINTING] = updated.geckoResistFingerprinting
         prefs[Keys.SEARCH_ENGINE] = updated.searchEngine.name
+        prefs[Keys.SCIRA_SCOPE] = updated.sciraScope.name
         prefs[Keys.SEARCH_SUGGESTIONS_ENABLED] = updated.searchSuggestionsEnabled
         prefs[Keys.ADDRESS_BAR_POSITION] = updated.addressBarPosition.name
         prefs[Keys.HOME_TOOLBAR_POSITION] = updated.homeToolbarPosition.name

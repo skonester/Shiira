@@ -14,7 +14,31 @@ enum class SearchEngine(
     YAHOO("Yahoo!", "search.yahoo.com", "https://search.yahoo.com/search?p=%s"),
     BRAVE("Brave Search", "search.brave.com", "https://search.brave.com/search?q=%s"),
     ECOSIA("Ecosia", "ecosia.org", "https://www.ecosia.org/search?q=%s"),
-    CUSTOM("Custom", "", "https://www.google.com/search?q=%s")
+    SCIRA("Scira AI", "scira.ai", "https://scira.ai/?q=%s&group=web"),
+    /** Searches with Brave until the user enters a working template. */
+    CUSTOM("Custom", "", "https://search.brave.com/search?q=%s");
+
+    companion object {
+        /** The engines Shiira offers, in the desktop app's order. */
+        val OFFERED: List<SearchEngine> = listOf(BRAVE, DUCKDUCKGO, SCIRA)
+
+        /**
+         * Reads a saved engine name. Engines Shiira no longer offers become Brave, like the
+         * desktop's normalizeSearchEngine. A custom engine the user set up is kept.
+         */
+        fun fromSaved(name: String?): SearchEngine {
+            val saved = entries.firstOrNull { it.name == name } ?: return BRAVE
+            return if (saved in OFFERED || saved == CUSTOM) saved else BRAVE
+        }
+    }
+}
+
+/** Where Scira looks, matching the desktop's "Search in" list. */
+enum class SciraScope(val label: String, val group: String) {
+    WEB("Web", "web"),
+    REDDIT("Reddit", "reddit"),
+    X("X", "x"),
+    PEOPLE("People", "people")
 }
 
 enum class ThemeMode(val label: String) {
@@ -194,7 +218,8 @@ data class BrowserSettings(
     val geckoTotalCookieProtection: Boolean = true,
     val geckoHttpsOnlyMode: Boolean = false,
     val geckoResistFingerprinting: Boolean = false,
-    val searchEngine: SearchEngine = SearchEngine.GOOGLE,
+    val searchEngine: SearchEngine = SearchEngine.BRAVE,
+    val sciraScope: SciraScope = SciraScope.WEB,
     val searchSuggestionsEnabled: Boolean = true,
     val addressBarPosition: AddressBarPosition = AddressBarPosition.TOP,
     val homeToolbarPosition: AddressBarPosition = AddressBarPosition.TOP,
@@ -274,7 +299,7 @@ data class BrowserSettings(
     val showDeveloperToolsInMenu: Boolean = false,
     val remoteDebuggingEnabled: Boolean = false,
     /** Sound & Haptics engine controls persisted in DataStore. */
-    val soundEnabled: Boolean = true,
+    val soundEnabled: Boolean = false,
     val soundVolume: Float = 0.1f,
     val hapticEnabled: Boolean = true,
     val hapticIntensity: Float = 0.8f,
@@ -310,8 +335,8 @@ data class BrowserSettings(
             customSearchTemplate.contains("%s")
         ) {
             customSearchTemplate
-        } else if (searchEngine == SearchEngine.CUSTOM) {
-            SearchEngine.GOOGLE.queryUrlTemplate
+        } else if (searchEngine == SearchEngine.SCIRA) {
+            "https://scira.ai/?q=%s&group=${sciraScope.group}"
         } else {
             searchEngine.queryUrlTemplate
         }
@@ -419,6 +444,9 @@ enum class SettingsSubScreen(val title: String) {
     DEFAULT_BROWSER("Default browser"),
     AUTOFILL("Autofill and passwords"),
     TABS("Tabs and tab groups"),
+    SPACES("Spaces and sidebar"),
+    LINK_ROUTING("Link Routing"),
+    BOOSTS("Boosts"),
     HOMEPAGE("Homepage"),
     NOTIFICATIONS("Notifications"),
     APPEARANCE("Appearance"),
@@ -434,6 +462,7 @@ enum class SettingsSubScreen(val title: String) {
     MY_REPORTS("My reports"),
     COMMUNITY_CREDITS("Creator & Community"),
     ABOUT("About Shiira"),
+    LICENSES("Licenses"),
     DEVELOPER_OPTIONS("Developer options"),
     DEV_REMOTE_DEBUGGING("Remote debugging"),
     DEV_JS_CONSOLE("JavaScript console"),
@@ -456,7 +485,8 @@ enum class ServiceId(val title: String, val url: String) {
 sealed interface BrowserOverlay {
     data object None : BrowserOverlay
     data class TabSwitcher(val showIncognito: Boolean = false) : BrowserOverlay
-    data class Omnibox(val initialQuery: String = "") : BrowserOverlay
+    /** As a command bar it starts empty and opens pages in a new tab, like Ctrl+T on the desktop. */
+    data class Omnibox(val initialQuery: String = "", val asCommandBar: Boolean = false) : BrowserOverlay
     data object Bookmarks : BrowserOverlay
     data object ReadingList : BrowserOverlay
     data object History : BrowserOverlay
@@ -469,6 +499,10 @@ sealed interface BrowserOverlay {
     ) : BrowserOverlay
     data class Service(val id: ServiceId) : BrowserOverlay
     data class BrowserAlerts(val focusReleaseTag: String? = null) : BrowserOverlay
+    /** Spaces, favorites, pinned tabs and Today tabs. Drawn by ArcSidebarHost over the page. */
+    data object Sidebar : BrowserOverlay
+    data object Archive : BrowserOverlay
+    data object Notes : BrowserOverlay
 }
 
 data class FindInPageState(

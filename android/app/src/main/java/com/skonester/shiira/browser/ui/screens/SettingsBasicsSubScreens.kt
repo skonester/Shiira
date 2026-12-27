@@ -81,7 +81,7 @@ internal fun LazyListScope.settingsSearchEngineItems(
     settings: BrowserSettings,
     onUpdateSettings: ((BrowserSettings) -> BrowserSettings) -> Unit
 ) {
-    val engines = SearchEngine.entries
+    val engines = SearchEngine.OFFERED + SearchEngine.CUSTOM
     items(engines.size) { idx ->
         val engine = engines[idx]
         ExpressiveRadioCard(

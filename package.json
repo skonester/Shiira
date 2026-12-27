@@ -1,6 +1,6 @@
 {
   "name": "shiira-browser",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shiira - A super dark browser inspired by the classic Shiira project",
   "main": "src/main/bootstrap.js",
   "scripts": {
@@ -159,7 +159,6 @@
     "mime-types": "^3.0.2",
     "qrcode": "^1.5.4",
     "shaka-player": "^5.3.4",
-    "systeminformation": "^5.31.6",
     "three": "^0.182.0",
     "v8-compile-cache-lib": "^3.0.1",
     "ws": "^8.23.4",

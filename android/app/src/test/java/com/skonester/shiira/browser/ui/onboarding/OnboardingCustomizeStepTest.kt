@@ -42,6 +42,6 @@ class OnboardingCustomizeStepTest {
         }
         step = OnboardingStep.CUSTOMIZE
         compose.waitForIdle()
-        compose.onNodeWithTag("onboarding_search_google").assertExists()
+        compose.onNodeWithTag("onboarding_search_scira").assertExists()
     }
 }

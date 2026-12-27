@@ -370,6 +370,9 @@ object ExitDataCleaner {
                     BrowserProfileStore.clearAllSavedTabsSync(appCtx)
                     ThumbnailStore.clearAllSync(appCtx)
                 }
+                if (doHistory) {
+                    runCatching { com.skonester.shiira.browser.arc.ArcStore.clearArchiveInEveryProfile(appCtx) }
+                }
                 val roomOk = runCatching {
                     runBlocking(Dispatchers.IO) {
                         withTimeoutOrNull(2_500L) {

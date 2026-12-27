@@ -65,6 +65,7 @@ import com.skonester.shiira.browser.data.BookmarkEntity
 import com.skonester.shiira.browser.data.BrowserSettings
 import com.skonester.shiira.browser.data.DiscoverFeedState
 import com.skonester.shiira.browser.data.SearchBarPosition
+import com.skonester.shiira.browser.data.SciraScope
 import com.skonester.shiira.browser.data.SearchEngine
 import com.skonester.shiira.browser.data.ServiceId
 import com.skonester.shiira.browser.data.ShortcutEntity
@@ -115,6 +116,7 @@ fun ChromeHomeScreen(
     onOpenBookmarks: () -> Unit = {},
     onOpenService: (ServiceId) -> Unit = {},
     onSelectSearchEngine: (SearchEngine) -> Unit = {},
+    onSelectSciraScope: (SciraScope) -> Unit = {},
     onCustomizeHomeClick: () -> Unit = {},
     onOpenBugReport: () -> Unit = {},
     onOpenFeatureFeedback: () -> Unit = {},
@@ -372,20 +374,32 @@ fun ChromeHomeScreen(
 
                 if (searchAtTop) {
                     item(key = "ntp_top_search_bar", contentType = "search_bar") {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp, bottom = 14.dp)
-                                .alpha(if (isSearchPinned) 0f else 1f)
-                                .testTag("ntp_top_search_bar_container")
-                        ) {
-                            SearchPill(
+                        // The chips stay in this item because isSearchPinned and
+                        // discoverStartIndex count the items above the page content.
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp, bottom = 4.dp)
+                                    .alpha(if (isSearchPinned) 0f else 1f)
+                                    .testTag("ntp_top_search_bar_container")
+                            ) {
+                                SearchPill(
+                                    isIncognito = isIncognito,
+                                    currentSearchEngine = settings.searchEngine,
+                                    onSelectSearchEngine = onSelectSearchEngine,
+                                    onSearchClick = onSearchClick,
+                                    onVoiceSearchClick = onVoiceSearchClick,
+                                )
+                            }
+                            HomeSearchEngineChips(
+                                selectedEngine = settings.searchEngine,
+                                sciraScope = settings.sciraScope,
                                 isIncognito = isIncognito,
-                                currentSearchEngine = settings.searchEngine,
-                                onSelectSearchEngine = onSelectSearchEngine,
-                                onSearchClick = onSearchClick,
-                                onVoiceSearchClick = onVoiceSearchClick,
+                                onSelectEngine = onSelectSearchEngine,
+                                onSelectSciraScope = onSelectSciraScope
                             )
+                            Spacer(Modifier.height(10.dp))
                         }
                     }
                 }
@@ -595,10 +609,17 @@ fun ChromeHomeScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                     )
                 }
+                HomeSearchEngineChips(
+                    selectedEngine = settings.searchEngine,
+                    sciraScope = settings.sciraScope,
+                    isIncognito = isIncognito,
+                    onSelectEngine = onSelectSearchEngine,
+                    onSelectSciraScope = onSelectSciraScope
+                )
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 10.dp, bottom = if (topHeaderBar == null) 8.dp else 12.dp)
+                        .padding(top = 2.dp, bottom = if (topHeaderBar == null) 8.dp else 12.dp)
                 ) {
                     SearchPill(
                         isIncognito = isIncognito,

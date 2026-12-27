@@ -20,6 +20,7 @@ import com.skonester.shiira.browser.data.ShortcutEntity
 import com.skonester.shiira.browser.data.SnackbarEvent
 import com.skonester.shiira.browser.data.ThirdPartyCookiePolicy
 import com.skonester.shiira.browser.data.TimeRange
+import com.skonester.shiira.browser.arc.clearArchive
 import com.skonester.shiira.browser.feedback.ShiiraFeedback
 import com.skonester.shiira.browser.feedback.SoundEvent
 import java.io.File
@@ -891,7 +892,8 @@ fun BrowserViewModel.navigateSettingsBack() {
             SettingsSubScreen.MY_REPORTS -> {
                 _overlay.value = BrowserOverlay.Settings(SettingsSubScreen.HELP_SUPPORT)
             }
-            SettingsSubScreen.COMMUNITY_CREDITS -> {
+            SettingsSubScreen.COMMUNITY_CREDITS,
+            SettingsSubScreen.LICENSES -> {
                 _overlay.value = BrowserOverlay.Settings(SettingsSubScreen.ABOUT)
             }
             SettingsSubScreen.DEV_REMOTE_DEBUGGING,
@@ -1152,6 +1154,8 @@ fun BrowserViewModel.onExitDataCleared(clearHistory: Boolean, clearTabs: Boolean
     if (clearHistory) {
         _recentSearches.value = emptyList()
         sessionVisitedUrls.clear()
+        arc.update { it.clearArchive() }
+        arc.flush()
     }
     if (clearTabs) {
         tabSerializedStates.clear()
@@ -1218,6 +1222,7 @@ fun BrowserViewModel.clearBrowsingData(
 
         if (clearHistory) {
             repository.clearHistory(timeRange)
+            arc.update { it.clearArchive(since = cutoff) }
             _recentSearches.value = emptyList()
             if (isAllTime) {
                 sessionVisitedUrls.clear()

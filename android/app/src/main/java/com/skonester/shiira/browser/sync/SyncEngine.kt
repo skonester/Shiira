@@ -846,6 +846,23 @@ class SyncEngine(
         }
     }
 
+    /** The same for many bookmarks at once. */
+    suspend fun clearPendingBookmarkDeletions(
+        urls: Collection<String>,
+        accountId: String = "",
+        profileId: String = repository.activeProfileId()
+    ) {
+        val targets = urls.mapTo(HashSet()) { canonicalBookmarkUrl(it) }
+        val key = Keys.deletedBookmarkUrlsKey(Keys.scopeId(profileId, accountId))
+        context.syncDataStore.edit { prefs ->
+            val current = decodeSet(prefs[key])
+            val remaining = current - targets
+            if (remaining.size == current.size) return@edit
+            if (remaining.isEmpty()) prefs.remove(key)
+            else prefs[key] = encodeSet(remaining)
+        }
+    }
+
     suspend fun clearPendingCredentialDeletion(
         origin: String,
         username: String,

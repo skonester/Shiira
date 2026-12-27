@@ -226,7 +226,7 @@ fun BrowserApp(viewModel: BrowserViewModel) {
     fun launchVoiceSearch() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
             putExtra(
                 RecognizerIntent.EXTRA_PROMPT,
                 voiceSearchPrompt
@@ -821,6 +821,20 @@ fun BrowserApp(viewModel: BrowserViewModel) {
                 onAddCurrentPageToReadingList = { addCurrentPageToReadingList() }
             )
 
+            com.skonester.shiira.browser.arc.ui.ArcSidebarHost(
+                visible = overlay == BrowserOverlay.Sidebar,
+                viewModel = viewModel,
+                tabs = tabs,
+                activeTab = activeTab
+            )
+
+            com.skonester.shiira.browser.arc.ui.ArcPageHost(
+                viewModel = viewModel,
+                settings = settings,
+                activeTab = activeTab,
+                overlay = overlay
+            )
+
             BrowserAppDialogsAndSheetsHost(
                 viewModel = viewModel,
                 activeTab = activeTab,
@@ -853,7 +867,14 @@ fun BrowserApp(viewModel: BrowserViewModel) {
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
                     .imePadding()
-                    .padding(bottom = if (isBottomAddressBar && overlay == BrowserOverlay.None) 72.dp else 12.dp)
+                    .padding(
+                        bottom = when {
+                            isBottomAddressBar && overlay == BrowserOverlay.None -> 72.dp
+                            // Keeps the Space switcher in reach.
+                            overlay == BrowserOverlay.Sidebar -> 72.dp
+                            else -> 12.dp
+                        }
+                    )
             ) { data ->
                 androidx.compose.material3.Snackbar(
                     snackbarData = data,
@@ -878,7 +899,9 @@ fun BrowserApp(viewModel: BrowserViewModel) {
 
             val viewingIncognitoContent = (overlay == BrowserOverlay.None && activeTab.isIncognito) ||
                 (overlay is BrowserOverlay.Omnibox && activeTab.isIncognito) ||
-                (overlay is BrowserOverlay.TabSwitcher && (overlay as BrowserOverlay.TabSwitcher).showIncognito)
+                (overlay is BrowserOverlay.TabSwitcher && (overlay as BrowserOverlay.TabSwitcher).showIncognito) ||
+                // The page stays visible beside the sidebar.
+                (overlay == BrowserOverlay.Sidebar && activeTab.isIncognito)
             if (isIncognitoLocked && hasIncognitoTab && viewingIncognitoContent) {
                 com.skonester.shiira.browser.ui.components.IncognitoLockOverlay(
                     incognitoTabCount = tabs.count { it.isIncognito },

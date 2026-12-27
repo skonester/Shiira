@@ -373,7 +373,11 @@ internal class PullRefreshGeckoLayout(
 fun GeckoViewContainer(
     activeTab: BrowserTab,
     settings: BrowserSettings,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** For a page drawn over another one: two surface views cannot be stacked reliably. */
+    useTextureView: Boolean = false,
+    /** Runs each time the page has been given to the view. */
+    onAttached: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val runtimeStatus by GeckoRuntimeProvider.status.collectAsState()
@@ -518,7 +522,7 @@ fun GeckoViewContainer(
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
             factory = { ctx ->
-                PullRefreshGeckoLayout(ctx, useTextureView = false).apply {
+                PullRefreshGeckoLayout(ctx, useTextureView = useTextureView).apply {
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT
@@ -544,6 +548,7 @@ fun GeckoViewContainer(
                     fallbackUrl = activeTab.url,
                     coverColor = if (showThumbCover) null else coverColor
                 )
+                onAttached?.invoke()
             },
             onRelease = { layout ->
                 if (layoutRef.view === layout) {

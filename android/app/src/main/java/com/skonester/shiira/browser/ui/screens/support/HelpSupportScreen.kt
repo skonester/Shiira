@@ -469,7 +469,7 @@ fun HelpSupportScreen(
                 val quickLinks = listOf(
                     Triple("Run Safety Check", "Verify HTTPS, Safe Browsing & tracker shields", SettingsSubScreen.SAFETY_CHECK to Icons.Outlined.CheckCircle),
                     Triple("Device & Display DPI", "Form factor (${settings.deviceFormFactor.displayName}) & DPI (${config.densityDpi})", SettingsSubScreen.DEVICE_DISPLAY to Icons.Outlined.Devices),
-                    Triple("Sound & Vibration", "Volume ${(settings.soundVolume * 100).toInt()}% • Haptics ${(settings.hapticIntensity * 100).toInt()}%", SettingsSubScreen.SOUND_VIBRATION to Icons.Outlined.VolumeUp),
+                    Triple("Sound & Vibration", "${if (settings.soundEnabled) "Volume ${(settings.soundVolume * 100).toInt()}%" else "Sounds off"} • Haptics ${(settings.hapticIntensity * 100).toInt()}%", SettingsSubScreen.SOUND_VIBRATION to Icons.Outlined.VolumeUp),
                     Triple("About Shiira", "Version ${BuildConfig.VERSION_NAME}, updates & build info", SettingsSubScreen.ABOUT to Icons.Outlined.Info)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

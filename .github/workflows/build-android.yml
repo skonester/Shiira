@@ -1,6 +1,6 @@
 name: Build Android
 
-# Builds the signed universal Shiira APK (arm64-v8a, armeabi-v7a, x86, x86_64).
+# Builds the signed universal Shiira APK (arm64-v8a, armeabi-v7a, x86_64).
 # Needs the repository secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD and KEY_ALIAS.
 
 on:
@@ -14,7 +14,8 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  contents: read
+  # Write access lets the APK be attached to the desktop release for the same version.
+  contents: write
 
 concurrency:
   group: android-${{ github.ref }}
@@ -27,7 +28,7 @@ env:
 jobs:
   android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 120
 
     defaults:
       run:
@@ -94,8 +95,8 @@ jobs:
             echo "::error::The APK is not signed with the Shiira release key."
             exit 1
           fi
-          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-            unzip -l "$apk" | grep -q "lib/$abi/" || { echo "::error::The APK is missing $abi."; exit 1; }
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$apk" | grep "lib/$abi/libxul.so" > /dev/null || { echo "::error::The APK is missing the $abi browser engine."; exit 1; }
           done
 
       - name: Name APK
@@ -111,6 +112,26 @@ jobs:
           name: ${{ steps.apk.outputs.name }}
           path: android/app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
           if-no-files-found: error
+
+      - name: Attach APK to release
+        # The desktop workflow creates the v<version> release; wait for it (up to 60 minutes),
+        # then add the APK, replacing an older copy with the same name.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.name }}
+          APK: app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
+        run: |
+          for attempt in $(seq 1 120); do
+            if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              gh release upload "$TAG" "$APK" --clobber -R "$GITHUB_REPOSITORY"
+              echo "Attached $(basename "$APK") to $TAG."
+              exit 0
+            fi
+            echo "Release $TAG doesn't exist yet (check $attempt/120). Waiting..."
+            sleep 30
+          done
+          echo "::error::Release $TAG never appeared, so the APK wasn't attached."
+          exit 1
 
       - name: Upload test reports
         if: failure()

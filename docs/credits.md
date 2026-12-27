@@ -83,6 +83,7 @@ The downloads panel, the confirmation step for downloaded programs, and the one-
 
 - [Onest](https://github.com/googlefonts/onest), copyright 2021 The Onest Project Authors, is the interface font. License: [`THIRD_PARTY_NOTICES/onest-OFL.txt`](THIRD_PARTY_NOTICES/onest-OFL.txt).
 - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), copyright 2020 The JetBrains Mono Project Authors, is used for code and shortcut keys. License: [`THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt`](THIRD_PARTY_NOTICES/jetbrains-mono-OFL.txt).
+- Shiira for Android includes DM Sans, Inter, JetBrains Mono, Lora, Manrope, Outfit, Plus Jakarta Sans and Space Grotesk. Copyrights and license: [`THIRD_PARTY_NOTICES/android-fonts-OFL.txt`](THIRD_PARTY_NOTICES/android-fonts-OFL.txt).
 
 ---
 
@@ -169,8 +170,10 @@ Our modern browser shell utilizes the following open-source frameworks and depen
 | [keytar](https://github.com/atom/node-keytar) | Integration with native credential storage (Keychain, Credential Manager) | MIT |
 | [ws](https://github.com/websockets/ws) | WebSocket client for the Devices mailbox connection | MIT |
 | [qrcode](https://github.com/soldair/node-qrcode) | Draws the Devices pairing QR code | MIT |
-| [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) | Reads pairing QR codes from the camera in Shiira for Android | Apache 2.0 |
-| [ZXing](https://github.com/zxing/zxing) | Draws pairing QR codes in Shiira for Android | Apache 2.0 |
+| [BoofCV](https://github.com/lessthanoptimal/BoofCV) | Reads pairing QR codes from the camera, and draws them, in Shiira for Android | Apache 2.0 |
+| [Trove](https://bitbucket.org/trove4j/trove) (trove4j) | Collections library used by BoofCV | [LGPL 2.1](THIRD_PARTY_NOTICES/trove-LGPL-2.1.txt) |
+| [GeckoView](https://geckoview.dev) | Browser engine of Shiira for Android | [MPL 2.0](THIRD_PARTY_NOTICES/geckoview-MPL-2.0.txt) |
+| [Bouncy Castle](https://www.bouncycastle.org) | Encryption for paired devices in Shiira for Android | [MIT](THIRD_PARTY_NOTICES/android-libraries.txt) |
 | [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) | Camera preview, autofocus and zoom for the pairing-code scanner | Apache 2.0 |
 | [three](https://github.com/mrdoob/three.js) | Three.js WebGL library for aesthetic background visual effects | MIT |
 | [jimp](https://github.com/jimp-dev/jimp) | Image manipulation utility for processing custom icons | MIT |

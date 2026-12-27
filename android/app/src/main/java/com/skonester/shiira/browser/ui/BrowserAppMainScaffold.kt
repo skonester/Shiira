@@ -111,8 +111,12 @@ internal fun BrowserAppMainScaffold(
     var viewportWidthPx by remember { mutableFloatStateOf(0f) }
     var isSettlingTabSwipe by remember { mutableStateOf(false) }
 
-    val sameModeTabs = remember(tabs, activeTab.isIncognito) {
-        tabs.filter { it.isIncognito == activeTab.isIncognito }
+    // With more than one Space, a swipe stays in the Space on screen.
+    val arcState by viewModel.arcState.collectAsState()
+    val split by viewModel.split.collectAsState()
+    val splitPartner = split?.partnerIn(tabs, activeTab)
+    val sameModeTabs = remember(tabs, activeTab.id, activeTab.isIncognito, arcState) {
+        viewModel.tabsForSwiping(activeTab)
     }
     val currentTabIndex = sameModeTabs.indexOfFirst { it.id == activeTab.id }.coerceAtLeast(0)
     val prevTab = if (sameModeTabs.size > 1) {
@@ -313,6 +317,8 @@ internal fun BrowserAppMainScaffold(
                 viewModel.openOverlay(BrowserOverlay.BrowserAlerts())
             },
             hasUnreadBrowserAlerts = hasUnreadBrowserAlerts,
+            onOpenSidebar = { viewModel.openOverlay(BrowserOverlay.Sidebar) },
+            showSidebarButtonOnPages = arcState.options.sidebarButtonOnPages,
             inScrollableHome = inScrollableHome,
             overflowMenuContent = {}
         )
@@ -467,6 +473,9 @@ internal fun BrowserAppMainScaffold(
                         onSelectSearchEngine = { engine ->
                             viewModel.updateSettings { it.copy(searchEngine = engine) }
                         },
+                        onSelectSciraScope = { scope ->
+                            viewModel.updateSettings { it.copy(sciraScope = scope) }
+                        },
                         onCustomizeHomeClick = {
                             viewModel.openOverlay(
                                 BrowserOverlay.Settings(
@@ -519,6 +528,29 @@ internal fun BrowserAppMainScaffold(
                             viewModel.openOverlay(BrowserOverlay.Settings())
                         }
                     )
+                    } else if (splitPartner != null) {
+                        split?.let { pair ->
+                            com.skonester.shiira.browser.arc.ui.SplitPanes(
+                                split = pair,
+                                first = if (pair.firstId == activeTab.id) activeTab else splitPartner,
+                                second = if (pair.firstId == activeTab.id) splitPartner else activeTab,
+                                activeId = activeTab.id,
+                                settings = settings,
+                                pageError = pageError,
+                                fullscreenId = activeTab.id.takeIf { isGeckoFullscreen },
+                                onSelect = { viewModel.selectTab(it) },
+                                onResize = { viewModel.resizeSplit(it) },
+                                onMenu = { viewModel.showArcMenu(com.skonester.shiira.browser.arc.SidebarMenu.Split) },
+                                onRetry = { error ->
+                                    viewModel.dismissPageError()
+                                    com.skonester.shiira.browser.browser.gecko.GeckoSessionRegistry.reload(error.tabId, fallbackUrl = error.url)
+                                },
+                                onCloseTab = { tabId ->
+                                    viewModel.dismissPageError()
+                                    viewModel.closeTab(tabId)
+                                }
+                            )
+                        }
                     } else {
                         com.skonester.shiira.browser.ui.gecko.GeckoViewContainer(
                             activeTab = activeTab,
@@ -526,6 +558,7 @@ internal fun BrowserAppMainScaffold(
                             modifier = Modifier.fillMaxSize()
                         )
                     }
+                    com.skonester.shiira.browser.arc.ui.PageDim(viewModel)
                 }
 
                 if (activeTab.isNewTab) {
@@ -604,7 +637,7 @@ internal fun BrowserAppMainScaffold(
                     )
                 }
 
-                if (pageError != null && pageError.tabId == activeTab.id) {
+                if (pageError != null && pageError.tabId == activeTab.id && splitPartner == null) {
                     PageErrorOverlay(
                         error = pageError,
                         onRetry = {

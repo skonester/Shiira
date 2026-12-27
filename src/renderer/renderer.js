@@ -190,9 +190,17 @@ class ShiiraBrowser {
       console.error('[Session] Restore failed in background:', err);
       if (!this.activeTabId) this.createTab();
     }).finally(() => {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      // Give the restored tabs a moment to draw before the window appears. The window is still
+      // hidden, and Chromium runs animation frames there about once a second, so a short timer
+      // takes over instead of holding the splash for two more seconds.
+      let reported = false;
+      const reportReady = () => {
+        if (reported) return;
+        reported = true;
         window.shiiraAPI.startupReady();
-      }));
+      };
+      requestAnimationFrame(() => requestAnimationFrame(reportReady));
+      setTimeout(reportReady, 50);
     });
 
     // Set up session save on window close

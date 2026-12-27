@@ -21,8 +21,11 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Preview
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SpaceDashboard
+import androidx.compose.material.icons.outlined.Splitscreen
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,9 +48,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.skonester.shiira.browser.R
+import com.skonester.shiira.browser.arc.isWebUrl
 import com.skonester.shiira.browser.browser.gecko.GeckoContextMenuBridge
 import com.skonester.shiira.browser.browser.gecko.GeckoContextMenuRequest
 import com.skonester.shiira.browser.viewmodel.PendingDownloadConfirmRequest
@@ -58,7 +64,12 @@ fun GeckoOverlayHosts(
     onOpenInNewTab: (url: String, isIncognito: Boolean) -> Unit,
     onCopyLink: (String) -> Unit,
     onShareLink: (title: String, url: String) -> Unit,
-    onDownloadUrl: (url: String, suggestedName: String, isIncognito: Boolean) -> Unit
+    onDownloadUrl: (url: String, suggestedName: String, isIncognito: Boolean) -> Unit,
+    /** Null while a preview is already open. */
+    onPeek: ((url: String) -> Unit)? = null,
+    /** Null when there is no other Space to open it in. */
+    onOpenInSpace: ((url: String) -> Unit)? = null,
+    onOpenInSplit: ((url: String) -> Unit)? = null
 ) {
     val contextMenu by GeckoContextMenuBridge.pendingContextMenu.collectAsState()
     val fullscreenTabId by GeckoContextMenuBridge.fullscreenTabId.collectAsState()
@@ -99,6 +110,24 @@ fun GeckoOverlayHosts(
             onDownloadUrl = { url, name, incog ->
                 GeckoContextMenuBridge.dismissContextMenu()
                 onDownloadUrl(url, name, incog)
+            },
+            onPeek = onPeek?.let { peek ->
+                { url ->
+                    GeckoContextMenuBridge.dismissContextMenu()
+                    peek(url)
+                }
+            },
+            onOpenInSpace = onOpenInSpace?.takeIf { !req.isIncognito }?.let { open ->
+                { url ->
+                    GeckoContextMenuBridge.dismissContextMenu()
+                    open(url)
+                }
+            },
+            onOpenInSplit = onOpenInSplit?.let { open ->
+                { url ->
+                    GeckoContextMenuBridge.dismissContextMenu()
+                    open(url)
+                }
             }
         )
     }
@@ -112,7 +141,10 @@ private fun GeckoContextMenuSheet(
     onOpenInNewTab: (String, Boolean) -> Unit,
     onCopyLink: (String) -> Unit,
     onShareLink: (String, String) -> Unit,
-    onDownloadUrl: (String, String, Boolean) -> Unit
+    onDownloadUrl: (String, String, Boolean) -> Unit,
+    onPeek: ((String) -> Unit)?,
+    onOpenInSpace: ((String) -> Unit)?,
+    onOpenInSplit: ((String) -> Unit)?
 ) {
     val targetUrl = request.linkUrl?.takeIf { it.isNotBlank() } ?: request.srcUrl.orEmpty()
     val displayTitle = request.title?.takeIf { it.isNotBlank() }
@@ -146,12 +178,37 @@ private fun GeckoContextMenuSheet(
             Spacer(Modifier.height(8.dp))
 
             if (!request.linkUrl.isNullOrBlank()) {
+                val isWebLink = isWebUrl(request.linkUrl)
+                if (onPeek != null && isWebLink) {
+                    ContextMenuRow(
+                        icon = Icons.Outlined.Preview,
+                        label = stringResource(R.string.arc_peek),
+                        tag = "gecko_ctx_peek",
+                        onClick = { onPeek(request.linkUrl) }
+                    )
+                }
                 ContextMenuRow(
                     icon = Icons.AutoMirrored.Outlined.OpenInNew,
                     label = "Open in new tab",
                     tag = "gecko_ctx_open_new_tab",
                     onClick = { onOpenInNewTab(request.linkUrl, request.isIncognito) }
                 )
+                if (onOpenInSplit != null && isWebLink) {
+                    ContextMenuRow(
+                        icon = Icons.Outlined.Splitscreen,
+                        label = stringResource(R.string.arc_split_open),
+                        tag = "gecko_ctx_open_in_split",
+                        onClick = { onOpenInSplit(request.linkUrl) }
+                    )
+                }
+                if (onOpenInSpace != null && isWebLink) {
+                    ContextMenuRow(
+                        icon = Icons.Outlined.SpaceDashboard,
+                        label = stringResource(R.string.arc_open_in_space) + "…",
+                        tag = "gecko_ctx_open_in_space",
+                        onClick = { onOpenInSpace(request.linkUrl) }
+                    )
+                }
                 ContextMenuRow(
                     icon = Icons.Outlined.PrivacyTip,
                     label = "Open in Incognito tab",

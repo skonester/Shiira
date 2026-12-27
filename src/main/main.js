@@ -23,7 +23,6 @@ try {
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const si = require('systeminformation');
 const mime = require('mime-types');
 
 // Disable default Electron menu to prevent Ctrl+R from reloading the whole window
@@ -133,13 +132,6 @@ const scriptInjector = getScriptInjector();
 let darkReaderScriptCache = null;
 const pendingDownloads = new WeakMap();
 const browserHeaderSessions = new WeakSet();
-let hardwareAccelerationProfile = {
-  avx2: false,
-  vulkanLikely: false,
-  renderer: 'default',
-  controllers: []
-};
-
 configureHardwareAcceleration();
 
 // Set Windows app user model ID for proper taskbar identification
@@ -235,37 +227,6 @@ function configureHardwareAcceleration() {
   app.commandLine.appendSwitch('js-flags', '--max-old-space-size=4096');
 }
 
-async function detectHardwareAccelerationProfile() {
-  try {
-    const [cpuFlags, graphics] = await Promise.all([
-      si.cpuFlags().catch(() => ''),
-      si.graphics().catch(() => ({ controllers: [] }))
-    ]);
-
-    const normalizedFlags = String(cpuFlags).toLowerCase();
-    const controllers = Array.isArray(graphics.controllers) ? graphics.controllers : [];
-    const rendererNames = controllers
-      .map(controller => [controller.vendor, controller.model].filter(Boolean).join(' '))
-      .filter(Boolean);
-
-    const vulkanLikely = controllers.some(controller => {
-      const text = `${controller.vendor || ''} ${controller.model || ''}`.toLowerCase();
-      return /nvidia|geforce|rtx|gtx|quadro|amd|radeon|intel|arc|iris|uhd|xe/.test(text);
-    });
-
-    hardwareAccelerationProfile = {
-      avx2: normalizedFlags.split(/\s+/).includes('avx2'),
-      vulkanLikely,
-      renderer: 'default',
-      controllers: rendererNames
-    };
-
-    console.log('[Hardware] Acceleration profile:', hardwareAccelerationProfile);
-  } catch (error) {
-    console.warn('[Hardware] Capability detection failed:', error.message);
-  }
-}
-
 // Keep a global reference of the window object
 let mainWindow = null;
 
@@ -286,9 +247,8 @@ const devicesService = (() => {
     onLinks: links => toWindows('devices-links', links),
     log: message => log.info('[Devices]', message)
   });
-  const QRCode = require('qrcode');
   installDevices({ ipcMain, isTrusted: isBrowserChromeSender, service,
-    qrSvg: text => QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }) });
+    qrSvg: text => require('qrcode').toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } }) });
   return service;
 })();
 const sitePopupOwners = new WeakMap();
@@ -890,11 +850,6 @@ app.whenReady().then(async () => {
   }
   externalLinks.start();
 
-  // Start slow tasks without blocking the first window.
-  detectHardwareAccelerationProfile().catch((error) => {
-    console.warn('[Hardware] Capability detection failed:', error.message);
-  });
-
   // Initialize services in the background; do not block first launch on keytar/DB setup.
   favoritesService.initialize();
   bookmarksService.initialize();
@@ -1036,8 +991,7 @@ ipcMain.handle('get-app-info', () => {
     company: SHIIRA_CONFIG.company,
     electronVersion: process.versions.electron,
     chromeVersion: process.versions.chrome,
-    nodeVersion: process.versions.node,
-    hardwareAcceleration: hardwareAccelerationProfile
+    nodeVersion: process.versions.node
   };
 });
 

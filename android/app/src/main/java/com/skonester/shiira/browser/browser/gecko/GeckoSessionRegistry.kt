@@ -1749,6 +1749,7 @@ object GeckoSessionRegistry {
         val tabId = managed.tabId
         val session = managed.session
 
+        ArcPageBridge.attach(managed)
         session.promptDelegate = GeckoPromptBridge.createDelegate()
         session.mediaSessionDelegate = GeckoMediaSessionController.createDelegate(appContext, tabId)
         session.scrollDelegate = object : GeckoSession.ScrollDelegate {
@@ -2896,6 +2897,22 @@ object GeckoSessionRegistry {
         }
     }
 
+    /** The visible part of a tab's page at full size, or null if it is not on screen. */
+    fun capturePage(tabId: String, onCaptured: (Bitmap?) -> Unit) {
+        val managed = managedSessions[tabId]?.takeIf { !it.isDestroyed && it.session.isOpen }
+        val view = managed?.attachedView?.takeIf { it.width > 0 && it.height > 0 }
+        if (view == null) {
+            onCaptured(null)
+            return
+        }
+        runCatching {
+            view.capturePixels().accept(
+                { bitmap -> onCaptured(bitmap?.takeIf { !it.isRecycled && it.width > 0 && it.height > 0 && managedSessions[tabId] === managed }) },
+                { _ -> onCaptured(null) }
+            )
+        }.onFailure { onCaptured(null) }
+    }
+
     fun destroy(tabId: String, preserveState: Boolean = false) {
         cancelPendingPriorityDrop(tabId)
         bypassExternalAppPrompts.remove(tabId)
@@ -2905,7 +2922,9 @@ object GeckoSessionRegistry {
         }
         GeckoContextMenuBridge.clearPendingPermissionsForTab(tabId)
         EngineCookieSyncBridge.clearTabMapping(tabId)
+        ArcPageBridge.forget(tabId)
         GeckoMediaSessionController.clearIfMatches(tabId)
+        GeckoMediaSessionController.forgetMute(tabId)
         var serializedToPersist: String? = null
         synchronized(lock) {
             val managed = managedSessions.remove(tabId)

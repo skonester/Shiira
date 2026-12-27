@@ -388,6 +388,10 @@ fun SettingsSubScreenContent(
                     }
 
                     SettingsSubScreen.MAIN,
+                    SettingsSubScreen.SPACES,
+                    SettingsSubScreen.LINK_ROUTING,
+                    SettingsSubScreen.BOOSTS,
+                    SettingsSubScreen.LICENSES,
                     SettingsSubScreen.EXTENSIONS,
                     SettingsSubScreen.SHIIRA_ACCOUNT,
                     SettingsSubScreen.SHIIRA_SERVICES,

@@ -25,7 +25,7 @@ android {
     targetSdk = 36
     // CI passes -PversionCode / -PversionName; local builds keep the defaults.
     versionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull() ?: 1
-    versionName = (project.findProperty("versionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.0.0"
+    versionName = (project.findProperty("versionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.1.0"
     buildConfigField("boolean", "SELF_UPDATE_ENABLED", selfUpdateEnabled.toString())
     buildConfigField("String", "ENGINE_VARIANT", "\"geckoview\"")
 
@@ -87,10 +87,11 @@ android {
       if (signingConfigs.getByName("release").storeFile != null) {
         signingConfig = signingConfigs.getByName("release")
       }
-      // Shiira releases are one universal APK, for every CPU Android runs on.
+      // Shiira releases are one universal APK, for every CPU GeckoView supports (it has no
+      // 32-bit x86 engine).
       if (!splitAbis && !allAbis) {
         ndk {
-          abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+          abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
       }
     }
@@ -182,6 +183,41 @@ if (!selfUpdateEnabled) {
   }
 }
 
+// The licenses the app has to show (Settings > About > Licenses) are the repository's own notice
+// files, copied into assets/licenses at build time so there is only one copy to keep up to date.
+abstract class CopyLicenseAssetsTask : DefaultTask() {
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.NAME_ONLY)
+  abstract val notices: ConfigurableFileCollection
+
+  @get:InputFile
+  @get:PathSensitive(PathSensitivity.NAME_ONLY)
+  abstract val appLicense: RegularFileProperty
+
+  @get:OutputDirectory
+  abstract val outputDirectory: DirectoryProperty
+
+  @TaskAction
+  fun copyLicenses() {
+    val target = outputDirectory.get().asFile.resolve("licenses")
+    target.deleteRecursively()
+    target.mkdirs()
+    check(!notices.isEmpty) { "No license files found in THIRD_PARTY_NOTICES." }
+    notices.forEach { it.copyTo(target.resolve(it.name)) }
+    appLicense.get().asFile.copyTo(target.resolve("shiira-LICENSE.txt"))
+  }
+}
+
+androidComponents.onVariants { variant ->
+  val copyLicenses = tasks.register<CopyLicenseAssetsTask>(
+    "copyLicenseAssets${variant.name.replaceFirstChar { it.uppercase() }}"
+  ) {
+    notices.from(rootProject.fileTree("../THIRD_PARTY_NOTICES") { include("*.txt") })
+    appLicense.set(rootProject.file("../LICENSE"))
+  }
+  variant.sources.assets?.addGeneratedSourceDirectory(copyLicenses, CopyLicenseAssetsTask::outputDirectory)
+}
+
 tasks.register("verifyReleaseApkSize") {
   group = "verification"
   description = "Verifies that built release APKs stay within their size budgets."
@@ -210,6 +246,12 @@ tasks.register("verifyReleaseApkSize") {
       }
       // Guard against the armeabi-v7a instant native crash caused by arm64-only assets/omni.ja.
       ZipFile(apk).use { zip ->
+        // The licenses that must travel with the app.
+        listOf("GPL-3.0", "geckoview-MPL-2.0", "trove-LGPL-2.1", "android-libraries").forEach { name ->
+          checkNotNull(zip.getEntry("assets/licenses/$name.txt")) {
+            "FAIL: ${apk.name} is missing assets/licenses/$name.txt"
+          }
+        }
         val omniEntry = zip.getEntry("assets/omni.ja")
           ?: error("FAIL: ${apk.name} is missing assets/omni.ja")
         val omniBytes = zip.getInputStream(omniEntry).use { it.readBytes() }

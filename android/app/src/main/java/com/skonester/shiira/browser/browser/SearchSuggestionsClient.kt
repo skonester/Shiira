@@ -54,6 +54,8 @@ object SearchSuggestionsClient {
             SearchEngine.YAHOO -> "https://search.yahoo.com/sugg/gossip/gossip-us-ura/?output=sd1&command=$encoded"
             SearchEngine.BRAVE -> "https://search.brave.com/api/suggest?q=$encoded"
             SearchEngine.ECOSIA -> "https://ac.ecosia.org/autocomplete?q=$encoded&type=list"
+            // Scira has no suggestion service, so its suggestions come from DuckDuckGo.
+            SearchEngine.SCIRA -> "https://duckduckgo.com/ac/?q=$encoded&type=list"
             SearchEngine.CUSTOM -> null
         }
     }

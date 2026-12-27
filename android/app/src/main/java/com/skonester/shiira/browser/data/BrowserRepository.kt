@@ -52,34 +52,18 @@ class BrowserRepository(
 
     suspend fun ensureDefaultShortcuts(profileId: String = activeProfileId()) {
         preferences.ensureHomeDefaultsMigrated()
-        val isDefaultProfile = profileId == BrowserProfileStore.DEFAULT_PROFILE_ID
-        val alreadySeeded = if (isDefaultProfile) preferences.shortcutsSeededFlow.first() else false
+        val alreadySeeded = preferences.areShortcutsSeeded(profileId)
         val current = dao.getAllShortcuts(profileId).first()
-        val defaultShortcuts = listOf(
-            ShortcutEntity(title = "Google", url = "https://www.google.com", accentColor = 0xFF4285F4, sortOrder = 0, profileId = profileId),
-            ShortcutEntity(title = "GitHub", url = "https://github.com", accentColor = 0xFF24292F, sortOrder = 1, profileId = profileId),
-            ShortcutEntity(title = "YouTube", url = "https://m.youtube.com", accentColor = 0xFFEA4335, sortOrder = 2, profileId = profileId),
-            ShortcutEntity(title = "Shiira", url = SHIIRA_HOME_URL, accentColor = 0xFF6750A4, sortOrder = 3, profileId = profileId),
-            ShortcutEntity(title = "ChatGPT", url = "https://chatgpt.com", accentColor = 0xFF10A37F, sortOrder = 4, profileId = profileId),
-            ShortcutEntity(title = "Wikipedia", url = "https://www.wikipedia.org", accentColor = 0xFF3366CC, sortOrder = 5, profileId = profileId),
-            ShortcutEntity(title = "Instagram", url = "https://www.instagram.com", accentColor = 0xFFE1306C, sortOrder = 6, profileId = profileId),
-            ShortcutEntity(title = "WhatsApp", url = "https://web.whatsapp.com", accentColor = 0xFF25D366, sortOrder = 7, profileId = profileId),
-            ShortcutEntity(title = "X", url = "https://x.com", accentColor = 0xFF1D9BF0, sortOrder = 8, profileId = profileId),
-            ShortcutEntity(title = "Amazon", url = "https://www.amazon.in", accentColor = 0xFFFF9900, sortOrder = 9, profileId = profileId),
-            ShortcutEntity(title = "Flipkart", url = "https://www.flipkart.com", accentColor = 0xFF2874F0, sortOrder = 10, profileId = profileId),
-            ShortcutEntity(title = "Reddit", url = "https://www.reddit.com", accentColor = 0xFFFF4500, sortOrder = 11, profileId = profileId),
-            ShortcutEntity(title = "LinkedIn", url = "https://www.linkedin.com", accentColor = 0xFF0A66C2, sortOrder = 12, profileId = profileId),
-            ShortcutEntity(title = "Spotify", url = "https://open.spotify.com", accentColor = 0xFF1DB954, sortOrder = 13, profileId = profileId)
-        )
         // Shiira: installs seeded before the rebrand had the Shiira tile pointing at bansify.com.
         current.filter { UpstreamServices.isBansifyHost(it.url) && it.title == "Shiira" }
             .forEach { dao.updateShortcut(it.copy(url = SHIIRA_HOME_URL)) }
-        if (!alreadySeeded && current.isEmpty()) {
-            dao.insertShortcuts(defaultShortcuts)
-            if (isDefaultProfile) preferences.markShortcutsSeeded()
-        } else if (isDefaultProfile && !alreadySeeded) {
-            preferences.markShortcutsSeeded()
+        if (alreadySeeded) return
+        if (current.isEmpty()) {
+            dao.insertShortcut(
+                ShortcutEntity(title = "Shiira", url = SHIIRA_HOME_URL, accentColor = 0xFF6750A4, sortOrder = 0, profileId = profileId)
+            )
         }
+        preferences.markShortcutsSeeded(profileId)
     }
 
     suspend fun clearProfileData(profileId: String) {
@@ -122,6 +106,23 @@ class BrowserRepository(
                 profileId = pid
             )
         )
+    }
+
+    /** Adds many bookmarks at once and leaves out those already saved. Returns the ones added. */
+    suspend fun importBookmarks(items: List<com.skonester.shiira.browser.arc.FlatBookmark>): List<BookmarkEntity> {
+        val pid = activeProfileId()
+        val normalize = com.skonester.shiira.browser.browser.UrlUtils::normalizeBookmarkUrl
+        val known = getBookmarksForProfile(pid).mapTo(HashSet()) { normalize(it.url) }
+        val now = System.currentTimeMillis()
+        val fresh = items.mapNotNull { item ->
+            val url = normalize(item.url).ifBlank { item.url }
+            if (known.add(url)) BookmarkEntity(title = item.title.ifBlank { url }, url = url, folder = item.folder, profileId = pid) else null
+        }
+        // The list shows the newest first, so this keeps the order of the file. The times are never
+        // in the past, because sync only sends bookmarks made after its last run.
+        val added = fresh.mapIndexed { index, bookmark -> bookmark.copy(createdAt = now + fresh.size - index) }
+        dao.insertBookmarks(added)
+        return added
     }
 
     suspend fun updateBookmark(bookmark: BookmarkEntity) = dao.updateBookmark(

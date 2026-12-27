@@ -86,8 +86,9 @@ private fun handleBrowserKeyEvent(
         viewModel.showSnackbar("Zoom: $clamped%")
     }
 
+    // With more than one Space, tab shortcuts stay in the Space on screen.
     fun cycleTabs(delta: Int) {
-        val modeTabs = tabs.filter { it.isIncognito == activeTab.isIncognito }
+        val modeTabs = viewModel.tabsForSwiping(activeTab)
         if (modeTabs.size <= 1) return
         val currentIdx = modeTabs.indexOfFirst { it.id == activeTab.id }.coerceAtLeast(0)
         val nextIdx = (currentIdx + delta + modeTabs.size) % modeTabs.size
@@ -96,7 +97,7 @@ private fun handleBrowserKeyEvent(
     }
 
     fun selectTabByNumber(oneBasedIndex: Int) {
-        val modeTabs = tabs.filter { it.isIncognito == activeTab.isIncognito }
+        val modeTabs = viewModel.tabsForSwiping(activeTab)
         if (modeTabs.isEmpty()) return
         val target = if (oneBasedIndex == 9) {
             modeTabs.last()
@@ -127,6 +128,10 @@ private fun handleBrowserKeyEvent(
                 }
                 overflowMenuExpanded -> {
                     onOverflowMenuChange(false)
+                    return true
+                }
+                viewModel.peek.value != null -> {
+                    viewModel.closePeek()
                     return true
                 }
                 findInPage.isActive -> {
@@ -178,6 +183,13 @@ private fun handleBrowserKeyEvent(
 
     // 2. Alt + Key shortcuts
     if (isAlt && !isCtrl) {
+        // Alt+1 to Alt+9 open a Space, as on the desktop.
+        if (keyCode in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9) {
+            val space = viewModel.arcState.value.orderedSpaces.getOrNull(keyCode - KeyEvent.KEYCODE_1) ?: return false
+            ShiiraFeedback.selection()
+            viewModel.focusSpace(space.id)
+            return true
+        }
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> {
                 onNavigateBackInCurrentTab()
@@ -217,7 +229,31 @@ private fun handleBrowserKeyEvent(
     // 3. Ctrl / Cmd + Key shortcuts
     if (!isCtrl) return false
 
+    // Ctrl+Alt shortcuts, the same as on the desktop.
+    if (isAlt) {
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                viewModel.focusAdjacentSpace(1)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                viewModel.focusAdjacentSpace(-1)
+                return true
+            }
+            KeyEvent.KEYCODE_N -> {
+                viewModel.openLittle()
+                return true
+            }
+        }
+    }
+
     return when (keyCode) {
+        KeyEvent.KEYCODE_C -> {
+            // Without Shift this is "copy" in the page.
+            val canCopy = isShift && com.skonester.shiira.browser.arc.isWebUrl(activeTab.url)
+            if (canCopy) viewModel.copyTabLink(activeTab.id, markdown = isAlt)
+            canCopy
+        }
         KeyEvent.KEYCODE_T -> {
             if (isShift) {
                 val recent = viewModel.recentlyClosedTabs.value.firstOrNull()
@@ -245,7 +281,7 @@ private fun handleBrowserKeyEvent(
             true
         }
         KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_F4 -> {
-            viewModel.closeTab(activeTab.id)
+            if (viewModel.peek.value != null) viewModel.closePeek() else viewModel.closeTab(activeTab.id)
             true
         }
         KeyEvent.KEYCODE_TAB -> {
@@ -261,7 +297,11 @@ private fun handleBrowserKeyEvent(
             true
         }
         KeyEvent.KEYCODE_1 -> { selectTabByNumber(1); true }
-        KeyEvent.KEYCODE_2 -> { selectTabByNumber(2); true }
+        KeyEvent.KEYCODE_2 -> {
+            // With Shift this captures the page, as on the desktop.
+            if (isShift) viewModel.capturePage() else selectTabByNumber(2)
+            true
+        }
         KeyEvent.KEYCODE_3 -> { selectTabByNumber(3); true }
         KeyEvent.KEYCODE_4 -> { selectTabByNumber(4); true }
         KeyEvent.KEYCODE_5 -> { selectTabByNumber(5); true }
@@ -310,10 +350,22 @@ private fun handleBrowserKeyEvent(
             true
         }
         KeyEvent.KEYCODE_D -> {
-            if (!activeTab.isNewTab) {
+            if (isShift) {
+                viewModel.togglePin(activeTab.id)
+            } else if (!activeTab.isNewTab) {
                 viewModel.toggleBookmarkForActiveTab()
             }
             true
+        }
+        KeyEvent.KEYCODE_BACKSLASH -> {
+            if (!isShift) return false
+            if (viewModel.split.value?.contains(activeTab.id) == true) viewModel.closeSplit() else viewModel.showSplitMenu()
+            true
+        }
+        KeyEvent.KEYCODE_A -> {
+            // Without Shift this is "select all" in the page.
+            if (isShift) viewModel.openOverlay(BrowserOverlay.Archive)
+            isShift
         }
         KeyEvent.KEYCODE_H -> {
             viewModel.openOverlay(BrowserOverlay.History)
@@ -331,6 +383,10 @@ private fun handleBrowserKeyEvent(
             if (isShift) {
                 viewModel.openOverlay(BrowserOverlay.Bookmarks)
                 true
+            } else if (viewModel.peek.value != null) {
+                // Keeps the page in Peek or Little Shiira as a tab, as on the desktop.
+                viewModel.keepPeek()
+                true
             } else {
                 false
             }
@@ -344,7 +400,11 @@ private fun handleBrowserKeyEvent(
             }
         }
         KeyEvent.KEYCODE_S -> {
-            if (!activeTab.isNewTab) {
+            if (isShift) {
+                viewModel.openOverlay(
+                    if (overlay == BrowserOverlay.Sidebar) BrowserOverlay.None else BrowserOverlay.Sidebar
+                )
+            } else if (!activeTab.isNewTab) {
                 viewModel.saveOfflinePageForActiveTab()
             }
             true

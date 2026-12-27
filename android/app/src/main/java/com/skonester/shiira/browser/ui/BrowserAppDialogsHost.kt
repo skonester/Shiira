@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
@@ -373,6 +374,8 @@ internal fun BrowserAppDialogsAndSheetsHost(
         )
     }
 
+    val peek by viewModel.peek.collectAsState()
+    val arcState by viewModel.arcState.collectAsState()
     com.skonester.shiira.browser.ui.components.GeckoOverlayHosts(
         onOpenInNewTab = { url, incog ->
             viewModel.createNewTab(
@@ -389,7 +392,12 @@ internal fun BrowserAppDialogsAndSheetsHost(
                 suggestedFileName = suggestedName,
                 isIncognito = incog
             )
-        }
+        },
+        onPeek = if (peek == null) { url -> viewModel.openPeek(url) } else null,
+        onOpenInSplit = if (peek == null) { url -> viewModel.openLinkInSplit(url) } else null,
+        onOpenInSpace = if (arcState.spaces.size > 1) {
+            { url -> viewModel.showArcMenu(com.skonester.shiira.browser.arc.SidebarMenu.PickSpace(link = url)) }
+        } else null
     )
 
     com.skonester.shiira.browser.ui.components.GeckoPromptDialogHost()

@@ -227,7 +227,8 @@ internal fun LazyListScope.settingsAboutItems(
         Spacer(modifier = Modifier.height(10.dp))
         val supportItems = listOf(
             Triple("Based on Bansify Browser", "Original authors: BansifyOfficial & Pawan Kumar Meena (GPL-3.0)", com.skonester.shiira.browser.data.SettingsSubScreen.COMMUNITY_CREDITS),
-            Triple("Help & support", "Guides, troubleshooting FAQs & diagnostics", com.skonester.shiira.browser.data.SettingsSubScreen.HELP_SUPPORT)
+            Triple("Help & support", "Guides, troubleshooting FAQs & diagnostics", com.skonester.shiira.browser.data.SettingsSubScreen.HELP_SUPPORT),
+            Triple(stringResource(R.string.licenses_title), stringResource(R.string.licenses_about_sub), com.skonester.shiira.browser.data.SettingsSubScreen.LICENSES)
         )
         supportItems.forEachIndexed { idx, (title, sub, target) ->
             ExpressiveGroupedCard(

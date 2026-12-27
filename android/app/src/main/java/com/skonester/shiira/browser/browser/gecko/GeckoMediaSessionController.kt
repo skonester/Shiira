@@ -13,11 +13,18 @@ import android.media.MediaMetadata
 import android.media.session.MediaSession as AndroidMediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.skonester.shiira.browser.MainActivity
 import com.skonester.shiira.browser.R
+import com.skonester.shiira.browser.arc.MEDIA_SKIP_MS
+import com.skonester.shiira.browser.arc.MediaCommand
+import com.skonester.shiira.browser.arc.TabMedia
 import com.skonester.shiira.browser.browser.MediaPlaybackForegroundService
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.MediaSession as GeckoMediaSession
 
@@ -29,6 +36,8 @@ import org.mozilla.geckoview.MediaSession as GeckoMediaSession
 object GeckoMediaSessionController {
 
     private const val TAG = "GeckoMediaSessionCtrl"
+    private const val DEFAULT_TITLE = "Playing media"
+    private const val DEFAULT_ARTIST = "Shiira"
     internal const val CHANNEL_ID = "shiira_gecko_media_playback"
     internal const val NOTIFICATION_ID = 4107
 
@@ -41,18 +50,109 @@ object GeckoMediaSessionController {
     private data class ActiveMediaState(
         val tabId: String,
         val geckoMediaSession: GeckoMediaSession,
-        val title: String = "Playing media",
-        val artist: String = "Shiira",
+        val title: String = DEFAULT_TITLE,
+        val artist: String = DEFAULT_ARTIST,
         val artwork: Bitmap? = null,
         val isPlaying: Boolean = false,
         val positionMs: Long = 0L,
         val durationMs: Long = 0L,
         val playbackRate: Float = 1f,
         val features: Long = 0L,
-        val updatedAt: Long = System.currentTimeMillis()
+        val updatedAt: Long = System.currentTimeMillis(),
+        val positionAt: Long = 0L
     )
 
-    private val sessionsByTab = LinkedHashMap<String, ActiveMediaState>()
+    /** Tells the sidebar's mini player about every change, whichever tab the notification shows. */
+    private val sessionsByTab = object : LinkedHashMap<String, ActiveMediaState>() {
+        override fun put(key: String, value: ActiveMediaState): ActiveMediaState? =
+            super.put(key, value).also { publishMediaLocked() }
+
+        override fun remove(key: String): ActiveMediaState? = super.remove(key).also { publishMediaLocked() }
+
+        override fun clear() {
+            super.clear()
+            publishMediaLocked()
+        }
+    }
+
+    private val _tabMedia = MutableStateFlow<List<TabMedia>>(emptyList())
+
+    /** What each tab plays, for controls inside the app. */
+    val tabMedia: StateFlow<List<TabMedia>> = _tabMedia.asStateFlow()
+
+    private fun publishMediaLocked() {
+        val now = SystemClock.elapsedRealtime()
+        val before = _tabMedia.value.associateBy { it.tabId }
+        _tabMedia.value = sessionsByTab.values.map { st ->
+            TabMedia(
+                tabId = st.tabId,
+                title = st.title.takeIf { it != DEFAULT_TITLE },
+                artist = st.artist.takeIf { it != DEFAULT_ARTIST },
+                artwork = st.artwork,
+                isPlaying = st.isPlaying,
+                durationMs = st.durationMs,
+                rate = st.playbackRate,
+                positionMs = st.positionMs,
+                reportedAt = st.positionAt
+            ).after(before[st.tabId], now)
+        }
+    }
+
+    /** Runs a mini player button for one tab. */
+    fun control(tabId: String, command: MediaCommand) {
+        val media = _tabMedia.value.firstOrNull { it.tabId == tabId } ?: return
+        val session = synchronized(lock) { sessionsByTab[tabId]?.geckoMediaSession } ?: return
+        when (command) {
+            MediaCommand.PLAY_PAUSE -> runCatching { if (media.isPlaying) session.pause() else session.play() }
+            MediaCommand.BACK, MediaCommand.FORWARD -> {
+                val step = if (command == MediaCommand.BACK) -MEDIA_SKIP_MS else MEDIA_SKIP_MS
+                seek(tabId, media.positionNow(SystemClock.elapsedRealtime()) + step)
+            }
+            MediaCommand.MUTE -> setMuted(tabId, tabId !in mutedTabs.value)
+        }
+    }
+
+    /**
+     * Tabs the user muted. The engine mutes the tab and not what it plays now, so this lasts until
+     * they unmute it or the tab's session ends, also when the page stops playing or changes.
+     */
+    private val _mutedTabs = MutableStateFlow<Set<String>>(emptySet())
+    val mutedTabs: StateFlow<Set<String>> = _mutedTabs.asStateFlow()
+
+    /** Any media session of a muted tab can unmute it again. */
+    private val muteHandles = HashMap<String, GeckoMediaSession>()
+
+    fun setMuted(tabId: String, muted: Boolean) {
+        synchronized(lock) {
+            val session = sessionsByTab[tabId]?.geckoMediaSession ?: muteHandles[tabId] ?: return
+            runCatching { session.muteAudio(muted) }.onSuccess {
+                if (muted) muteHandles[tabId] = session else muteHandles.remove(tabId)
+                _mutedTabs.value = muteHandles.keys.toSet()
+            }
+        }
+    }
+
+    /** The tab's session ended. A new one starts with sound. */
+    fun forgetMute(tabId: String) {
+        synchronized(lock) {
+            if (muteHandles.remove(tabId) != null) _mutedTabs.value = muteHandles.keys.toSet()
+        }
+    }
+
+    fun seek(tabId: String, positionMs: Long) {
+        synchronized(lock) {
+            val current = sessionsByTab[tabId] ?: return
+            val target = positionMs.coerceIn(0L, current.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE)
+            runCatching { current.geckoMediaSession.seekTo(target / 1000.0, false) }.onSuccess {
+                sessionsByTab[tabId] = current.copy(positionMs = target, positionAt = SystemClock.elapsedRealtime())
+            }
+        }
+    }
+
+    fun pause(tabId: String) {
+        val session = synchronized(lock) { sessionsByTab[tabId]?.geckoMediaSession } ?: return
+        runCatching { session.pause() }
+    }
 
     @Volatile
     private var activeTabId: String? = null
@@ -276,7 +376,8 @@ object GeckoMediaSessionController {
                     sessionsByTab[tabId] = current.copy(
                         durationMs = durationMs,
                         positionMs = positionMs,
-                        playbackRate = rate
+                        playbackRate = rate,
+                        positionAt = SystemClock.elapsedRealtime()
                     )
                     if (activeTabId == tabId) {
                         syncAndroidSessionAndNotificationLocked()

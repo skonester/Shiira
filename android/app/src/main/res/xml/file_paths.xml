@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Narrow FileProvider paths for downloads, saved offline pages, and self-update APKs only. -->
+<!-- Narrow FileProvider paths for downloads, saved offline pages, self-update APKs, shared easels and page captures only. -->
 <paths>
     <external-path
         name="public_downloads"
@@ -25,6 +25,12 @@
     <cache-path
         name="camera_captures"
         path="camera_captures/" />
+    <cache-path
+        name="shared_notes"
+        path="shared_notes/" />
+    <cache-path
+        name="page_captures"
+        path="page_captures/" />
     <cache-path
         name="upload_staging"
         path="upload_staging/" />

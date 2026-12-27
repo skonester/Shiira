@@ -582,8 +582,54 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val downloadChipSavedVisible: StateFlow<Boolean> = _downloadChipSavedVisible.asStateFlow()
     internal var savedChipDismissJob: Job? = null
 
+    /** Spaces, pinned tabs, favorites, folders and the archive for the active profile. */
+    internal val arc = com.skonester.shiira.browser.arc.ArcController(application, viewModelScope)
+    /** The Arc menu or dialog on screen, if any. */
+    internal val _arcMenu = MutableStateFlow<com.skonester.shiira.browser.arc.SidebarMenu?>(null)
+    val arcMenu: StateFlow<com.skonester.shiira.browser.arc.SidebarMenu?> = _arcMenu.asStateFlow()
+
+    /** A bookmarks file that was read and waits for the user to say where it goes. */
+    internal val _bookmarkFile = MutableStateFlow<com.skonester.shiira.browser.arc.BookmarkFile?>(null)
+    val bookmarkFile: StateFlow<com.skonester.shiira.browser.arc.BookmarkFile?> = _bookmarkFile.asStateFlow()
+
+    val arcState: StateFlow<com.skonester.shiira.browser.arc.ArcState> = arc.state
+
+    /** Boosts and link routing for the active profile. */
+    internal val siteData = com.skonester.shiira.browser.arc.SiteData(application, viewModelScope)
+    val boosts: StateFlow<Map<String, com.skonester.shiira.browser.arc.Boost>> = siteData.boosts
+    val linkRouting: StateFlow<com.skonester.shiira.browser.arc.LinkRouting> = siteData.routing
+
+    /** The page shown over the browser by Peek or Little Shiira, if any. */
+    internal val _peek = MutableStateFlow<com.skonester.shiira.browser.arc.PeekPage?>(null)
+    val peek: StateFlow<com.skonester.shiira.browser.arc.PeekPage?> = _peek.asStateFlow()
+
+    /** The site whose Boost is being edited. */
+    internal val _boostEditor = MutableStateFlow<String?>(null)
+    val boostEditor: StateFlow<String?> = _boostEditor.asStateFlow()
+
+    /** The two tabs that share the screen while one of them is active. */
+    internal val _split = MutableStateFlow<com.skonester.shiira.browser.arc.SplitView?>(null)
+    val split: StateFlow<com.skonester.shiira.browser.arc.SplitView?> = _split.asStateFlow()
+
+    /** Mini players the user closed: the tab, and which start of playback it was. */
+    internal val _dismissedMedia = MutableStateFlow<Map<String, Long>>(emptyMap())
+    val dismissedMedia: StateFlow<Map<String, Long>> = _dismissedMedia.asStateFlow()
+
+    /** The picture of a page being cropped. */
+    internal val _capture = MutableStateFlow<com.skonester.shiira.browser.arc.PageCapture?>(null)
+    val capture: StateFlow<com.skonester.shiira.browser.arc.PageCapture?> = _capture.asStateFlow()
+
+    internal val notes = com.skonester.shiira.browser.arc.Notes(application, viewModelScope)
+
+    internal val _zap = MutableStateFlow<com.skonester.shiira.browser.arc.ZapState?>(null)
+    val zap: StateFlow<com.skonester.shiira.browser.arc.ZapState?> = _zap.asStateFlow()
+
     @Volatile
     internal var isInitialTabsRestored: Boolean = false
+        set(value) {
+            field = value
+            if (value) reconcileArc()
+        }
 
     @Volatile
     internal var lastOomSnackbarMs: Long = 0L
@@ -620,6 +666,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         }
+        watchArc()
         watchDownloads()
         viewModelScope.launch(com.skonester.shiira.browser.browser.ShiiraCrashGuardian.coroutineExceptionHandler("VM_INIT")) {
             runCatching { repository.ensureDefaultShortcuts(activeProfile.value.id) }
@@ -805,6 +852,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         autoSyncJob?.cancel()
         persistTabsJob?.cancel()
         profileSwitchJob?.cancel()
+        arc.flush()
         super.onCleared()
     }
 }

@@ -12,7 +12,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Accessibility
+import androidx.compose.material.icons.outlined.AltRoute
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Cloud
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ViewSidebar
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.Text
@@ -178,6 +181,9 @@ fun ShiiraSettingsHome(
                             "settings_tabs"
                         )
                     )
+                    add(SettingsRow("Spaces and sidebar", "Archive, sidebar button and Spaces", SettingsSubScreen.SPACES, Icons.Outlined.ViewSidebar, ShiiraTokens.CardMint, ShiiraTokens.OnCardMint, "settings_spaces"))
+                    add(SettingsRow("Link Routing", "Where links from other apps open", SettingsSubScreen.LINK_ROUTING, Icons.Outlined.AltRoute, ShiiraTokens.CardPeach, ShiiraTokens.OnCardPeach, "settings_link_routing"))
+                    add(SettingsRow("Boosts", "Your own look for sites", SettingsSubScreen.BOOSTS, Icons.Outlined.Bolt, ShiiraTokens.CardRose, ShiiraTokens.OnCardRose, "settings_boosts"))
                     add(SettingsRow("Autofill and passwords", "Saved passwords, forms & addresses", SettingsSubScreen.AUTOFILL, Icons.Outlined.Shield, ShiiraTokens.CardPurple, ShiiraTokens.OnCardPurple, "settings_autofill"))
                     add(SettingsRow("Default browser", "Set Shiira as your default", SettingsSubScreen.DEFAULT_BROWSER, Icons.Outlined.CheckCircle, ShiiraTokens.CardRose, ShiiraTokens.OnCardRose, "settings_default_browser"))
                 }

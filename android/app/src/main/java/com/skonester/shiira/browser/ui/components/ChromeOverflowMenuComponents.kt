@@ -419,6 +419,36 @@ internal fun UnifiedMenuZoomRow(
     pastel: ShiiraPastelPair,
     expressivePastel: Boolean,
     onZoomChange: (Int) -> Unit
+) = UnifiedMenuPercentRow(
+    icon = Icons.Outlined.ZoomIn,
+    label = "Zoom",
+    percent = zoomPercent,
+    range = 50..200,
+    decreaseLabel = "Zoom out",
+    increaseLabel = "Zoom in",
+    testTag = "menu_zoom",
+    decreaseTag = "menu_zoom_out",
+    increaseTag = "menu_zoom_in",
+    pastel = pastel,
+    expressivePastel = expressivePastel,
+    onChange = onZoomChange
+)
+
+/** A percentage with a button on each side. Tapping the number sets it back to 100%. */
+@Composable
+internal fun UnifiedMenuPercentRow(
+    icon: ImageVector,
+    label: String,
+    percent: Int,
+    range: IntRange,
+    decreaseLabel: String,
+    increaseLabel: String,
+    testTag: String,
+    pastel: ShiiraPastelPair,
+    expressivePastel: Boolean,
+    decreaseTag: String = "${testTag}_down",
+    increaseTag: String = "${testTag}_up",
+    onChange: (Int) -> Unit
 ) {
     val isDark = LocalIsDarkBrowserTheme.current
     val isSimple = LocalIsSimpleTheme.current
@@ -447,7 +477,7 @@ internal fun UnifiedMenuZoomRow(
         modifier = Modifier
             .fillMaxWidth()
             .height(44.dp)
-            .testTag("menu_zoom_row")
+            .testTag("${testTag}_row")
             .padding(horizontal = if (isSimple) 14.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -467,11 +497,11 @@ internal fun UnifiedMenuZoomRow(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Outlined.ZoomIn, contentDescription = null, tint = badgeFg, modifier = Modifier.size(17.dp))
+            Icon(icon, contentDescription = null, tint = badgeFg, modifier = Modifier.size(17.dp))
         }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = "Zoom",
+            text = label,
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
             color = onSurface,
             maxLines = 1,
@@ -480,13 +510,13 @@ internal fun UnifiedMenuZoomRow(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             ZoomStepButton(
                 icon = Icons.Outlined.Remove,
-                contentDescription = "Zoom out",
-                enabled = zoomPercent > 50,
+                contentDescription = decreaseLabel,
+                enabled = percent > range.first,
                 bg = badgeBg,
                 fg = badgeFg,
                 border = controlBorder,
-                testTag = "menu_zoom_out",
-                onClick = { onZoomChange((zoomPercent - 10).coerceIn(50, 200)) }
+                testTag = decreaseTag,
+                onClick = { onChange((percent - 10).coerceIn(range)) }
             )
             Box(
                 modifier = Modifier
@@ -494,22 +524,22 @@ internal fun UnifiedMenuZoomRow(
                     .clip(ShiiraTokens.FullShape)
                     .background(badgeBg)
                     .border(0.9.dp, controlBorder, ShiiraTokens.FullShape)
-                    .clickable { ShiiraFeedback.selection(); onZoomChange(100) }
+                    .clickable { ShiiraFeedback.selection(); onChange(100) }
                     .padding(horizontal = 7.dp)
-                    .testTag("menu_zoom_reset"),
+                    .testTag("${testTag}_reset"),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "$zoomPercent%", color = badgeFg, fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                Text(text = "$percent%", color = badgeFg, fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
             }
             ZoomStepButton(
                 icon = Icons.Outlined.Add,
-                contentDescription = "Zoom in",
-                enabled = zoomPercent < 200,
+                contentDescription = increaseLabel,
+                enabled = percent < range.last,
                 bg = badgeBg,
                 fg = badgeFg,
                 border = controlBorder,
-                testTag = "menu_zoom_in",
-                onClick = { onZoomChange((zoomPercent + 10).coerceIn(50, 200)) }
+                testTag = increaseTag,
+                onClick = { onChange((percent + 10).coerceIn(range)) }
             )
         }
     }

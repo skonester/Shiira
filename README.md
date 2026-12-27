@@ -37,9 +37,9 @@
 
 | | |
 | --- | --- |
-| **Engine** | Chromium 156 via Castlabs Electron 45 ([runtime maintenance](docs/runtime.md)) |
-| **Release** | `1.0.0` |
-| **Platforms** | Windows · macOS · Linux |
+| **Engine** | Desktop: Chromium 156 via Castlabs Electron 45 ([runtime maintenance](docs/runtime.md)) · Android: GeckoView |
+| **Release** | `1.1.0` |
+| **Platforms** | Windows · macOS · Linux · Android 8.0+ and Android TV |
 | **License** | GPL-3.0-only |
 | **Best for** | Tab-heavy workflows, customization, and focused browsing |
 
@@ -91,7 +91,78 @@ Shiira is built for people who want a browser that feels like *their* workspace.
 
 Password Anvil and the bookmarks bar are app-wide tools. Vault autofill is enabled only in Default; other profiles do not receive its credentials automatically. Notes, Easels and shared sidebars are local to this installation, with no cloud account or cross-device sync.
 
-## Latest release — `1.0.0`
+## Latest release — `1.1.0`
+
+Version 1.1.0 opens the desktop browser much faster and brings Shiira's Spaces, sidebar and page tools to Android.
+
+> [!IMPORTANT]
+> **Updating on Android can change your search engine.** Shiira for Android now offers Brave, DuckDuckGo and Scira, like the desktop app. If you used Google, Bing or Ecosia, your searches move to Brave. A custom search engine you set up is kept, and you can add one in the search engine settings.
+
+### Desktop
+
+- **Much faster startup.** Shiira finished loading but then stayed behind its splash screen for up to two more seconds. In our tests on Windows, the browser window now appears after about 0.6 seconds instead of 2.8. Your times depend on your computer, tabs and extensions.
+- **Less work at startup.** The updater and the pairing-code generator load when they are first needed. A graphics card check that briefly froze the app, and whose result was never used, is gone.
+- **The Windows installer and uninstaller show the Shiira logo** in their side panel.
+
+### New on Android
+
+**Spaces and tabs**
+
+- **Spaces and sidebar.** Keep projects apart, each with its own name, emoji and color. The sidebar holds favorites, pinned tabs with folders, and today's tabs. Open it with the sidebar button, or press and hold Home.
+- **Archive.** Tabs you clear from Today can be searched and reopened. Shiira can also archive tabs you have not opened for 6 hours to 7 days. This is off until you turn it on in **Settings → Spaces and sidebar**.
+- **Command bar.** The address bar also runs commands, switches Spaces and finds archived tabs. Type a site's name, such as YouTube or Wikipedia, to search inside that site.
+- **Split View** shows two tabs side by side or one above the other.
+- **Mini player.** The sidebar has play, skip and mute controls for tabs playing in the background.
+
+**Links**
+
+- **Peek** previews a link over the page you are reading. Links from a pinned tab to another site open this way, so the tab keeps its page. You can turn that off.
+- **Little Shiira** opens a page or search for a quick look, without adding a tab.
+- **Link Routing** chooses where links from other apps open: a normal tab, Little Shiira or a Space, with rules for each site. It works when Shiira is your default browser.
+- **Copy link as Markdown**, with tracking parameters removed.
+
+**Page tools**
+
+- **Boosts** change how a site looks for you, with ready-made styles or your own CSS. You can also tap parts of a page to hide them.
+- **Capture page** takes a picture of the visible page. Crop it, then copy, share or save it, or add it to an easel.
+- **Page brightness** darkens pages without changing your screen's own brightness.
+- **Notes and Easels.** Write notes and checklists, or draw, add pictures and place sticky notes on a canvas.
+
+**Search, bookmarks and keyboard**
+
+- **Scira search**, with a choice of Web, Reddit, X or People. New installs search with Brave.
+- **Bookmark import** from the HTML file any browser can export, into a Space or your bookmarks. You can also export a Space's pinned tabs.
+- **Keyboard shortcuts** for tabs, Spaces and page tools. With a keyboard attached, press `Meta+/` to see them all.
+
+Spaces, the archive, notes and Boosts stay on your device and are not shared with the desktop app. Incognito tabs are never added to a Space or the archive, and Boosts and page capture do not work in them.
+
+### Changed and fixed on Android
+
+- **Sounds are off on new installs.** Turn them on in **Settings → Sound & vibration**. If you are updating, your current setting is kept, and website notification sounds have not changed.
+- **A cleaner home page.** It shows the Shiira logo and search engine choices, and new installs start with one shortcut, to Shiira on GitHub, instead of 14. Your existing shortcuts are kept.
+- **Deleted shortcuts stay deleted** in every profile. In extra profiles, the default ones used to return after you removed them all.
+- **Voice search asks for your language correctly.** The language was previously sent in a form Android does not expect.
+- **32-bit x86 is no longer listed as supported.** The 1.0.0 APK could install on those devices, but did not contain a browser engine for them. ARM and 64-bit x86 devices are not affected.
+- **Licenses in the app.** **Settings → About Shiira → Licenses** shows the license of the browser engine, libraries and fonts Shiira uses.
+
+### Shiira for Android
+
+Shiira is also available for Android phones, tablets and Android TV. [Download the APK](#install-on-android) from the release page. It pairs with the desktop app by scanning the pairing code, and can send pages with **Send to device** in the page menu or the Android share sheet.
+
+Shiira for Android is a GeckoView browser based on [Bansify Browser](https://github.com/Bansify/browser) (GPL-3.0). Its source is in the [`android/`](android/) folder, and [`android/README.md`](android/README.md) explains how to build it yourself.
+
+Spaces, the archive and site search follow [Solamar](https://github.com/Bambeek/solamar) and [YARC](https://github.com/yenebeb/arc-shell) (GPL-3.0-or-later). Link Routing, Boosts and bookmark import include code adapted from Orbe (MIT). See the [credits](credits.md).
+
+### Release checks
+
+- On Windows, all **287 desktop unit tests** pass, along with the runtime, Arc, page tools and Devices smoke suites. Startup was timed from source with a small test profile, not with the packaged app.
+- On Android, **354 of 355 unit tests** pass. The remaining one checks file names in uploads and fails only because of how Windows writes file paths.
+- Updating from 1.0.0, the new installer images in a finished installer, macOS and Linux builds, and paid DRM streaming services were not tested.
+
+## Previous releases
+
+<details>
+<summary><strong><code>1.0.0</code> — Send pages between your computer and phone</strong></summary>
 
 Version 1.0.0 is Shiira's first stable release. It adds **Devices**: send the page you are reading between Shiira on your computer and Shiira on your Android phone.
 
@@ -102,9 +173,9 @@ Version 1.0.0 is Shiira's first stable release. It adds **Devices**: send the pa
 - **Pages from your phone ask first.** A page sent from your phone shows who sent it and its address, with **Open** and **Dismiss**. Nothing opens by itself.
 - Devices is off until you turn it on. Pages are end-to-end encrypted and pass through the [PeerPayload](https://github.com/Aditya-Karn234/PeerPayload) mailbox, which cannot read them. Only links are shared: no history, passwords or bookmarks. See the [privacy policy](PRIVACY.md).
 
-### Shiira for Android (preview)
+### Shiira for Android
 
-The [`android/`](android/) folder contains Shiira for Android, a GeckoView browser based on [Bansify Browser](https://github.com/Bansify/browser) (GPL-3.0). It pairs with the desktop app by scanning the pairing code, and can send pages with **Send to device** in the page menu or the Android share sheet. It is a preview: build it from source as described in [`android/README.md`](android/README.md).
+The first release of Shiira for Android, for phones, tablets and Android TV. It pairs with the desktop app by scanning the pairing code, and can send pages with **Send to device** in the page menu or the Android share sheet.
 
 ### Release checks
 
@@ -112,7 +183,7 @@ The [`android/`](android/) folder contains Shiira for Android, a GeckoView brows
 - Devices was not tested between a real phone and a real computer over the hosted mailbox.
 - macOS and Linux builds and paid DRM streaming services were not tested.
 
-## Previous releases
+</details>
 
 <details>
 <summary><strong><code>0.6.0</code> — Downloads, find in page, print, and tabs that survive updates</strong></summary>
@@ -224,13 +295,24 @@ Local verification passed **103 unit tests**, the YouTube playback and Shorts ch
 
 ### Download a release
 
-Visit the **[Releases](https://github.com/skonester/Shiira/releases)** page to download the latest installer or portable build.
+Visit the **[Releases](https://github.com/skonester/Shiira/releases)** page to download the latest version.
 
 | Platform | Available builds |
 | --- | --- |
 | Windows | Installer and portable executable |
 | macOS | DMG |
 | Linux | AppImage and DEB |
+| Android and Android TV | Universal APK |
+
+### Install on Android
+
+Shiira for Android needs **Android 8.0 or newer**.
+
+1. On the [Releases](https://github.com/skonester/Shiira/releases) page, download the file with `android-universal` in its name.
+2. If the file ends in `.zip`, as it does for 1.0.0, extract it to get the `.apk`.
+3. Open the `.apk` and allow your browser or file manager to install apps if Android asks.
+
+**One APK for every supported device.** The universal APK includes both 64-bit and 32-bit ARM versions of the browser engine, so it also works on older phones and on the many Android TV boxes that run 32-bit Android. You don't need to know which processor your device has. The trade-off is size: the download is about 250 MB because it carries an engine for each processor type.
 
 > [!WARNING]
 > Development builds may change behavior or browser-data formats. Back up important browser data before testing unreleased builds.
