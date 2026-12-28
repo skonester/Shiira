@@ -18,7 +18,7 @@ val universalApk = (project.findProperty("universalApk") as? String)?.toBooleanS
 
 android {
   namespace = "com.skonester.shiira.browser"
-  compileSdk { version = release(37) }
+  compileSdk { version = release(37) { minorApiLevel = 2 } }
 
   defaultConfig {
     applicationId = "com.skonester.shiira.browser"

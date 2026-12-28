@@ -268,7 +268,7 @@ internal class Notes(
         }
     }
 
-    private fun write(owner: String, document: NoteDocument, number: Long) = synchronized(writing) {
+    private fun write(owner: String, document: NoteDocument, number: Long): Unit = synchronized(writing) {
         if (number < lastWritten || document.id in deleted) return
         lastWritten = number
         runCatching { store.save(owner, document) }.onFailure { Log.w("Notes", "Could not save a note", it) }
