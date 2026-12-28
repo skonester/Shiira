@@ -115,14 +115,20 @@ jobs:
 
       - name: Attach APK to release
         # The desktop workflow creates the v<version> release; wait for it (up to 60 minutes),
-        # then add the APK, replacing an older copy with the same name.
+        # then add the APK. A draft's APK can be replaced, but a published one never is.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v${{ steps.version.outputs.name }}
           APK: app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
         run: |
           for attempt in $(seq 1 120); do
-            if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            if release=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft,assets 2> /dev/null); then
+              published=$(jq --arg name "$(basename "$APK")" \
+                '(.isDraft | not) and any(.assets[]; .name == $name)' <<< "$release")
+              if [ "$published" = true ]; then
+                echo "::notice::$TAG is already published with this APK, so it was left alone. Bump the version to release a new one."
+                exit 0
+              fi
               gh release upload "$TAG" "$APK" --clobber -R "$GITHUB_REPOSITORY"
               echo "Attached $(basename "$APK") to $TAG."
               exit 0

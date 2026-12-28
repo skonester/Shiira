@@ -374,7 +374,10 @@ fun UpdateAvailableSheet(
                     isDownloading -> stringResource(R.string.update_sheet_cancel_download)
                     isReadyToInstall -> stringResource(R.string.update_sheet_install_now)
                     isFailed -> stringResource(R.string.update_sheet_retry_download)
-                    else -> stringResource(R.string.update_sheet_download_install)
+                    else -> stringResource(
+                        if (BuildConfig.SELF_UPDATE_ENABLED) R.string.update_sheet_download_install
+                        else R.string.update_action_open_release_page
+                    )
                 }
                 val primaryIcon = when {
                     isDownloading -> Icons.Outlined.Close

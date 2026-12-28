@@ -53,8 +53,7 @@ Android. `gameplan.md` covers the original fork and the 1.0.0 work.
 `tests/release-version.test.js` requires the desktop and the Android default to
 match, so bump them together:
 
-- `package.json`, `package-lock.json`, `installer/package.json`
-- `installer/renderer/index.html` (`version-text`)
+- `package.json`, `package-lock.json`
 - `versionName` default in `android/app/build.gradle.kts`
 
 Released APKs take their version from `package.json` and their version code from the workflow run number.

@@ -1,0 +1,66 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: America/Chicago
+    # Wait a week before suggesting a new version, in case it turns out to be malicious.
+    # Security updates skip the wait.
+    cooldown:
+      default-days: 7
+    ignore:
+      # Dependabot can't read Castlabs tags such as v45.5.0+wvcus.
+      # castlabs-check.yml watches for new versions instead.
+      - dependency-name: electron
+    groups:
+      # Major versions are left out of the groups, so each gets its own pull request.
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+      app-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
+
+  - package-ecosystem: gradle
+    directory: "/android"
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: America/Chicago
+    cooldown:
+      default-days: 7
+      # Browser engine updates carry security fixes, so they do not wait.
+      exclude:
+        - "org.mozilla.geckoview:*"
+    groups:
+      # A new GeckoView also needs its version changed in
+      # THIRD_PARTY_NOTICES/geckoview-MPL-2.0.txt.
+      geckoview:
+        patterns:
+          - "org.mozilla.geckoview:*"
+      # These have to stay compatible with each other.
+      build-tools:
+        patterns:
+          - "com.android.*"
+          - "org.jetbrains.kotlin.*"
+          - "org.jetbrains.kotlin:*"
+          - "com.google.devtools.ksp*"
+      android-libraries:
+        patterns:
+          - "*"
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: America/Chicago
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"

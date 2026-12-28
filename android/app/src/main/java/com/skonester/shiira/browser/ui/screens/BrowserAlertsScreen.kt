@@ -837,7 +837,10 @@ private fun BrowserUpdateNotificationCard(
                 when (updateState) {
                     is UpdateState.Available -> {
                         AlertsPillButton(
-                            label = stringResource(R.string.update_sheet_download_install),
+                            label = stringResource(
+                                if (BuildConfig.SELF_UPDATE_ENABLED) R.string.update_sheet_download_install
+                                else R.string.update_action_open_release_page
+                            ),
                             isPrimary = true,
                             icon = Icons.Outlined.Download,
                             onClick = onDownloadUpdate,

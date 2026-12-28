@@ -456,7 +456,6 @@ src/renderer/modules/     Browser feature modules
 assets/                   App artwork, UI icons, and site logos
 filter-lists/             Ad-blocking rules
 build/                    Build hooks and installer assets
-installer/                Older installer UI, not used by releases
 android/                  Shiira for Android
 docs/                     Audit, credits and technical notes
 ```

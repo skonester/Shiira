@@ -9,7 +9,8 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
-// Off by default in Shiira: the inherited updater only knows Bansify's release feed.
+// Off by default: Shiira checks GitHub for updates and opens the release page. Turning this on
+// also downloads and installs APKs in the app, which has not been set up or tested for Shiira.
 val selfUpdateEnabled = (project.findProperty("selfUpdateEnabled") as? String)?.toBooleanStrictOrNull() ?: false
 val splitAbis = (project.findProperty("splitAbis") as? String)?.toBooleanStrictOrNull() ?: false
 val allAbis = (project.findProperty("allAbis") as? String)?.toBooleanStrictOrNull() ?: false

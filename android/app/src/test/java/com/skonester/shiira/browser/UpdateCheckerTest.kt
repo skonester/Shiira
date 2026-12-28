@@ -218,4 +218,38 @@ class UpdateCheckerTest {
         assertEquals("1.0.226-beta1", withBeta!!.versionName)
         assertEquals(true, withBeta.isPrerelease)
     }
+
+    @Test
+    fun `finds the universal APK that Shiira releases publish`() {
+        val json = """
+            {
+              "tag_name": "v1.2.0",
+              "html_url": "https://github.com/skonester/Shiira/releases/tag/v1.2.0",
+              "assets": [
+                {
+                  "name": "Shiira-1.2.0-arm64.dmg",
+                  "browser_download_url": "https://github.com/skonester/Shiira/releases/download/v1.2.0/Shiira-1.2.0-arm64.dmg",
+                  "size": 1000
+                },
+                {
+                  "name": "Shiira-1.2.0-android-universal.apk",
+                  "browser_download_url": "https://github.com/skonester/Shiira/releases/download/v1.2.0/Shiira-1.2.0-android-universal.apk",
+                  "size": 256198811
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val update = UpdateChecker.parseLatestRelease(json, currentVersion = "1.1.0", isDebugBuild = false)
+        assertEquals("Shiira-1.2.0-android-universal.apk", update!!.assetName)
+
+        // Debug builds are told about the release too, even though it has no debug APK.
+        val debug = UpdateChecker.parseLatestRelease(json, currentVersion = "1.1.0", isDebugBuild = true)
+        assertEquals("1.2.0", debug!!.versionName)
+        assertEquals("https://github.com/skonester/Shiira/releases/tag/v1.2.0", debug.releasePageUrl)
+
+        org.junit.Assert.assertNull(
+            UpdateChecker.parseLatestRelease(json, currentVersion = "1.2.0", isDebugBuild = false)
+        )
+    }
 }

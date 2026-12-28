@@ -74,7 +74,6 @@ object UpdateInstaller {
             if (!isTrustedUpdateUrl(currentUrl)) {
                 error("Blocked untrusted update URL")
             }
-            com.skonester.shiira.browser.data.UpstreamServices.requireUpdater()
             val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                 connectTimeout = connectTimeoutMs
                 readTimeout = readTimeoutMs

@@ -1,0 +1,51 @@
+name: Check Castlabs Electron
+
+# Dependabot can't read Castlabs version tags, so this opens an issue when a newer
+# stable version is out. Each version is reported once, even if its issue is closed.
+
+on:
+  schedule:
+    - cron: "0 15 1 * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Compare versions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          current=$(node -p "require('./package.json').devDependencies.electron.split('#')[1]")
+          tags=$(git ls-remote --tags --refs https://github.com/castlabs/electron-releases)
+          latest=$(sed 's|.*refs/tags/||' <<< "$tags" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+\+wvcus$' | sort -V | tail -n 1)
+          echo "Current: $current, latest stable: $latest"
+
+          newest=$(printf '%s\n' "$current" "$latest" | sort -V | tail -n 1)
+          if [ "$newest" = "$current" ]; then
+            echo "Up to date."
+            exit 0
+          fi
+
+          title="Update Castlabs Electron to $latest"
+          titles=$(gh issue list --state all --limit 1000 --json title --jq '.[].title')
+          if grep -Fxq "$title" <<< "$titles"; then
+            echo "Already reported."
+            exit 0
+          fi
+
+          gh issue create --title "$title" --body "Shiira uses $current. Release: https://github.com/castlabs/electron-releases/releases/tag/${latest/+/%2B}
+
+          Follow the upgrade procedure in docs/runtime.md."

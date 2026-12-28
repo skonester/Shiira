@@ -79,7 +79,6 @@ object UpdateChecker {
             val targetUrl = if (includeBetaUpdates) RELEASES_LIST_URL else LATEST_RELEASE_URL
             val existingEtag = if (includeBetaUpdates) cachedListEtag else cachedEtag
             val existingJson = if (includeBetaUpdates) cachedListJson else cachedReleaseJson
-            com.skonester.shiira.browser.data.UpstreamServices.requireUpdater()
             val conn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 10_000
@@ -185,7 +184,6 @@ object UpdateChecker {
             val safePage = page.coerceAtLeast(1)
             val safePerPage = perPage.coerceIn(1, 50)
             val url = "https://api.github.com/repos/skonester/Shiira/releases?per_page=$safePerPage&page=$safePage"
-            com.skonester.shiira.browser.data.UpstreamServices.requireUpdater()
             val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 10_000

@@ -385,7 +385,7 @@ fun BrowserViewModel.checkForUpdatesOnLaunch() {
  * Called from [com.skonester.shiira.browser.MainActivity.onResume]:
  * - If the user just returned from granting "Install unknown apps" permission, automatically
  *   continues installing the downloaded update APK.
- * - Otherwise, if the user reopened the app from background, re-triggers [checkForUpdatesOnLaunch]
+ * - Otherwise, at most once an hour when the app returns from the background, re-triggers [checkForUpdatesOnLaunch]
  *   so any new release (or previously dismissed release) is shown on app open.
  */
 fun BrowserViewModel.onActivityResumed() {
@@ -400,7 +400,7 @@ fun BrowserViewModel.onActivityResumed() {
         }
     }
     val now = System.currentTimeMillis()
-    if (now - lastForegroundUpdateCheckMs > 4_000L) {
+    if (now - lastForegroundUpdateCheckMs > FOREGROUND_UPDATE_CHECK_INTERVAL_MS) {
         when (val current = _updateState.value) {
             is UpdateState.Available, is UpdateState.ReadyToInstall -> {
                 lastForegroundUpdateCheckMs = now
@@ -476,13 +476,7 @@ fun BrowserViewModel.checkForUpdates(silent: Boolean = false) {
                     _updateState.value = if (silent) {
                         UpdateState.Idle
                     } else {
-                        UpdateState.Failed(
-                            if (com.skonester.shiira.browser.data.UpstreamServices.UPDATER_ENABLED) {
-                                "Could not reach the release server"
-                            } else {
-                                "Android updates are not published yet. New builds will appear on github.com/skonester/Shiira"
-                            }
-                        )
+                        UpdateState.Failed("Could not reach GitHub to check for updates")
                     }
                 }
             }
@@ -768,6 +762,9 @@ internal fun BrowserViewModel.installedVersionCode(): Long = runCatching {
 }.getOrDefault(BuildConfig.VERSION_CODE.toLong())
 
 private const val RELEASES_PAGE_SIZE = 10
+
+// Keeps app switching from repeating the prompt or using up GitHub's 60 anonymous requests an hour.
+private const val FOREGROUND_UPDATE_CHECK_INTERVAL_MS = 60 * 60_000L
 
 fun BrowserViewModel.loadBrowserAnnouncements(forceRefresh: Boolean = false) {
     if (_isLoadingAnnouncements.value) return

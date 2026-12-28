@@ -59,7 +59,7 @@ To verify the Windows package with the same isolated runtime smoke test, set `SH
 
 The Electron 44 clipboard migration uses asynchronous `ClipboardItem`/`Blob` writes for Copy image. Sandboxed preloads use bundled browser code and Electron's bridge; they cannot depend on the Node shims removed in Electron 45.
 
-This runtime requires macOS 13 or newer. Electron 44+ removed Windows ia32 and Linux armv7l support; build x64 or arm64 instead. The separate `installer/` project is a legacy installer UI with its own Electron dependency and is not built by the current release workflow.
+This runtime requires macOS 13 or newer. Electron 44+ removed Windows ia32 and Linux armv7l support; build x64 or arm64 instead.
 
 ## Clipboard regression checks
 
