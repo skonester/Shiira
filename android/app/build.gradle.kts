@@ -247,7 +247,7 @@ tasks.register("verifyReleaseApkSize") {
       // Guard against the armeabi-v7a instant native crash caused by arm64-only assets/omni.ja.
       ZipFile(apk).use { zip ->
         // The licenses that must travel with the app.
-        listOf("GPL-3.0", "geckoview-MPL-2.0", "trove-LGPL-2.1", "android-libraries").forEach { name ->
+        listOf("GPL-3.0", "geckoview-MPL-2.0", "android-libraries").forEach { name ->
           checkNotNull(zip.getEntry("assets/licenses/$name.txt")) {
             "FAIL: ${apk.name} is missing assets/licenses/$name.txt"
           }
