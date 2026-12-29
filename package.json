@@ -1,6 +1,6 @@
 {
   "name": "shiira-browser",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Shiira - A super dark browser inspired by the classic Shiira project",
   "main": "src/main/bootstrap.js",
   "scripts": {

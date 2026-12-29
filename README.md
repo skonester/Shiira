@@ -36,7 +36,7 @@
 | | |
 | --- | --- |
 | **Engine** | Desktop: Chromium 156 via Castlabs Electron 45 ([runtime maintenance](docs/runtime.md)) · Android: GeckoView |
-| **Release** | `1.2.0` |
+| **Release** | `1.2.1` |
 | **Platforms** | Windows · macOS · Linux · Android 8.0+ and Android TV |
 | **License** | GPL-3.0-only |
 | **Best for** | Tab-heavy workflows, customization, and focused browsing |
@@ -90,7 +90,50 @@ Shiira is built for people who want a browser that feels like *their* workspace.
 
 Password Anvil and the bookmarks bar are app-wide tools. Vault autofill is enabled only in Default; other profiles do not receive its credentials automatically. Notes, Easels and shared sidebars are local to this installation, with no cloud account or cross-device sync.
 
-## Latest release — `1.2.0`
+## Latest release — `1.2.1`
+
+Version 1.2.1 is a security update for password autofill on Android, with newer components on every platform. **If you use Shiira to fill passwords on Android, update now.**
+
+> [!IMPORTANT]
+> **On Android, download the new APK yourself** from the release page. The update check in 1.2.0 and older doesn't work, and this release fixes it. **On a Mac, download 1.2.1 yourself too.** Shiira for Mac can't install updates on its own yet.
+
+### Password autofill (Android)
+
+This applies if you chose Shiira as your phone's autofill service.
+
+- **Logins are only offered in browsers Shiira can verify:** Shiira itself, and the main versions of Chrome, Firefox, Edge, Brave, Samsung Internet, DuckDuckGo, Opera, Vivaldi and Vanadium. Shiira no longer fills passwords in web pages shown inside other apps.
+- **Embedded pages are kept apart.** Content from another site can't get the login of the page around it.
+- **A login saved for a secure site isn't offered on an unencrypted page.**
+
+### Also changed
+
+- **The Android update check works again.** It opens the release page when a new version is out.
+- **Newer components** on desktop and Android, including the ad blocker, dark mode and video player on desktop.
+
+### Known problems
+
+- History shows each page with the title of the page before it.
+- Email links do nothing, and websites can't send notifications.
+- Password import reads Chrome's file format only.
+
+### Release checks
+
+- On Windows, all **291 desktop unit tests** and 15 desktop app suites pass.
+- On Android, **371 of 372 unit tests** pass. The remaining one fails only because of how Windows writes file paths.
+- Not tested: Shiira for Android on a real phone, updating from 1.2.0, macOS and Linux.
+
+## Shiira for Android
+
+Shiira is also available for Android phones, tablets and Android TV. [Download the APK](#install-on-android) from the release page.
+
+It is a GeckoView browser based on [Bansify Browser](https://github.com/Bansify/browser) (GPL-3.0). Its source is in the [`android/`](android/) folder, and [`android/README.md`](android/README.md) explains how to build it yourself.
+
+Spaces, the archive and site search follow [Solamar](https://github.com/Bambeek/solamar) and [YARC](https://github.com/yenebeb/arc-shell) (GPL-3.0-or-later). Link Routing, Boosts and bookmark import include code adapted from Orbe (MIT). See the [credits](docs/credits.md).
+
+## Previous releases
+
+<details>
+<summary><strong><code>1.2.0</code> — Security fixes, and Devices with PairDrop</strong></summary>
 
 Version 1.2.0 fixes security holes and lost tabs in the desktop browser, and gets sending pages between devices working again. **Everyone using 1.1.0 or older should update.**
 
@@ -136,15 +179,7 @@ The full list is in [the 1.2 audit](docs/audit.md).
 - On Android, **356 of 357 unit tests** pass. The remaining one fails only because of how Windows writes file paths.
 - Not tested: Shiira for Android on a real phone, PairDrop between a real phone and a computer, updating from 1.1.0, macOS and Linux. Paid streaming services aren't supported.
 
-## Shiira for Android
-
-Shiira is also available for Android phones, tablets and Android TV. [Download the APK](#install-on-android) from the release page.
-
-It is a GeckoView browser based on [Bansify Browser](https://github.com/Bansify/browser) (GPL-3.0). Its source is in the [`android/`](android/) folder, and [`android/README.md`](android/README.md) explains how to build it yourself.
-
-Spaces, the archive and site search follow [Solamar](https://github.com/Bambeek/solamar) and [YARC](https://github.com/yenebeb/arc-shell) (GPL-3.0-or-later). Link Routing, Boosts and bookmark import include code adapted from Orbe (MIT). See the [credits](docs/credits.md).
-
-## Previous releases
+</details>
 
 <details>
 <summary><strong><code>1.1.0</code> — Faster startup, and Spaces on Android</strong></summary>

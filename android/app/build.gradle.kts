@@ -26,7 +26,7 @@ android {
     targetSdk = 36
     // CI passes -PversionCode / -PversionName; local builds keep the defaults.
     versionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull() ?: 1
-    versionName = (project.findProperty("versionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.2.0"
+    versionName = (project.findProperty("versionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.2.1"
     buildConfigField("boolean", "SELF_UPDATE_ENABLED", selfUpdateEnabled.toString())
     buildConfigField("String", "ENGINE_VARIANT", "\"geckoview\"")
 
